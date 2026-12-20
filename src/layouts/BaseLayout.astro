@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG } from '../config/site';
+import { PORTAL_TOOLS } from '../config/tools';
+import { hasAnyActiveAffiliate } from '../config/affiliates';
+import { DATASET_META } from '../lib/dataset';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE_CONFIG.defaultDescription,
+  canonicalPath,
+  ogType = 'website',
+  structuredData,
+} = Astro.props;
+
+const siteOrigin = (Astro.site ? Astro.site.toString() : SITE_CONFIG.url).replace(/\/+$/, '');
+const pathPart = canonicalPath ?? Astro.url.pathname;
+const normalizedPath = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
+const canonicalUrl = `${siteOrigin}${normalizedPath}`;
+const currentPath = Astro.url.pathname;
+const showPrHeaderNote = hasAnyActiveAffiliate();
+const modeLabel =
+  DATASET_META.data_source_mode === 'live_api'
+    ? '公的APIライブ取得データ'
+    : DATASET_META.data_source_mode === 'hybrid_live_and_baseline'
+      ? '公的API一部ライブ＋基準スナップショット'
+      : '公的公表レンジ基準スナップショット（APIキー設定後に自動ライブ更新）';
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='700' text-anchor='middle' fill='%23ffffff'%3ERL%3C/text%3E%3C/svg%3E"
+    />
+    <meta property="og:site_name" content={SITE_CONFIG.fullTitle} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <span class="brand-mark">RD</span>
+          <span>
+            {SITE_CONFIG.name}
+            <span class="brand-sub">{SITE_CONFIG.nameEn}</span>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主要ナビゲーション">
+          <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>2自治体比較</a>
+          <a href="/cities/" class={`nav-link ${currentPath.startsWith('/cities') ? 'active' : ''}`}>主要100自治体</a>
+          <a href="/tools/" class={`nav-link ${currentPath.startsWith('/tools') ? 'active' : ''}`}>
+            ツール一覧 ({PORTAL_TOOLS.length})
+          </a>
+          <a href="/methodology/" class={`nav-link ${currentPath.startsWith('/methodology') ? 'active' : ''}`}>算出ロジック・出典</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">
+        {showPrHeaderNote && (
+          <p style="margin:0 0 12px;font-size:0.75rem;color:var(--rdl-ink-subtle);">
+            ※当サイト内の一部紹介リンクにはアフィリエイト広告（PR）が含まれます。
+          </p>
+        )}
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <p style="margin:0 0 6px;font-weight:700;color:var(--rdl-ink);">
+            {SITE_CONFIG.fullTitle} — {SITE_CONFIG.fiscalYearLabel}
+          </p>
+          <p style="margin:0 0 6px;">{SITE_CONFIG.credits.estat}</p>
+          <p style="margin:0 0 6px;">{SITE_CONFIG.credits.mlit}</p>
+          <p style="margin:0;">{SITE_CONFIG.disclaimer}</p>
+          <span class="data-mode-note">
+            データ状態：{modeLabel}（ビルド時点：{DATASET_META.generated_at.slice(0, 10)}）
+          </span>
+        </div>
+        <div>
+          <p style="margin:0 0 8px;font-weight:700;color:var(--rdl-ink);">サイト構成</p>
+          <ul class="footer-links">
+            <li><a href="/">2自治体比較インタラクティブ診断</a></li>
+            <li><a href="/cities/">主要100自治体一覧・ランキング</a></li>
+            <li><a href="/tools/">ツール一覧（今後の拡張予定）</a></li>
+            <li><a href="/methodology/">算出ロジック・出典・免責事項</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

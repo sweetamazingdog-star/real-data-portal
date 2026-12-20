@@ -1,0 +1,30 @@
+name: CI Build & Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Validate dataset
+        run: python scripts/validate_dataset.py
+      - name: Install, test, and build
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://real-data-portal.pages.dev' }}
+        run: |
+          npm ci
+          npm test
+          npm run build

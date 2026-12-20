@@ -1,0 +1,25 @@
+{
+  "description": "e-Stat API v3.0 統計表ID・検索設定。IDが空文字の場合はキーワード検索で最新表を自動解決する。",
+  "tables": {
+    "population": {
+      "stats_data_id": "",
+      "search_word": "国勢調査 人口 総数 市区町村",
+      "description": "総人口推移・生産年齢比率・高齢化率"
+    },
+    "migration": {
+      "stats_data_id": "",
+      "search_word": "住民基本台帳人口移動報告 転入超過 市区町村",
+      "description": "年間転入超過数"
+    },
+    "vacancy": {
+      "stats_data_id": "",
+      "search_word": "住宅・土地統計調査 空き家率 市区町村",
+      "description": "住宅総数・空き家数・空き家率"
+    },
+    "cpi_regional": {
+      "stats_data_id": "",
+      "search_word": "小売物価統計調査 消費者物価地域差指数 総合",
+      "description": "消費者物価地域差指数（全国=100）"
+    }
+  }
+}

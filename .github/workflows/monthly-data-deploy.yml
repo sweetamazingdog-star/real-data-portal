@@ -1,0 +1,105 @@
+name: Monthly Data Refresh & Cloudflare Pages Deploy
+
+on:
+  schedule:
+    # 毎月1日 04:00 JST (前日 19:00 UTC)
+    - cron: '0 19 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Backup last known good dataset
+        run: |
+          if [ -f data/generated/cities_100.json ]; then
+            cp data/generated/cities_100.json /tmp/cities_100.backup.json
+            echo "Backup created."
+          fi
+
+      - name: Fetch public APIs, rebuild dataset, and validate (with failsafe rollback)
+        id: data_refresh
+        env:
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+          MLIT_API_KEY: ${{ secrets.MLIT_API_KEY }}
+        run: |
+          set +e
+          DATA_OK=0
+          python scripts/fetch_estat.py
+          ESTAT_RC=$?
+          python scripts/fetch_mlit.py
+          MLIT_RC=$?
+          if [ $ESTAT_RC -eq 0 ] && [ $MLIT_RC -eq 0 ]; then
+            python scripts/build_dataset.py --prefer-live
+            BUILD_RC=$?
+            python scripts/validate_dataset.py
+            VAL_RC=$?
+            if [ $BUILD_RC -eq 0 ] && [ $VAL_RC -eq 0 ]; then
+              DATA_OK=1
+            fi
+          fi
+          if [ $DATA_OK -ne 1 ]; then
+            echo "::warning::API fetch or validation failed; restoring last known good cities_100.json."
+            if [ -f /tmp/cities_100.backup.json ]; then
+              cp /tmp/cities_100.backup.json data/generated/cities_100.json
+            fi
+            echo "data_updated=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "data_updated=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit verified cities_100.json with [skip ci]
+        if: steps.data_refresh.outputs.data_updated == 'true'
+        run: |
+          if git diff --quiet data/generated/cities_100.json; then
+            echo "No dataset diff to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/generated/cities_100.json
+            git commit -m "chore(data): update cities_100.json [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Final validation gate before build
+        run: python scripts/validate_dataset.py
+
+      - name: Install dependencies, test, and build static site
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://real-data-portal.pages.dev' }}
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Deploy to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'real-data-portal' }}

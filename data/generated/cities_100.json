@@ -1,0 +1,4955 @@
+{
+  "meta": {
+    "generated_at": "2026-12-20T05:27:26Z",
+    "fiscal_year_label": "令和8年度概算基準（2026年）",
+    "data_source_mode": "baseline_snapshot",
+    "live_override_cities": 0,
+    "population_years": [
+      2005,
+      2010,
+      2015,
+      2020,
+      2025
+    ],
+    "price_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "estat_credit": "このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。",
+    "mlit_credit": "出典：国土交通省 不動産情報ライブラリ（不動産価格（取引価格・成約価格）情報等）を加工して作成",
+    "note": "APIキー設定後はGitHub Actionsの月次バッチがe-Stat・不動産情報ライブラリの最新値へ自動差し替えします。"
+  },
+  "summary": {
+    "total_cities": 100,
+    "median_vacancy_pct": 12.8,
+    "median_cpi_index": 99.9,
+    "median_price_per_sqm_man": 37.0,
+    "median_rent_yen_per_sqm": 2070,
+    "tokyo23_avg_cpi_index": 105.5,
+    "tokyo23_avg_rent_yen_per_sqm": 3833,
+    "tokyo23_avg_price_per_sqm_man": 104.6,
+    "tokyo23_avg_vacancy_pct": 11.3
+  },
+  "cities": [
+    {
+      "code": "13101",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "千代田区",
+      "full_name": "東京都千代田区",
+      "region": "関東",
+      "slug": "tokyo-chiyoda",
+      "group": "tokyo23",
+      "population_2025": 68500,
+      "population_series": [
+        61000,
+        62600,
+        64400,
+        66400,
+        68500
+      ],
+      "population_change_5y_pct": 3.2,
+      "net_migration_annual": 1100,
+      "working_age_pct": 66.5,
+      "elderly_pct": 16.2,
+      "vacancy_rate_pct": 11.4,
+      "vacancy_change_5y_pt": -0.4,
+      "cpi_regional_index": 108.5,
+      "price_per_sqm_series_man": [
+        141.3,
+        149.7,
+        158.6,
+        168.0,
+        178.0
+      ],
+      "price_per_sqm_man": 178.0,
+      "price_change_5y_pct": 26.0,
+      "rent_yen_per_sqm": 5200,
+      "live_sources": [],
+      "maintenance_risk_score": 9,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-hachioji",
+        "gunma-takasaki",
+        "tokyo-musashino",
+        "tokyo-minato",
+        "tokyo-shibuya"
+      ]
+    },
+    {
+      "code": "13102",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "中央区",
+      "full_name": "東京都中央区",
+      "region": "関東",
+      "slug": "tokyo-chuo",
+      "group": "tokyo23",
+      "population_2025": 186000,
+      "population_series": [
+        131700,
+        142400,
+        154800,
+        169400,
+        186000
+      ],
+      "population_change_5y_pct": 9.8,
+      "net_migration_annual": 3900,
+      "working_age_pct": 67.2,
+      "elderly_pct": 15.0,
+      "vacancy_rate_pct": 10.6,
+      "vacancy_change_5y_pt": -0.7,
+      "cpi_regional_index": 108.2,
+      "price_per_sqm_series_man": [
+        121.9,
+        129.6,
+        137.9,
+        146.7,
+        156.0
+      ],
+      "price_per_sqm_man": 156.0,
+      "price_change_5y_pct": 28.0,
+      "rent_yen_per_sqm": 4950,
+      "live_sources": [],
+      "maintenance_risk_score": 8,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "kanagawa-chigasaki",
+        "tochigi-utsunomiya",
+        "kanagawa-kamakura",
+        "tokyo-shibuya",
+        "tokyo-chiyoda"
+      ]
+    },
+    {
+      "code": "13103",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "港区",
+      "full_name": "東京都港区",
+      "region": "関東",
+      "slug": "tokyo-minato",
+      "group": "tokyo23",
+      "population_2025": 268000,
+      "population_series": [
+        241200,
+        247000,
+        253400,
+        260400,
+        268000
+      ],
+      "population_change_5y_pct": 2.9,
+      "net_migration_annual": 2600,
+      "working_age_pct": 66.8,
+      "elderly_pct": 16.4,
+      "vacancy_rate_pct": 12.1,
+      "vacancy_change_5y_pt": -0.5,
+      "cpi_regional_index": 109.0,
+      "price_per_sqm_series_man": [
+        142.9,
+        152.4,
+        162.6,
+        173.4,
+        185.0
+      ],
+      "price_per_sqm_man": 185.0,
+      "price_change_5y_pct": 29.5,
+      "rent_yen_per_sqm": 5600,
+      "live_sources": [],
+      "maintenance_risk_score": 12,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "chiba-urayasu",
+        "chiba-kashiwa",
+        "ibaraki-tsukuba",
+        "tokyo-chiyoda",
+        "tokyo-shibuya"
+      ]
+    },
+    {
+      "code": "13104",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "新宿区",
+      "full_name": "東京都新宿区",
+      "region": "関東",
+      "slug": "tokyo-shinjuku",
+      "group": "tokyo23",
+      "population_2025": 355000,
+      "population_series": [
+        332400,
+        337400,
+        342800,
+        348700,
+        355000
+      ],
+      "population_change_5y_pct": 1.8,
+      "net_migration_annual": 1800,
+      "working_age_pct": 65.8,
+      "elderly_pct": 19.6,
+      "vacancy_rate_pct": 11.8,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 106.5,
+      "price_per_sqm_series_man": [
+        98.7,
+        103.2,
+        107.9,
+        112.9,
+        118.0
+      ],
+      "price_per_sqm_man": 118.0,
+      "price_change_5y_pct": 19.5,
+      "rent_yen_per_sqm": 4250,
+      "live_sources": [],
+      "maintenance_risk_score": 18,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "saitama-kawaguchi",
+        "tokyo-kita",
+        "tokyo-nakano",
+        "tokyo-bunkyo",
+        "tokyo-shinagawa"
+      ]
+    },
+    {
+      "code": "13105",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "文京区",
+      "full_name": "東京都文京区",
+      "region": "関東",
+      "slug": "tokyo-bunkyo",
+      "group": "tokyo23",
+      "population_2025": 244000,
+      "population_series": [
+        227700,
+        231300,
+        235200,
+        239500,
+        244000
+      ],
+      "population_change_5y_pct": 1.9,
+      "net_migration_annual": 1400,
+      "working_age_pct": 65.5,
+      "elderly_pct": 18.8,
+      "vacancy_rate_pct": 10.1,
+      "vacancy_change_5y_pt": -0.2,
+      "cpi_regional_index": 106.0,
+      "price_per_sqm_series_man": [
+        97.6,
+        101.9,
+        106.4,
+        111.1,
+        116.0
+      ],
+      "price_per_sqm_man": 116.0,
+      "price_change_5y_pct": 18.8,
+      "rent_yen_per_sqm": 4050,
+      "live_sources": [],
+      "maintenance_risk_score": 13,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-shibuya",
+        "tokyo-tachikawa",
+        "ibaraki-mito",
+        "tokyo-shinjuku",
+        "tokyo-shinagawa"
+      ]
+    },
+    {
+      "code": "13106",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "台東区",
+      "full_name": "東京都台東区",
+      "region": "関東",
+      "slug": "tokyo-taito",
+      "group": "tokyo23",
+      "population_2025": 219000,
+      "population_series": [
+        192200,
+        198000,
+        204300,
+        211400,
+        219000
+      ],
+      "population_change_5y_pct": 3.6,
+      "net_migration_annual": 1900,
+      "working_age_pct": 64.9,
+      "elderly_pct": 21.3,
+      "vacancy_rate_pct": 12.8,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 105.0,
+      "price_per_sqm_series_man": [
+        86.4,
+        90.1,
+        93.9,
+        97.9,
+        102.0
+      ],
+      "price_per_sqm_man": 102.0,
+      "price_change_5y_pct": 18.0,
+      "rent_yen_per_sqm": 3900,
+      "live_sources": [],
+      "maintenance_risk_score": 14,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-arakawa",
+        "chiba-nagareyama",
+        "ibaraki-mito",
+        "tokyo-koto",
+        "tokyo-nakano"
+      ]
+    },
+    {
+      "code": "13107",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "墨田区",
+      "full_name": "東京都墨田区",
+      "region": "関東",
+      "slug": "tokyo-sumida",
+      "group": "tokyo23",
+      "population_2025": 285000,
+      "population_series": [
+        245800,
+        254100,
+        263400,
+        273800,
+        285000
+      ],
+      "population_change_5y_pct": 4.1,
+      "net_migration_annual": 2300,
+      "working_age_pct": 64.6,
+      "elderly_pct": 20.5,
+      "vacancy_rate_pct": 11.3,
+      "vacancy_change_5y_pt": 0.1,
+      "cpi_regional_index": 104.2,
+      "price_per_sqm_series_man": [
+        78.3,
+        81.5,
+        84.9,
+        88.4,
+        92.0
+      ],
+      "price_per_sqm_man": 92.0,
+      "price_change_5y_pct": 17.5,
+      "rent_yen_per_sqm": 3650,
+      "live_sources": [],
+      "maintenance_risk_score": 9,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "子育て・流入優位型"
+      ],
+      "compare_peers": [
+        "tokyo-meguro",
+        "chiba-kashiwa",
+        "kanagawa-fujisawa",
+        "tokyo-suginami",
+        "tokyo-toshima"
+      ]
+    },
+    {
+      "code": "13108",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "江東区",
+      "full_name": "東京都江東区",
+      "region": "関東",
+      "slug": "tokyo-koto",
+      "group": "tokyo23",
+      "population_2025": 538000,
+      "population_series": [
+        489500,
+        500000,
+        511600,
+        524400,
+        538000
+      ],
+      "population_change_5y_pct": 2.6,
+      "net_migration_annual": 2900,
+      "working_age_pct": 64.1,
+      "elderly_pct": 20.9,
+      "vacancy_rate_pct": 9.8,
+      "vacancy_change_5y_pt": -0.1,
+      "cpi_regional_index": 104.5,
+      "price_per_sqm_series_man": [
+        82.7,
+        86.3,
+        90.0,
+        93.9,
+        98.0
+      ],
+      "price_per_sqm_man": 98.0,
+      "price_change_5y_pct": 18.5,
+      "rent_yen_per_sqm": 3750,
+      "live_sources": [],
+      "maintenance_risk_score": 12,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-itabashi",
+        "tokyo-suginami",
+        "tokyo-katsushika",
+        "tokyo-nakano",
+        "tokyo-toshima"
+      ]
+    },
+    {
+      "code": "13109",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "品川区",
+      "full_name": "東京都品川区",
+      "region": "関東",
+      "slug": "tokyo-shinagawa",
+      "group": "tokyo23",
+      "population_2025": 428000,
+      "population_series": [
+        405200,
+        410200,
+        415700,
+        421700,
+        428000
+      ],
+      "population_change_5y_pct": 1.5,
+      "net_migration_annual": 1600,
+      "working_age_pct": 65.4,
+      "elderly_pct": 18.7,
+      "vacancy_rate_pct": 9.9,
+      "vacancy_change_5y_pt": -0.1,
+      "cpi_regional_index": 106.2,
+      "price_per_sqm_series_man": [
+        94.1,
+        98.3,
+        102.7,
+        107.2,
+        112.0
+      ],
+      "price_per_sqm_man": 112.0,
+      "price_change_5y_pct": 19.0,
+      "rent_yen_per_sqm": 4050,
+      "live_sources": [],
+      "maintenance_risk_score": 14,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-katsushika",
+        "tokyo-kita",
+        "tokyo-shinjuku",
+        "tokyo-bunkyo",
+        "tokyo-setagaya"
+      ]
+    },
+    {
+      "code": "13110",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "目黒区",
+      "full_name": "東京都目黒区",
+      "region": "関東",
+      "slug": "tokyo-meguro",
+      "group": "tokyo23",
+      "population_2025": 289000,
+      "population_series": [
+        283700,
+        284900,
+        286200,
+        287600,
+        289000
+      ],
+      "population_change_5y_pct": 0.5,
+      "net_migration_annual": 500,
+      "working_age_pct": 65.9,
+      "elderly_pct": 19.3,
+      "vacancy_rate_pct": 10.3,
+      "vacancy_change_5y_pt": 0.0,
+      "cpi_regional_index": 107.0,
+      "price_per_sqm_series_man": [
+        107.7,
+        112.7,
+        117.9,
+        123.3,
+        129.0
+      ],
+      "price_per_sqm_man": 129.0,
+      "price_change_5y_pct": 19.8,
+      "rent_yen_per_sqm": 4350,
+      "live_sources": [],
+      "maintenance_risk_score": 20,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-sumida",
+        "kanagawa-fujisawa",
+        "chiba-kashiwa",
+        "tokyo-shinjuku",
+        "tokyo-bunkyo"
+      ]
+    },
+    {
+      "code": "13111",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "大田区",
+      "full_name": "東京都大田区",
+      "region": "関東",
+      "slug": "tokyo-ota",
+      "group": "tokyo23",
+      "population_2025": 748000,
+      "population_series": [
+        737100,
+        739500,
+        742200,
+        745000,
+        748000
+      ],
+      "population_change_5y_pct": 0.4,
+      "net_migration_annual": 600,
+      "working_age_pct": 62.3,
+      "elderly_pct": 22.8,
+      "vacancy_rate_pct": 11.9,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 104.8,
+      "price_per_sqm_series_man": [
+        76.4,
+        78.7,
+        81.1,
+        83.5,
+        86.0
+      ],
+      "price_per_sqm_man": 86.0,
+      "price_change_5y_pct": 12.5,
+      "rent_yen_per_sqm": 3450,
+      "live_sources": [],
+      "maintenance_risk_score": 27,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-nerima",
+        "kanagawa-sagamihara",
+        "tokyo-adachi",
+        "hyogo-ashiya",
+        "tokyo-suginami"
+      ]
+    },
+    {
+      "code": "13112",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "世田谷区",
+      "full_name": "東京都世田谷区",
+      "region": "関東",
+      "slug": "tokyo-setagaya",
+      "group": "tokyo23",
+      "population_2025": 942000,
+      "population_series": [
+        949000,
+        947400,
+        945700,
+        943900,
+        942000
+      ],
+      "population_change_5y_pct": -0.2,
+      "net_migration_annual": 400,
+      "working_age_pct": 64.3,
+      "elderly_pct": 20.3,
+      "vacancy_rate_pct": 10.5,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 106.6,
+      "price_per_sqm_series_man": [
+        93.8,
+        97.1,
+        100.6,
+        104.2,
+        108.0
+      ],
+      "price_per_sqm_man": 108.0,
+      "price_change_5y_pct": 15.2,
+      "rent_yen_per_sqm": 3850,
+      "live_sources": [],
+      "maintenance_risk_score": 23,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "chiba-chiba",
+        "tokyo-nerima",
+        "tokyo-ota",
+        "tokyo-shinagawa",
+        "tokyo-taito"
+      ]
+    },
+    {
+      "code": "13113",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "渋谷区",
+      "full_name": "東京都渋谷区",
+      "region": "関東",
+      "slug": "tokyo-shibuya",
+      "group": "tokyo23",
+      "population_2025": 244000,
+      "population_series": [
+        236900,
+        238500,
+        240200,
+        242100,
+        244000
+      ],
+      "population_change_5y_pct": 0.8,
+      "net_migration_annual": 900,
+      "working_age_pct": 68.1,
+      "elderly_pct": 18.1,
+      "vacancy_rate_pct": 11.7,
+      "vacancy_change_5y_pt": -0.2,
+      "cpi_regional_index": 108.8,
+      "price_per_sqm_series_man": [
+        130.1,
+        137.4,
+        145.2,
+        153.4,
+        162.0
+      ],
+      "price_per_sqm_man": 162.0,
+      "price_change_5y_pct": 24.5,
+      "rent_yen_per_sqm": 5150,
+      "live_sources": [],
+      "maintenance_risk_score": 20,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-bunkyo",
+        "tokyo-tachikawa",
+        "ibaraki-mito",
+        "tokyo-chuo",
+        "tokyo-chiyoda"
+      ]
+    },
+    {
+      "code": "13114",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "中野区",
+      "full_name": "東京都中野区",
+      "region": "関東",
+      "slug": "tokyo-nakano",
+      "group": "tokyo23",
+      "population_2025": 346000,
+      "population_series": [
+        338500,
+        340200,
+        342000,
+        343900,
+        346000
+      ],
+      "population_change_5y_pct": 0.6,
+      "net_migration_annual": 700,
+      "working_age_pct": 67.2,
+      "elderly_pct": 19.7,
+      "vacancy_rate_pct": 11.6,
+      "vacancy_change_5y_pt": 0.1,
+      "cpi_regional_index": 105.6,
+      "price_per_sqm_series_man": [
+        85.4,
+        88.4,
+        91.5,
+        94.7,
+        98.0
+      ],
+      "price_per_sqm_man": 98.0,
+      "price_change_5y_pct": 14.8,
+      "rent_yen_per_sqm": 3800,
+      "live_sources": [],
+      "maintenance_risk_score": 22,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "saitama-kawaguchi",
+        "tokyo-shinjuku",
+        "tokyo-kita",
+        "tokyo-koto",
+        "tokyo-toshima"
+      ]
+    },
+    {
+      "code": "13115",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "杉並区",
+      "full_name": "東京都杉並区",
+      "region": "関東",
+      "slug": "tokyo-suginami",
+      "group": "tokyo23",
+      "population_2025": 589000,
+      "population_series": [
+        597800,
+        595800,
+        593600,
+        591400,
+        589000
+      ],
+      "population_change_5y_pct": -0.4,
+      "net_migration_annual": 200,
+      "working_age_pct": 64.1,
+      "elderly_pct": 21.8,
+      "vacancy_rate_pct": 10.7,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 105.2,
+      "price_per_sqm_series_man": [
+        80.7,
+        83.1,
+        85.7,
+        88.3,
+        91.0
+      ],
+      "price_per_sqm_man": 91.0,
+      "price_change_5y_pct": 12.8,
+      "rent_yen_per_sqm": 3550,
+      "live_sources": [],
+      "maintenance_risk_score": 27,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-itabashi",
+        "tokyo-koto",
+        "tokyo-edogawa",
+        "tokyo-sumida",
+        "tokyo-ota"
+      ]
+    },
+    {
+      "code": "13116",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "豊島区",
+      "full_name": "東京都豊島区",
+      "region": "関東",
+      "slug": "tokyo-toshima",
+      "group": "tokyo23",
+      "population_2025": 303000,
+      "population_series": [
+        293200,
+        295400,
+        297700,
+        300300,
+        303000
+      ],
+      "population_change_5y_pct": 0.9,
+      "net_migration_annual": 1100,
+      "working_age_pct": 67.0,
+      "elderly_pct": 19.2,
+      "vacancy_rate_pct": 14.2,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 105.3,
+      "price_per_sqm_series_man": [
+        83.8,
+        86.7,
+        89.7,
+        92.8,
+        96.0
+      ],
+      "price_per_sqm_man": 96.0,
+      "price_change_5y_pct": 14.5,
+      "rent_yen_per_sqm": 3750,
+      "live_sources": [],
+      "maintenance_risk_score": 25,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "tokyo-machida",
+        "kanagawa-fujisawa",
+        "tokyo-meguro",
+        "tokyo-musashino",
+        "tokyo-koto"
+      ]
+    },
+    {
+      "code": "13117",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "北区",
+      "full_name": "東京都北区",
+      "region": "関東",
+      "slug": "tokyo-kita",
+      "group": "tokyo23",
+      "population_2025": 358000,
+      "population_series": [
+        347700,
+        350000,
+        352500,
+        355200,
+        358000
+      ],
+      "population_change_5y_pct": 0.8,
+      "net_migration_annual": 900,
+      "working_age_pct": 61.8,
+      "elderly_pct": 24.6,
+      "vacancy_rate_pct": 11.2,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 103.8,
+      "price_per_sqm_series_man": [
+        70.9,
+        72.8,
+        74.8,
+        76.9,
+        79.0
+      ],
+      "price_per_sqm_man": 79.0,
+      "price_change_5y_pct": 11.5,
+      "rent_yen_per_sqm": 3250,
+      "live_sources": [],
+      "maintenance_risk_score": 27,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "子育て・流入優位型"
+      ],
+      "compare_peers": [
+        "tokyo-shinjuku",
+        "saitama-kawaguchi",
+        "tokyo-nakano",
+        "tokyo-arakawa",
+        "hyogo-ashiya"
+      ]
+    },
+    {
+      "code": "13118",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "荒川区",
+      "full_name": "東京都荒川区",
+      "region": "関東",
+      "slug": "tokyo-arakawa",
+      "group": "tokyo23",
+      "population_2025": 221000,
+      "population_series": [
+        210000,
+        212400,
+        215100,
+        217900,
+        221000
+      ],
+      "population_change_5y_pct": 1.4,
+      "net_migration_annual": 800,
+      "working_age_pct": 62.6,
+      "elderly_pct": 22.7,
+      "vacancy_rate_pct": 11.4,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 103.6,
+      "price_per_sqm_series_man": [
+        68.0,
+        69.9,
+        71.9,
+        73.9,
+        76.0
+      ],
+      "price_per_sqm_man": 76.0,
+      "price_change_5y_pct": 11.8,
+      "rent_yen_per_sqm": 3200,
+      "live_sources": [],
+      "maintenance_risk_score": 23,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "子育て・流入優位型"
+      ],
+      "compare_peers": [
+        "tokyo-taito",
+        "chiba-nagareyama",
+        "ibaraki-mito",
+        "tokyo-itabashi",
+        "tokyo-kita"
+      ]
+    },
+    {
+      "code": "13119",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "板橋区",
+      "full_name": "東京都板橋区",
+      "region": "関東",
+      "slug": "tokyo-itabashi",
+      "group": "tokyo23",
+      "population_2025": 585000,
+      "population_series": [
+        574400,
+        576700,
+        579300,
+        582100,
+        585000
+      ],
+      "population_change_5y_pct": 0.5,
+      "net_migration_annual": 700,
+      "working_age_pct": 62.9,
+      "elderly_pct": 22.9,
+      "vacancy_rate_pct": 11.5,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 103.8,
+      "price_per_sqm_series_man": [
+        66.9,
+        68.6,
+        70.4,
+        72.2,
+        74.0
+      ],
+      "price_per_sqm_man": 74.0,
+      "price_change_5y_pct": 10.6,
+      "rent_yen_per_sqm": 3100,
+      "live_sources": [],
+      "maintenance_risk_score": 28,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "子育て・流入優位型"
+      ],
+      "compare_peers": [
+        "tokyo-suginami",
+        "tokyo-koto",
+        "tokyo-edogawa",
+        "tokyo-arakawa",
+        "tokyo-nerima"
+      ]
+    },
+    {
+      "code": "13120",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "練馬区",
+      "full_name": "東京都練馬区",
+      "region": "関東",
+      "slug": "tokyo-nerima",
+      "group": "tokyo23",
+      "population_2025": 753000,
+      "population_series": [
+        750200,
+        750900,
+        751500,
+        752200,
+        753000
+      ],
+      "population_change_5y_pct": 0.1,
+      "net_migration_annual": 500,
+      "working_age_pct": 62.1,
+      "elderly_pct": 23.4,
+      "vacancy_rate_pct": 10.1,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 104.0,
+      "price_per_sqm_series_man": [
+        65.6,
+        67.1,
+        68.7,
+        70.3,
+        72.0
+      ],
+      "price_per_sqm_man": 72.0,
+      "price_change_5y_pct": 9.8,
+      "rent_yen_per_sqm": 3050,
+      "live_sources": [],
+      "maintenance_risk_score": 28,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-ota",
+        "kanagawa-sagamihara",
+        "tokyo-adachi",
+        "tokyo-itabashi",
+        "osaka-osaka"
+      ]
+    },
+    {
+      "code": "13121",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "足立区",
+      "full_name": "東京都足立区",
+      "region": "関東",
+      "slug": "tokyo-adachi",
+      "group": "tokyo23",
+      "population_2025": 695000,
+      "population_series": [
+        687400,
+        689100,
+        690900,
+        692900,
+        695000
+      ],
+      "population_change_5y_pct": 0.3,
+      "net_migration_annual": 400,
+      "working_age_pct": 60.4,
+      "elderly_pct": 25.0,
+      "vacancy_rate_pct": 11.1,
+      "vacancy_change_5y_pt": 0.5,
+      "cpi_regional_index": 102.9,
+      "price_per_sqm_series_man": [
+        54.5,
+        55.6,
+        56.7,
+        57.8,
+        59.0
+      ],
+      "price_per_sqm_man": 59.0,
+      "price_change_5y_pct": 8.2,
+      "rent_yen_per_sqm": 2750,
+      "live_sources": [],
+      "maintenance_risk_score": 32,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-edogawa",
+        "kanagawa-sagamihara",
+        "tokyo-ota",
+        "kanagawa-yokohama",
+        "tokyo-katsushika"
+      ]
+    },
+    {
+      "code": "13122",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "葛飾区",
+      "full_name": "東京都葛飾区",
+      "region": "関東",
+      "slug": "tokyo-katsushika",
+      "group": "tokyo23",
+      "population_2025": 456000,
+      "population_series": [
+        449300,
+        450800,
+        452400,
+        454200,
+        456000
+      ],
+      "population_change_5y_pct": 0.4,
+      "net_migration_annual": 300,
+      "working_age_pct": 60.8,
+      "elderly_pct": 24.8,
+      "vacancy_rate_pct": 12.0,
+      "vacancy_change_5y_pt": 0.6,
+      "cpi_regional_index": 102.8,
+      "price_per_sqm_series_man": [
+        53.0,
+        54.0,
+        55.0,
+        56.0,
+        57.0
+      ],
+      "price_per_sqm_man": 57.0,
+      "price_change_5y_pct": 7.6,
+      "rent_yen_per_sqm": 2700,
+      "live_sources": [],
+      "maintenance_risk_score": 33,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-shinagawa",
+        "tokyo-koto",
+        "tokyo-kita",
+        "kanagawa-yokohama",
+        "kyoto-kyoto"
+      ]
+    },
+    {
+      "code": "13123",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "江戸川区",
+      "full_name": "東京都江戸川区",
+      "region": "関東",
+      "slug": "tokyo-edogawa",
+      "group": "tokyo23",
+      "population_2025": 693000,
+      "population_series": [
+        700700,
+        699000,
+        697100,
+        695100,
+        693000
+      ],
+      "population_change_5y_pct": -0.3,
+      "net_migration_annual": -200,
+      "working_age_pct": 62.5,
+      "elderly_pct": 22.1,
+      "vacancy_rate_pct": 10.9,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 103.1,
+      "price_per_sqm_series_man": [
+        56.5,
+        57.6,
+        58.7,
+        59.9,
+        61.0
+      ],
+      "price_per_sqm_man": 61.0,
+      "price_change_5y_pct": 7.9,
+      "rent_yen_per_sqm": 2800,
+      "live_sources": [],
+      "maintenance_risk_score": 31,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-adachi",
+        "kanagawa-sagamihara",
+        "tokyo-ota",
+        "kanagawa-kawasaki",
+        "nagano-karuizawa"
+      ]
+    },
+    {
+      "code": "01100",
+      "pref_code": "01",
+      "pref": "北海道",
+      "name": "札幌市",
+      "full_name": "北海道札幌市",
+      "region": "北海道・東北",
+      "slug": "hokkaido-sapporo",
+      "group": "seirei",
+      "population_2025": 1968000,
+      "population_series": [
+        1989900,
+        1984900,
+        1979600,
+        1973900,
+        1968000
+      ],
+      "population_change_5y_pct": -0.3,
+      "net_migration_annual": 4500,
+      "working_age_pct": 59.8,
+      "elderly_pct": 28.4,
+      "vacancy_rate_pct": 11.4,
+      "vacancy_change_5y_pt": 0.6,
+      "cpi_regional_index": 100.4,
+      "price_per_sqm_series_man": [
+        32.5,
+        33.8,
+        35.1,
+        36.5,
+        38.0
+      ],
+      "price_per_sqm_man": 38.0,
+      "price_change_5y_pct": 17.0,
+      "rent_yen_per_sqm": 1950,
+      "live_sources": [],
+      "maintenance_risk_score": 32,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "miyagi-sendai",
+        "fukushima-fukushima",
+        "akita-akita",
+        "gunma-takasaki",
+        "ibaraki-mito"
+      ]
+    },
+    {
+      "code": "04100",
+      "pref_code": "04",
+      "pref": "宮城県",
+      "name": "仙台市",
+      "full_name": "宮城県仙台市",
+      "region": "北海道・東北",
+      "slug": "miyagi-sendai",
+      "group": "seirei",
+      "population_2025": 1094000,
+      "population_series": [
+        1102100,
+        1100300,
+        1098300,
+        1096200,
+        1094000
+      ],
+      "population_change_5y_pct": -0.2,
+      "net_migration_annual": 2400,
+      "working_age_pct": 61.2,
+      "elderly_pct": 25.9,
+      "vacancy_rate_pct": 11.8,
+      "vacancy_change_5y_pt": 0.5,
+      "cpi_regional_index": 100.0,
+      "price_per_sqm_series_man": [
+        32.0,
+        33.0,
+        33.9,
+        35.0,
+        36.0
+      ],
+      "price_per_sqm_man": 36.0,
+      "price_change_5y_pct": 12.5,
+      "rent_yen_per_sqm": 1900,
+      "live_sources": [],
+      "maintenance_risk_score": 32,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "fukushima-fukushima",
+        "akita-akita",
+        "iwate-morioka",
+        "hiroshima-hiroshima",
+        "aichi-toyohashi"
+      ]
+    },
+    {
+      "code": "11100",
+      "pref_code": "11",
+      "pref": "埼玉県",
+      "name": "さいたま市",
+      "full_name": "埼玉県さいたま市",
+      "region": "関東",
+      "slug": "saitama-saitama",
+      "group": "seirei",
+      "population_2025": 1351000,
+      "population_series": [
+        1256000,
+        1276800,
+        1299600,
+        1324500,
+        1351000
+      ],
+      "population_change_5y_pct": 2.0,
+      "net_migration_annual": 6800,
+      "working_age_pct": 62.1,
+      "elderly_pct": 24.2,
+      "vacancy_rate_pct": 9.6,
+      "vacancy_change_5y_pt": 0.1,
+      "cpi_regional_index": 101.8,
+      "price_per_sqm_series_man": [
+        43.9,
+        45.2,
+        46.4,
+        47.7,
+        49.0
+      ],
+      "price_per_sqm_man": 49.0,
+      "price_change_5y_pct": 11.5,
+      "rent_yen_per_sqm": 2350,
+      "live_sources": [],
+      "maintenance_risk_score": 19,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "実質余力・成長バランス型"
+      ],
+      "compare_peers": [
+        "kanagawa-kawasaki",
+        "chiba-chiba",
+        "tokyo-setagaya",
+        "aichi-nagoya",
+        "okinawa-naha"
+      ]
+    },
+    {
+      "code": "12100",
+      "pref_code": "12",
+      "pref": "千葉県",
+      "name": "千葉市",
+      "full_name": "千葉県千葉市",
+      "region": "関東",
+      "slug": "chiba-chiba",
+      "group": "seirei",
+      "population_2025": 981000,
+      "population_series": [
+        959600,
+        964400,
+        969600,
+        975100,
+        981000
+      ],
+      "population_change_5y_pct": 0.6,
+      "net_migration_annual": 2100,
+      "working_age_pct": 60.3,
+      "elderly_pct": 26.8,
+      "vacancy_rate_pct": 11.7,
+      "vacancy_change_5y_pt": 0.6,
+      "cpi_regional_index": 100.8,
+      "price_per_sqm_series_man": [
+        34.1,
+        34.8,
+        35.5,
+        36.3,
+        37.0
+      ],
+      "price_per_sqm_man": 37.0,
+      "price_change_5y_pct": 8.4,
+      "rent_yen_per_sqm": 1980,
+      "live_sources": [],
+      "maintenance_risk_score": 33,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-setagaya",
+        "tokyo-nerima",
+        "tokyo-ota",
+        "ibaraki-mito",
+        "wakayama-wakayama"
+      ]
+    },
+    {
+      "code": "14100",
+      "pref_code": "14",
+      "pref": "神奈川県",
+      "name": "横浜市",
+      "full_name": "神奈川県横浜市",
+      "region": "関東",
+      "slug": "kanagawa-yokohama",
+      "group": "seirei",
+      "population_2025": 3770000,
+      "population_series": [
+        3783900,
+        3780800,
+        3777400,
+        3773800,
+        3770000
+      ],
+      "population_change_5y_pct": -0.1,
+      "net_migration_annual": 5200,
+      "working_age_pct": 61.5,
+      "elderly_pct": 25.6,
+      "vacancy_rate_pct": 10.1,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 104.2,
+      "price_per_sqm_series_man": [
+        52.6,
+        53.9,
+        55.3,
+        56.6,
+        58.0
+      ],
+      "price_per_sqm_man": 58.0,
+      "price_change_5y_pct": 10.2,
+      "rent_yen_per_sqm": 2650,
+      "live_sources": [],
+      "maintenance_risk_score": 30,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "kanagawa-kawasaki",
+        "saitama-saitama",
+        "chiba-chiba",
+        "tokyo-adachi",
+        "tokyo-katsushika"
+      ]
+    },
+    {
+      "code": "14130",
+      "pref_code": "14",
+      "pref": "神奈川県",
+      "name": "川崎市",
+      "full_name": "神奈川県川崎市",
+      "region": "関東",
+      "slug": "kanagawa-kawasaki",
+      "group": "seirei",
+      "population_2025": 1552000,
+      "population_series": [
+        1501600,
+        1512900,
+        1525000,
+        1538200,
+        1552000
+      ],
+      "population_change_5y_pct": 0.9,
+      "net_migration_annual": 4300,
+      "working_age_pct": 64.2,
+      "elderly_pct": 21.8,
+      "vacancy_rate_pct": 9.9,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 103.4,
+      "price_per_sqm_series_man": [
+        55.5,
+        57.0,
+        58.6,
+        60.3,
+        62.0
+      ],
+      "price_per_sqm_man": 62.0,
+      "price_change_5y_pct": 11.8,
+      "rent_yen_per_sqm": 2800,
+      "live_sources": [],
+      "maintenance_risk_score": 21,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "子育て・流入優位型"
+      ],
+      "compare_peers": [
+        "saitama-saitama",
+        "chiba-chiba",
+        "tokyo-setagaya",
+        "nagano-karuizawa",
+        "tokyo-edogawa"
+      ]
+    },
+    {
+      "code": "14150",
+      "pref_code": "14",
+      "pref": "神奈川県",
+      "name": "相模原市",
+      "full_name": "神奈川県相模原市",
+      "region": "関東",
+      "slug": "kanagawa-sagamihara",
+      "group": "seirei",
+      "population_2025": 723000,
+      "population_series": [
+        733700,
+        731300,
+        728700,
+        725900,
+        723000
+      ],
+      "population_change_5y_pct": -0.4,
+      "net_migration_annual": -300,
+      "working_age_pct": 60.5,
+      "elderly_pct": 27.1,
+      "vacancy_rate_pct": 11.4,
+      "vacancy_change_5y_pt": 0.6,
+      "cpi_regional_index": 101.5,
+      "price_per_sqm_series_man": [
+        32.5,
+        32.9,
+        33.3,
+        33.6,
+        34.0
+      ],
+      "price_per_sqm_man": 34.0,
+      "price_change_5y_pct": 4.5,
+      "rent_yen_per_sqm": 1900,
+      "live_sources": [],
+      "maintenance_risk_score": 40,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-ota",
+        "tokyo-adachi",
+        "tokyo-nerima",
+        "tokyo-hachioji",
+        "mie-tsu"
+      ]
+    },
+    {
+      "code": "15100",
+      "pref_code": "15",
+      "pref": "新潟県",
+      "name": "新潟市",
+      "full_name": "新潟県新潟市",
+      "region": "中部",
+      "slug": "niigata-niigata",
+      "group": "seirei",
+      "population_2025": 771000,
+      "population_series": [
+        839900,
+        823800,
+        807000,
+        789200,
+        771000
+      ],
+      "population_change_5y_pct": -2.3,
+      "net_migration_annual": -1800,
+      "working_age_pct": 56.8,
+      "elderly_pct": 30.8,
+      "vacancy_rate_pct": 12.9,
+      "vacancy_change_5y_pt": 0.9,
+      "cpi_regional_index": 98.4,
+      "price_per_sqm_series_man": [
+        20.7,
+        20.8,
+        20.8,
+        20.9,
+        21.0
+      ],
+      "price_per_sqm_man": 21.0,
+      "price_change_5y_pct": 1.5,
+      "rent_yen_per_sqm": 1520,
+      "live_sources": [],
+      "maintenance_risk_score": 56,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "shizuoka-hamamatsu",
+        "shizuoka-shizuoka",
+        "ishikawa-kanazawa",
+        "hokkaido-asahikawa",
+        "fukushima-fukushima"
+      ]
+    },
+    {
+      "code": "22100",
+      "pref_code": "22",
+      "pref": "静岡県",
+      "name": "静岡市",
+      "full_name": "静岡県静岡市",
+      "region": "中部",
+      "slug": "shizuoka-shizuoka",
+      "group": "seirei",
+      "population_2025": 674000,
+      "population_series": [
+        748200,
+        730800,
+        712600,
+        693400,
+        674000
+      ],
+      "population_change_5y_pct": -2.8,
+      "net_migration_annual": -2100,
+      "working_age_pct": 56.2,
+      "elderly_pct": 31.4,
+      "vacancy_rate_pct": 14.3,
+      "vacancy_change_5y_pt": 1.1,
+      "cpi_regional_index": 99.6,
+      "price_per_sqm_series_man": [
+        27.5,
+        27.6,
+        27.7,
+        27.9,
+        28.0
+      ],
+      "price_per_sqm_man": 28.0,
+      "price_change_5y_pct": 2.0,
+      "rent_yen_per_sqm": 1720,
+      "live_sources": [],
+      "maintenance_risk_score": 60,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "niigata-niigata",
+        "shizuoka-hamamatsu",
+        "ishikawa-kanazawa",
+        "kumamoto-kumamoto",
+        "tochigi-utsunomiya"
+      ]
+    },
+    {
+      "code": "22130",
+      "pref_code": "22",
+      "pref": "静岡県",
+      "name": "浜松市",
+      "full_name": "静岡県浜松市",
+      "region": "中部",
+      "slug": "shizuoka-hamamatsu",
+      "group": "seirei",
+      "population_2025": 776000,
+      "population_series": [
+        832700,
+        819600,
+        805700,
+        791000,
+        776000
+      ],
+      "population_change_5y_pct": -1.9,
+      "net_migration_annual": -1500,
+      "working_age_pct": 58.1,
+      "elderly_pct": 28.9,
+      "vacancy_rate_pct": 13.4,
+      "vacancy_change_5y_pt": 0.9,
+      "cpi_regional_index": 99.2,
+      "price_per_sqm_series_man": [
+        24.6,
+        24.7,
+        24.8,
+        24.9,
+        25.0
+      ],
+      "price_per_sqm_man": 25.0,
+      "price_change_5y_pct": 1.8,
+      "rent_yen_per_sqm": 1620,
+      "live_sources": [],
+      "maintenance_risk_score": 53,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "niigata-niigata",
+        "shizuoka-shizuoka",
+        "ishikawa-kanazawa",
+        "saga-saga",
+        "shiga-otsu"
+      ]
+    },
+    {
+      "code": "23100",
+      "pref_code": "23",
+      "pref": "愛知県",
+      "name": "名古屋市",
+      "full_name": "愛知県名古屋市",
+      "region": "中部",
+      "slug": "aichi-nagoya",
+      "group": "seirei",
+      "population_2025": 2332000,
+      "population_series": [
+        2314900,
+        2318800,
+        2322900,
+        2327300,
+        2332000
+      ],
+      "population_change_5y_pct": 0.2,
+      "net_migration_annual": 3400,
+      "working_age_pct": 61.7,
+      "elderly_pct": 25.8,
+      "vacancy_rate_pct": 12.6,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 100.7,
+      "price_per_sqm_series_man": [
+        45.2,
+        46.4,
+        47.6,
+        48.8,
+        50.0
+      ],
+      "price_per_sqm_man": 50.0,
+      "price_change_5y_pct": 10.5,
+      "rent_yen_per_sqm": 2250,
+      "live_sources": [],
+      "maintenance_risk_score": 34,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "shizuoka-hamamatsu",
+        "niigata-niigata",
+        "shizuoka-shizuoka",
+        "saitama-saitama",
+        "fukuoka-fukuoka"
+      ]
+    },
+    {
+      "code": "26100",
+      "pref_code": "26",
+      "pref": "京都府",
+      "name": "京都市",
+      "full_name": "京都府京都市",
+      "region": "関西",
+      "slug": "kyoto-kyoto",
+      "group": "seirei",
+      "population_2025": 1438000,
+      "population_series": [
+        1537300,
+        1514400,
+        1490100,
+        1464400,
+        1438000
+      ],
+      "population_change_5y_pct": -1.8,
+      "net_migration_annual": -2200,
+      "working_age_pct": 59.3,
+      "elderly_pct": 28.9,
+      "vacancy_rate_pct": 14.5,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 101.3,
+      "price_per_sqm_series_man": [
+        50.5,
+        51.8,
+        53.2,
+        54.6,
+        56.0
+      ],
+      "price_per_sqm_man": 56.0,
+      "price_change_5y_pct": 11.0,
+      "rent_yen_per_sqm": 2380,
+      "live_sources": [],
+      "maintenance_risk_score": 47,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "hyogo-kobe",
+        "osaka-sakai",
+        "osaka-suita",
+        "tokyo-katsushika",
+        "kanagawa-yokohama"
+      ]
+    },
+    {
+      "code": "27100",
+      "pref_code": "27",
+      "pref": "大阪府",
+      "name": "大阪市",
+      "full_name": "大阪府大阪市",
+      "region": "関西",
+      "slug": "osaka-osaka",
+      "group": "seirei",
+      "population_2025": 2794000,
+      "population_series": [
+        2644900,
+        2677900,
+        2713600,
+        2752700,
+        2794000
+      ],
+      "population_change_5y_pct": 1.5,
+      "net_migration_annual": 11200,
+      "working_age_pct": 62.4,
+      "elderly_pct": 25.6,
+      "vacancy_rate_pct": 16.4,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 101.8,
+      "price_per_sqm_series_man": [
+        56.8,
+        59.6,
+        62.6,
+        65.7,
+        69.0
+      ],
+      "price_per_sqm_man": 69.0,
+      "price_change_5y_pct": 21.5,
+      "rent_yen_per_sqm": 2720,
+      "live_sources": [],
+      "maintenance_risk_score": 33,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "空き家・維持費注意型"
+      ],
+      "compare_peers": [
+        "hyogo-kobe",
+        "kyoto-kyoto",
+        "osaka-sakai",
+        "kanagawa-kamakura",
+        "tokyo-nerima"
+      ]
+    },
+    {
+      "code": "27140",
+      "pref_code": "27",
+      "pref": "大阪府",
+      "name": "堺市",
+      "full_name": "大阪府堺市",
+      "region": "関西",
+      "slug": "osaka-sakai",
+      "group": "seirei",
+      "population_2025": 812000,
+      "population_series": [
+        864800,
+        852600,
+        839700,
+        826000,
+        812000
+      ],
+      "population_change_5y_pct": -1.7,
+      "net_migration_annual": -1400,
+      "working_age_pct": 58.5,
+      "elderly_pct": 29.2,
+      "vacancy_rate_pct": 13.6,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 100.1,
+      "price_per_sqm_series_man": [
+        31.4,
+        31.8,
+        32.2,
+        32.6,
+        33.0
+      ],
+      "price_per_sqm_man": 33.0,
+      "price_change_5y_pct": 5.2,
+      "rent_yen_per_sqm": 1820,
+      "live_sources": [],
+      "maintenance_risk_score": 50,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "osaka-suita",
+        "mie-tsu",
+        "hyogo-nishinomiya",
+        "hyogo-himeji",
+        "fukui-fukui"
+      ]
+    },
+    {
+      "code": "28100",
+      "pref_code": "28",
+      "pref": "兵庫県",
+      "name": "神戸市",
+      "full_name": "兵庫県神戸市",
+      "region": "関西",
+      "slug": "hyogo-kobe",
+      "group": "seirei",
+      "population_2025": 1492000,
+      "population_series": [
+        1613100,
+        1585000,
+        1555400,
+        1524000,
+        1492000
+      ],
+      "population_change_5y_pct": -2.1,
+      "net_migration_annual": -2400,
+      "working_age_pct": 58.9,
+      "elderly_pct": 29.5,
+      "vacancy_rate_pct": 13.9,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 101.1,
+      "price_per_sqm_series_man": [
+        41.5,
+        42.3,
+        43.2,
+        44.1,
+        45.0
+      ],
+      "price_per_sqm_man": 45.0,
+      "price_change_5y_pct": 8.5,
+      "rent_yen_per_sqm": 2150,
+      "live_sources": [],
+      "maintenance_risk_score": 50,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "kyoto-kyoto",
+        "osaka-sakai",
+        "osaka-suita",
+        "chiba-kashiwa",
+        "tokyo-machida"
+      ]
+    },
+    {
+      "code": "33100",
+      "pref_code": "33",
+      "pref": "岡山県",
+      "name": "岡山市",
+      "full_name": "岡山県岡山市",
+      "region": "中国・四国",
+      "slug": "okayama-okayama",
+      "group": "seirei",
+      "population_2025": 713000,
+      "population_series": [
+        745400,
+        738000,
+        730100,
+        721700,
+        713000
+      ],
+      "population_change_5y_pct": -1.2,
+      "net_migration_annual": -500,
+      "working_age_pct": 59.1,
+      "elderly_pct": 27.6,
+      "vacancy_rate_pct": 13.8,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 98.8,
+      "price_per_sqm_series_man": [
+        24.6,
+        24.8,
+        25.0,
+        25.3,
+        25.5
+      ],
+      "price_per_sqm_man": 25.5,
+      "price_change_5y_pct": 3.8,
+      "rent_yen_per_sqm": 1680,
+      "live_sources": [],
+      "maintenance_risk_score": 48,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "okayama-kurashiki",
+        "kochi-kochi",
+        "hiroshima-hiroshima",
+        "nagasaki-nagasaki",
+        "kagoshima-kagoshima"
+      ]
+    },
+    {
+      "code": "34100",
+      "pref_code": "34",
+      "pref": "広島県",
+      "name": "広島市",
+      "full_name": "広島県広島市",
+      "region": "中国・四国",
+      "slug": "hiroshima-hiroshima",
+      "group": "seirei",
+      "population_2025": 1182000,
+      "population_series": [
+        1244900,
+        1230400,
+        1215100,
+        1198800,
+        1182000
+      ],
+      "population_change_5y_pct": -1.4,
+      "net_migration_annual": -1200,
+      "working_age_pct": 59.8,
+      "elderly_pct": 26.8,
+      "vacancy_rate_pct": 13.3,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 99.6,
+      "price_per_sqm_series_man": [
+        34.4,
+        34.9,
+        35.4,
+        36.0,
+        36.5
+      ],
+      "price_per_sqm_man": 36.5,
+      "price_change_5y_pct": 6.2,
+      "rent_yen_per_sqm": 1980,
+      "live_sources": [],
+      "maintenance_risk_score": 46,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "okayama-okayama",
+        "okayama-kurashiki",
+        "kochi-kochi",
+        "tokyo-tachikawa",
+        "wakayama-wakayama"
+      ]
+    },
+    {
+      "code": "40100",
+      "pref_code": "40",
+      "pref": "福岡県",
+      "name": "北九州市",
+      "full_name": "福岡県北九州市",
+      "region": "九州・沖縄",
+      "slug": "fukuoka-kitakyushu",
+      "group": "seirei",
+      "population_2025": 912000,
+      "population_series": [
+        1016200,
+        991700,
+        966100,
+        939200,
+        912000
+      ],
+      "population_change_5y_pct": -2.9,
+      "net_migration_annual": -2700,
+      "working_age_pct": 56.2,
+      "elderly_pct": 31.6,
+      "vacancy_rate_pct": 15.8,
+      "vacancy_change_5y_pt": 1.1,
+      "cpi_regional_index": 97.6,
+      "price_per_sqm_series_man": [
+        21.0,
+        21.1,
+        21.2,
+        21.4,
+        21.5
+      ],
+      "price_per_sqm_man": 21.5,
+      "price_change_5y_pct": 2.5,
+      "rent_yen_per_sqm": 1480,
+      "live_sources": [],
+      "maintenance_risk_score": 63,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "kumamoto-kumamoto",
+        "okinawa-naha",
+        "miyazaki-miyazaki",
+        "hokkaido-asahikawa",
+        "niigata-niigata"
+      ]
+    },
+    {
+      "code": "40130",
+      "pref_code": "40",
+      "pref": "福岡県",
+      "name": "福岡市",
+      "full_name": "福岡県福岡市",
+      "region": "九州・沖縄",
+      "slug": "fukuoka-fukuoka",
+      "group": "seirei",
+      "population_2025": 1658000,
+      "population_series": [
+        1492300,
+        1528200,
+        1567600,
+        1611300,
+        1658000
+      ],
+      "population_change_5y_pct": 2.9,
+      "net_migration_annual": 9800,
+      "working_age_pct": 63.4,
+      "elderly_pct": 22.8,
+      "vacancy_rate_pct": 11.6,
+      "vacancy_change_5y_pt": -0.3,
+      "cpi_regional_index": 98.9,
+      "price_per_sqm_series_man": [
+        43.4,
+        45.7,
+        48.0,
+        50.4,
+        53.0
+      ],
+      "price_per_sqm_man": 53.0,
+      "price_change_5y_pct": 22.0,
+      "rent_yen_per_sqm": 2320,
+      "live_sources": [],
+      "maintenance_risk_score": 16,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "実質余力・成長バランス型"
+      ],
+      "compare_peers": [
+        "fukuoka-kitakyushu",
+        "kumamoto-kumamoto",
+        "okinawa-naha",
+        "aichi-nagoya",
+        "kyoto-kyoto"
+      ]
+    },
+    {
+      "code": "43100",
+      "pref_code": "43",
+      "pref": "熊本県",
+      "name": "熊本市",
+      "full_name": "熊本県熊本市",
+      "region": "九州・沖縄",
+      "slug": "kumamoto-kumamoto",
+      "group": "seirei",
+      "population_2025": 736000,
+      "population_series": [
+        749700,
+        746600,
+        743300,
+        739700,
+        736000
+      ],
+      "population_change_5y_pct": -0.5,
+      "net_migration_annual": 800,
+      "working_age_pct": 59.4,
+      "elderly_pct": 27.2,
+      "vacancy_rate_pct": 12.9,
+      "vacancy_change_5y_pt": 0.5,
+      "cpi_regional_index": 98.2,
+      "price_per_sqm_series_man": [
+        25.9,
+        26.6,
+        27.4,
+        28.2,
+        29.0
+      ],
+      "price_per_sqm_man": 29.0,
+      "price_change_5y_pct": 12.0,
+      "rent_yen_per_sqm": 1720,
+      "live_sources": [],
+      "maintenance_risk_score": 37,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "fukuoka-kitakyushu",
+        "okinawa-naha",
+        "miyazaki-miyazaki",
+        "osaka-suita",
+        "chiba-funabashi"
+      ]
+    },
+    {
+      "code": "01204",
+      "pref_code": "01",
+      "pref": "北海道",
+      "name": "旭川市",
+      "full_name": "北海道旭川市",
+      "region": "北海道・東北",
+      "slug": "hokkaido-asahikawa",
+      "group": "core_migration",
+      "population_2025": 207800,
+      "population_series": [
+        218800,
+        216300,
+        213600,
+        210700,
+        207800
+      ],
+      "population_change_5y_pct": -1.4,
+      "net_migration_annual": -93,
+      "working_age_pct": 56.3,
+      "elderly_pct": 32.7,
+      "vacancy_rate_pct": 14.4,
+      "vacancy_change_5y_pt": 1.3,
+      "cpi_regional_index": 98.4,
+      "price_per_sqm_series_man": [
+        20.7,
+        20.8,
+        20.9,
+        21.0,
+        21.1
+      ],
+      "price_per_sqm_man": 21.1,
+      "price_change_5y_pct": 2.0,
+      "rent_yen_per_sqm": 1680,
+      "live_sources": [],
+      "maintenance_risk_score": 56,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "aomori-aomori",
+        "yamagata-yamagata",
+        "fukushima-koriyama",
+        "niigata-niigata",
+        "fukushima-fukushima"
+      ]
+    },
+    {
+      "code": "02201",
+      "pref_code": "02",
+      "pref": "青森県",
+      "name": "青森市",
+      "full_name": "青森県青森市",
+      "region": "北海道・東北",
+      "slug": "aomori-aomori",
+      "group": "core_migration",
+      "population_2025": 251300,
+      "population_series": [
+        294100,
+        283900,
+        273300,
+        262300,
+        251300
+      ],
+      "population_change_5y_pct": -4.2,
+      "net_migration_annual": -1131,
+      "working_age_pct": 56.8,
+      "elderly_pct": 30.0,
+      "vacancy_rate_pct": 18.2,
+      "vacancy_change_5y_pt": 1.0,
+      "cpi_regional_index": 97.4,
+      "price_per_sqm_series_man": [
+        18.7,
+        18.6,
+        18.4,
+        18.3,
+        18.1
+      ],
+      "price_per_sqm_man": 18.1,
+      "price_change_5y_pct": -3.1,
+      "rent_yen_per_sqm": 1300,
+      "live_sources": [],
+      "maintenance_risk_score": 76,
+      "maintenance_risk_rank": "D",
+      "maintenance_risk_label": "将来維持・流動性リスクが高い",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "fukushima-koriyama",
+        "hokkaido-asahikawa",
+        "iwate-morioka",
+        "shimane-matsue",
+        "kagawa-takamatsu"
+      ]
+    },
+    {
+      "code": "03201",
+      "pref_code": "03",
+      "pref": "岩手県",
+      "name": "盛岡市",
+      "full_name": "岩手県盛岡市",
+      "region": "北海道・東北",
+      "slug": "iwate-morioka",
+      "group": "core_migration",
+      "population_2025": 299600,
+      "population_series": [
+        345200,
+        334300,
+        323100,
+        311400,
+        299600
+      ],
+      "population_change_5y_pct": -3.8,
+      "net_migration_annual": -1032,
+      "working_age_pct": 54.4,
+      "elderly_pct": 31.4,
+      "vacancy_rate_pct": 18.1,
+      "vacancy_change_5y_pt": 1.5,
+      "cpi_regional_index": 98.7,
+      "price_per_sqm_series_man": [
+        14.2,
+        14.3,
+        14.4,
+        14.6,
+        14.7
+      ],
+      "price_per_sqm_man": 14.7,
+      "price_change_5y_pct": 4.1,
+      "rent_yen_per_sqm": 1640,
+      "live_sources": [],
+      "maintenance_risk_score": 69,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "akita-akita",
+        "fukushima-fukushima",
+        "fukushima-koriyama",
+        "tottori-tottori",
+        "oita-oita"
+      ]
+    },
+    {
+      "code": "05201",
+      "pref_code": "05",
+      "pref": "秋田県",
+      "name": "秋田市",
+      "full_name": "秋田県秋田市",
+      "region": "北海道・東北",
+      "slug": "akita-akita",
+      "group": "core_migration",
+      "population_2025": 304400,
+      "population_series": [
+        316200,
+        313500,
+        310600,
+        307600,
+        304400
+      ],
+      "population_change_5y_pct": -1.0,
+      "net_migration_annual": -1395,
+      "working_age_pct": 57.0,
+      "elderly_pct": 30.5,
+      "vacancy_rate_pct": 15.5,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 98.6,
+      "price_per_sqm_series_man": [
+        16.4,
+        16.6,
+        16.7,
+        16.9,
+        17.1
+      ],
+      "price_per_sqm_man": 17.1,
+      "price_change_5y_pct": 4.1,
+      "rent_yen_per_sqm": 1350,
+      "live_sources": [],
+      "maintenance_risk_score": 53,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "fukushima-fukushima",
+        "iwate-morioka",
+        "fukushima-koriyama",
+        "kagawa-takamatsu",
+        "shimane-matsue"
+      ]
+    },
+    {
+      "code": "06201",
+      "pref_code": "06",
+      "pref": "山形県",
+      "name": "山形市",
+      "full_name": "山形県山形市",
+      "region": "北海道・東北",
+      "slug": "yamagata-yamagata",
+      "group": "core_migration",
+      "population_2025": 163400,
+      "population_series": [
+        189000,
+        182900,
+        176600,
+        170000,
+        163400
+      ],
+      "population_change_5y_pct": -3.9,
+      "net_migration_annual": -395,
+      "working_age_pct": 56.7,
+      "elderly_pct": 30.1,
+      "vacancy_rate_pct": 15.4,
+      "vacancy_change_5y_pt": 0.9,
+      "cpi_regional_index": 98.0,
+      "price_per_sqm_series_man": [
+        22.0,
+        22.0,
+        22.1,
+        22.1,
+        22.1
+      ],
+      "price_per_sqm_man": 22.1,
+      "price_change_5y_pct": 0.7,
+      "rent_yen_per_sqm": 1660,
+      "live_sources": [],
+      "maintenance_risk_score": 67,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "hokkaido-asahikawa",
+        "aomori-aomori",
+        "fukushima-koriyama",
+        "fukuoka-kitakyushu",
+        "okayama-kurashiki"
+      ]
+    },
+    {
+      "code": "07201",
+      "pref_code": "07",
+      "pref": "福島県",
+      "name": "福島市",
+      "full_name": "福島県福島市",
+      "region": "北海道・東北",
+      "slug": "fukushima-fukushima",
+      "group": "core_migration",
+      "population_2025": 307300,
+      "population_series": [
+        318000,
+        315600,
+        313000,
+        310200,
+        307300
+      ],
+      "population_change_5y_pct": -0.9,
+      "net_migration_annual": -1351,
+      "working_age_pct": 55.4,
+      "elderly_pct": 29.4,
+      "vacancy_rate_pct": 15.7,
+      "vacancy_change_5y_pt": 1.3,
+      "cpi_regional_index": 97.0,
+      "price_per_sqm_series_man": [
+        20.8,
+        20.8,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "price_per_sqm_man": 20.9,
+      "price_change_5y_pct": 0.9,
+      "rent_yen_per_sqm": 1330,
+      "live_sources": [],
+      "maintenance_risk_score": 55,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型"
+      ],
+      "compare_peers": [
+        "akita-akita",
+        "iwate-morioka",
+        "fukushima-koriyama",
+        "niigata-niigata",
+        "hokkaido-asahikawa"
+      ]
+    },
+    {
+      "code": "07203",
+      "pref_code": "07",
+      "pref": "福島県",
+      "name": "郡山市",
+      "full_name": "福島県郡山市",
+      "region": "北海道・東北",
+      "slug": "fukushima-koriyama",
+      "group": "core_migration",
+      "population_2025": 277400,
+      "population_series": [
+        291300,
+        288100,
+        284700,
+        281100,
+        277400
+      ],
+      "population_change_5y_pct": -1.3,
+      "net_migration_annual": -1395,
+      "working_age_pct": 56.5,
+      "elderly_pct": 30.6,
+      "vacancy_rate_pct": 15.7,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 98.3,
+      "price_per_sqm_series_man": [
+        13.9,
+        13.8,
+        13.7,
+        13.7,
+        13.6
+      ],
+      "price_per_sqm_man": 13.6,
+      "price_change_5y_pct": -1.8,
+      "rent_yen_per_sqm": 1210,
+      "live_sources": [],
+      "maintenance_risk_score": 60,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "iwate-morioka",
+        "aomori-aomori",
+        "akita-akita",
+        "oita-oita",
+        "tottori-tottori"
+      ]
+    },
+    {
+      "code": "08201",
+      "pref_code": "08",
+      "pref": "茨城県",
+      "name": "水戸市",
+      "full_name": "茨城県水戸市",
+      "region": "関東",
+      "slug": "ibaraki-mito",
+      "group": "core_migration",
+      "population_2025": 231700,
+      "population_series": [
+        239900,
+        238100,
+        236100,
+        233900,
+        231700
+      ],
+      "population_change_5y_pct": -0.9,
+      "net_migration_annual": 180,
+      "working_age_pct": 58.3,
+      "elderly_pct": 27.0,
+      "vacancy_rate_pct": 14.4,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 100.1,
+      "price_per_sqm_series_man": [
+        35.0,
+        35.5,
+        36.1,
+        36.6,
+        37.1
+      ],
+      "price_per_sqm_man": 37.1,
+      "price_change_5y_pct": 6.0,
+      "rent_yen_per_sqm": 1750,
+      "live_sources": [],
+      "maintenance_risk_score": 46,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-arakawa",
+        "tokyo-bunkyo",
+        "tokyo-shibuya",
+        "chiba-chiba",
+        "wakayama-wakayama"
+      ]
+    },
+    {
+      "code": "08220",
+      "pref_code": "08",
+      "pref": "茨城県",
+      "name": "つくば市",
+      "full_name": "茨城県つくば市",
+      "region": "関東",
+      "slug": "ibaraki-tsukuba",
+      "group": "core_migration",
+      "population_2025": 259000,
+      "population_series": [
+        199000,
+        211200,
+        225200,
+        241200,
+        259000
+      ],
+      "population_change_5y_pct": 7.4,
+      "net_migration_annual": 3800,
+      "working_age_pct": 64.5,
+      "elderly_pct": 19.8,
+      "vacancy_rate_pct": 9.7,
+      "vacancy_change_5y_pt": -0.6,
+      "cpi_regional_index": 99.3,
+      "price_per_sqm_series_man": [
+        26.7,
+        27.5,
+        28.3,
+        29.1,
+        30.0
+      ],
+      "price_per_sqm_man": 30.0,
+      "price_change_5y_pct": 12.5,
+      "rent_yen_per_sqm": 1820,
+      "live_sources": [],
+      "maintenance_risk_score": 8,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "実質余力・成長バランス型"
+      ],
+      "compare_peers": [
+        "chiba-funabashi",
+        "chiba-urayasu",
+        "tokyo-tachikawa",
+        "saitama-kawaguchi",
+        "osaka-suita"
+      ]
+    },
+    {
+      "code": "09201",
+      "pref_code": "09",
+      "pref": "栃木県",
+      "name": "宇都宮市",
+      "full_name": "栃木県宇都宮市",
+      "region": "関東",
+      "slug": "tochigi-utsunomiya",
+      "group": "core_migration",
+      "population_2025": 180500,
+      "population_series": [
+        178500,
+        178900,
+        179400,
+        179900,
+        180500
+      ],
+      "population_change_5y_pct": 0.3,
+      "net_migration_annual": 784,
+      "working_age_pct": 58.6,
+      "elderly_pct": 27.1,
+      "vacancy_rate_pct": 13.6,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 98.7,
+      "price_per_sqm_series_man": [
+        25.8,
+        26.1,
+        26.4,
+        26.7,
+        27.0
+      ],
+      "price_per_sqm_man": 27.0,
+      "price_change_5y_pct": 4.7,
+      "rent_yen_per_sqm": 1750,
+      "live_sources": [],
+      "maintenance_risk_score": 41,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "kanagawa-chigasaki",
+        "tokyo-chuo",
+        "kanagawa-kamakura",
+        "kochi-kochi",
+        "shizuoka-shizuoka"
+      ]
+    },
+    {
+      "code": "10201",
+      "pref_code": "10",
+      "pref": "群馬県",
+      "name": "前橋市",
+      "full_name": "群馬県前橋市",
+      "region": "関東",
+      "slug": "gunma-maebashi",
+      "group": "core_migration",
+      "population_2025": 158600,
+      "population_series": [
+        168400,
+        166100,
+        163700,
+        161200,
+        158600
+      ],
+      "population_change_5y_pct": -1.6,
+      "net_migration_annual": -44,
+      "working_age_pct": 59.6,
+      "elderly_pct": 28.4,
+      "vacancy_rate_pct": 14.1,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 100.3,
+      "price_per_sqm_series_man": [
+        38.6,
+        39.3,
+        40.1,
+        40.8,
+        41.6
+      ],
+      "price_per_sqm_man": 41.6,
+      "price_change_5y_pct": 7.7,
+      "rent_yen_per_sqm": 2220,
+      "live_sources": [],
+      "maintenance_risk_score": 48,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-musashino",
+        "kanagawa-kamakura",
+        "tochigi-utsunomiya",
+        "chiba-urayasu",
+        "kanagawa-chigasaki"
+      ]
+    },
+    {
+      "code": "10202",
+      "pref_code": "10",
+      "pref": "群馬県",
+      "name": "高崎市",
+      "full_name": "群馬県高崎市",
+      "region": "関東",
+      "slug": "gunma-takasaki",
+      "group": "core_migration",
+      "population_2025": 133600,
+      "population_series": [
+        141100,
+        139400,
+        137600,
+        135600,
+        133600
+      ],
+      "population_change_5y_pct": -1.5,
+      "net_migration_annual": 603,
+      "working_age_pct": 57.8,
+      "elderly_pct": 29.4,
+      "vacancy_rate_pct": 11.4,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 99.2,
+      "price_per_sqm_series_man": [
+        36.9,
+        37.3,
+        37.8,
+        38.2,
+        38.7
+      ],
+      "price_per_sqm_man": 38.7,
+      "price_change_5y_pct": 4.9,
+      "rent_yen_per_sqm": 1920,
+      "live_sources": [],
+      "maintenance_risk_score": 46,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-musashino",
+        "tokyo-hachioji",
+        "gunma-maebashi",
+        "shizuoka-atami",
+        "hyogo-nishinomiya"
+      ]
+    },
+    {
+      "code": "11203",
+      "pref_code": "11",
+      "pref": "埼玉県",
+      "name": "川口市",
+      "full_name": "埼玉県川口市",
+      "region": "関東",
+      "slug": "saitama-kawaguchi",
+      "group": "core_migration",
+      "population_2025": 352700,
+      "population_series": [
+        338600,
+        341800,
+        345100,
+        348800,
+        352700
+      ],
+      "population_change_5y_pct": 1.1,
+      "net_migration_annual": 394,
+      "working_age_pct": 59.2,
+      "elderly_pct": 28.5,
+      "vacancy_rate_pct": 14.5,
+      "vacancy_change_5y_pt": 0.1,
+      "cpi_regional_index": 99.3,
+      "price_per_sqm_series_man": [
+        28.7,
+        29.1,
+        29.5,
+        29.9,
+        30.2
+      ],
+      "price_per_sqm_man": 30.2,
+      "price_change_5y_pct": 5.2,
+      "rent_yen_per_sqm": 2170,
+      "live_sources": [],
+      "maintenance_risk_score": 41,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-shinjuku",
+        "tokyo-kita",
+        "tokyo-nakano",
+        "ibaraki-tsukuba",
+        "toyama-toyama"
+      ]
+    },
+    {
+      "code": "12204",
+      "pref_code": "12",
+      "pref": "千葉県",
+      "name": "船橋市",
+      "full_name": "千葉県船橋市",
+      "region": "関東",
+      "slug": "chiba-funabashi",
+      "group": "core_migration",
+      "population_2025": 258800,
+      "population_series": [
+        260000,
+        259800,
+        259500,
+        259100,
+        258800
+      ],
+      "population_change_5y_pct": -0.1,
+      "net_migration_annual": 125,
+      "working_age_pct": 59.8,
+      "elderly_pct": 26.9,
+      "vacancy_rate_pct": 13.4,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 100.0,
+      "price_per_sqm_series_man": [
+        27.6,
+        28.1,
+        28.6,
+        29.1,
+        29.7
+      ],
+      "price_per_sqm_man": 29.7,
+      "price_change_5y_pct": 7.4,
+      "rent_yen_per_sqm": 1970,
+      "live_sources": [],
+      "maintenance_risk_score": 40,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "ibaraki-tsukuba",
+        "chiba-urayasu",
+        "tokyo-tachikawa",
+        "osaka-suita",
+        "saitama-kawaguchi"
+      ]
+    },
+    {
+      "code": "12217",
+      "pref_code": "12",
+      "pref": "千葉県",
+      "name": "柏市",
+      "full_name": "千葉県柏市",
+      "region": "関東",
+      "slug": "chiba-kashiwa",
+      "group": "core_migration",
+      "population_2025": 276500,
+      "population_series": [
+        262400,
+        265500,
+        268900,
+        272600,
+        276500
+      ],
+      "population_change_5y_pct": 1.4,
+      "net_migration_annual": -280,
+      "working_age_pct": 60.2,
+      "elderly_pct": 26.0,
+      "vacancy_rate_pct": 12.8,
+      "vacancy_change_5y_pt": 1.1,
+      "cpi_regional_index": 100.0,
+      "price_per_sqm_series_man": [
+        42.3,
+        42.9,
+        43.4,
+        44.0,
+        44.6
+      ],
+      "price_per_sqm_man": 44.6,
+      "price_change_5y_pct": 5.3,
+      "rent_yen_per_sqm": 2290,
+      "live_sources": [],
+      "maintenance_risk_score": 34,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-minato",
+        "tokyo-sumida",
+        "chiba-urayasu",
+        "hyogo-kobe",
+        "tokyo-machida"
+      ]
+    },
+    {
+      "code": "12220",
+      "pref_code": "12",
+      "pref": "千葉県",
+      "name": "流山市",
+      "full_name": "千葉県流山市",
+      "region": "関東",
+      "slug": "chiba-nagareyama",
+      "group": "core_migration",
+      "population_2025": 214000,
+      "population_series": [
+        165600,
+        175500,
+        186700,
+        199600,
+        214000
+      ],
+      "population_change_5y_pct": 7.2,
+      "net_migration_annual": 3400,
+      "working_age_pct": 63.8,
+      "elderly_pct": 21.6,
+      "vacancy_rate_pct": 8.4,
+      "vacancy_change_5y_pt": -0.8,
+      "cpi_regional_index": 100.9,
+      "price_per_sqm_series_man": [
+        37.6,
+        38.8,
+        40.2,
+        41.6,
+        43.0
+      ],
+      "price_per_sqm_man": 43.0,
+      "price_change_5y_pct": 14.5,
+      "rent_yen_per_sqm": 2180,
+      "live_sources": [],
+      "maintenance_risk_score": 8,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "実質余力・成長バランス型"
+      ],
+      "compare_peers": [
+        "tokyo-taito",
+        "tokyo-arakawa",
+        "ibaraki-mito",
+        "kanagawa-chigasaki",
+        "tokyo-machida"
+      ]
+    },
+    {
+      "code": "12227",
+      "pref_code": "12",
+      "pref": "千葉県",
+      "name": "浦安市",
+      "full_name": "千葉県浦安市",
+      "region": "関東",
+      "slug": "chiba-urayasu",
+      "group": "core_migration",
+      "population_2025": 265000,
+      "population_series": [
+        256900,
+        258700,
+        260700,
+        262800,
+        265000
+      ],
+      "population_change_5y_pct": 0.8,
+      "net_migration_annual": 609,
+      "working_age_pct": 58.6,
+      "elderly_pct": 27.7,
+      "vacancy_rate_pct": 15.2,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 99.2,
+      "price_per_sqm_series_man": [
+        37.9,
+        38.6,
+        39.3,
+        40.0,
+        40.7
+      ],
+      "price_per_sqm_man": 40.7,
+      "price_change_5y_pct": 7.5,
+      "rent_yen_per_sqm": 2030,
+      "live_sources": [],
+      "maintenance_risk_score": 40,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "空き家・維持費注意型"
+      ],
+      "compare_peers": [
+        "tokyo-minato",
+        "ibaraki-tsukuba",
+        "chiba-funabashi",
+        "gifu-gifu",
+        "nagano-nagano"
+      ]
+    },
+    {
+      "code": "13201",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "八王子市",
+      "full_name": "東京都八王子市",
+      "region": "関東",
+      "slug": "tokyo-hachioji",
+      "group": "core_migration",
+      "population_2025": 115900,
+      "population_series": [
+        113100,
+        113700,
+        114400,
+        115100,
+        115900
+      ],
+      "population_change_5y_pct": 0.7,
+      "net_migration_annual": 120,
+      "working_age_pct": 60.9,
+      "elderly_pct": 26.4,
+      "vacancy_rate_pct": 15.2,
+      "vacancy_change_5y_pt": 0.5,
+      "cpi_regional_index": 100.3,
+      "price_per_sqm_series_man": [
+        32.5,
+        32.9,
+        33.2,
+        33.6,
+        33.9
+      ],
+      "price_per_sqm_man": 33.9,
+      "price_change_5y_pct": 4.2,
+      "rent_yen_per_sqm": 2420,
+      "live_sources": [],
+      "maintenance_risk_score": 43,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "空き家・維持費注意型"
+      ],
+      "compare_peers": [
+        "gunma-takasaki",
+        "tokyo-musashino",
+        "gunma-maebashi",
+        "nara-nara",
+        "kanagawa-sagamihara"
+      ]
+    },
+    {
+      "code": "13202",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "立川市",
+      "full_name": "東京都立川市",
+      "region": "関東",
+      "slug": "tokyo-tachikawa",
+      "group": "core_migration",
+      "population_2025": 252500,
+      "population_series": [
+        264300,
+        261600,
+        258700,
+        255600,
+        252500
+      ],
+      "population_change_5y_pct": -1.2,
+      "net_migration_annual": -33,
+      "working_age_pct": 58.1,
+      "elderly_pct": 25.3,
+      "vacancy_rate_pct": 11.7,
+      "vacancy_change_5y_pt": 0.1,
+      "cpi_regional_index": 100.2,
+      "price_per_sqm_series_man": [
+        33.8,
+        34.5,
+        35.2,
+        35.9,
+        36.6
+      ],
+      "price_per_sqm_man": 36.6,
+      "price_change_5y_pct": 8.5,
+      "rent_yen_per_sqm": 1900,
+      "live_sources": [],
+      "maintenance_risk_score": 39,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "chiba-funabashi",
+        "ibaraki-tsukuba",
+        "tokyo-bunkyo",
+        "hiroshima-hiroshima",
+        "wakayama-wakayama"
+      ]
+    },
+    {
+      "code": "13203",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "武蔵野市",
+      "full_name": "東京都武蔵野市",
+      "region": "関東",
+      "slug": "tokyo-musashino",
+      "group": "core_migration",
+      "population_2025": 151000,
+      "population_series": [
+        146600,
+        147600,
+        148700,
+        149800,
+        151000
+      ],
+      "population_change_5y_pct": 0.8,
+      "net_migration_annual": 620,
+      "working_age_pct": 63.5,
+      "elderly_pct": 21.7,
+      "vacancy_rate_pct": 9.5,
+      "vacancy_change_5y_pt": -0.2,
+      "cpi_regional_index": 105.4,
+      "price_per_sqm_series_man": [
+        84.1,
+        86.9,
+        89.8,
+        92.9,
+        96.0
+      ],
+      "price_per_sqm_man": 96.0,
+      "price_change_5y_pct": 14.2,
+      "rent_yen_per_sqm": 3650,
+      "live_sources": [],
+      "maintenance_risk_score": 19,
+      "maintenance_risk_rank": "S",
+      "maintenance_risk_label": "流動性・資産耐性が極めて高い",
+      "structure_tags": [
+        "高年収前提の都心型"
+      ],
+      "compare_peers": [
+        "gunma-maebashi",
+        "gunma-takasaki",
+        "kanagawa-kamakura",
+        "tokyo-toshima",
+        "tokyo-koto"
+      ]
+    },
+    {
+      "code": "13209",
+      "pref_code": "13",
+      "pref": "東京都",
+      "name": "町田市",
+      "full_name": "東京都町田市",
+      "region": "関東",
+      "slug": "tokyo-machida",
+      "group": "core_migration",
+      "population_2025": 306800,
+      "population_series": [
+        295900,
+        298300,
+        301000,
+        303800,
+        306800
+      ],
+      "population_change_5y_pct": 1.0,
+      "net_migration_annual": 285,
+      "working_age_pct": 60.5,
+      "elderly_pct": 25.3,
+      "vacancy_rate_pct": 14.2,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 99.8,
+      "price_per_sqm_series_man": [
+        42.8,
+        43.1,
+        43.5,
+        43.9,
+        44.2
+      ],
+      "price_per_sqm_man": 44.2,
+      "price_change_5y_pct": 3.4,
+      "rent_yen_per_sqm": 2270,
+      "live_sources": [],
+      "maintenance_risk_score": 39,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-toshima",
+        "kanagawa-fujisawa",
+        "tokyo-meguro",
+        "chiba-kashiwa",
+        "hyogo-kobe"
+      ]
+    },
+    {
+      "code": "14204",
+      "pref_code": "14",
+      "pref": "神奈川県",
+      "name": "鎌倉市",
+      "full_name": "神奈川県鎌倉市",
+      "region": "関東",
+      "slug": "kanagawa-kamakura",
+      "group": "core_migration",
+      "population_2025": 172000,
+      "population_series": [
+        173900,
+        173500,
+        173000,
+        172500,
+        172000
+      ],
+      "population_change_5y_pct": -0.3,
+      "net_migration_annual": 450,
+      "working_age_pct": 56.1,
+      "elderly_pct": 31.4,
+      "vacancy_rate_pct": 12.8,
+      "vacancy_change_5y_pt": 0.5,
+      "cpi_regional_index": 103.5,
+      "price_per_sqm_series_man": [
+        60.1,
+        61.7,
+        63.5,
+        65.2,
+        67.0
+      ],
+      "price_per_sqm_man": 67.0,
+      "price_change_5y_pct": 11.5,
+      "rent_yen_per_sqm": 2780,
+      "live_sources": [],
+      "maintenance_risk_score": 40,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "tochigi-utsunomiya",
+        "kanagawa-chigasaki",
+        "gunma-maebashi",
+        "osaka-osaka",
+        "tokyo-nerima"
+      ]
+    },
+    {
+      "code": "14205",
+      "pref_code": "14",
+      "pref": "神奈川県",
+      "name": "藤沢市",
+      "full_name": "神奈川県藤沢市",
+      "region": "関東",
+      "slug": "kanagawa-fujisawa",
+      "group": "core_migration",
+      "population_2025": 298400,
+      "population_series": [
+        303100,
+        302100,
+        300900,
+        299700,
+        298400
+      ],
+      "population_change_5y_pct": -0.4,
+      "net_migration_annual": 60,
+      "working_age_pct": 57.6,
+      "elderly_pct": 26.2,
+      "vacancy_rate_pct": 10.9,
+      "vacancy_change_5y_pt": 0.9,
+      "cpi_regional_index": 98.3,
+      "price_per_sqm_series_man": [
+        41.9,
+        42.9,
+        43.8,
+        44.8,
+        45.8
+      ],
+      "price_per_sqm_man": 45.8,
+      "price_change_5y_pct": 9.2,
+      "rent_yen_per_sqm": 2200,
+      "live_sources": [],
+      "maintenance_risk_score": 34,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "tokyo-toshima",
+        "tokyo-machida",
+        "tokyo-meguro",
+        "okinawa-naha",
+        "hyogo-kobe"
+      ]
+    },
+    {
+      "code": "14207",
+      "pref_code": "14",
+      "pref": "神奈川県",
+      "name": "茅ヶ崎市",
+      "full_name": "神奈川県茅ヶ崎市",
+      "region": "関東",
+      "slug": "kanagawa-chigasaki",
+      "group": "core_migration",
+      "population_2025": 181600,
+      "population_series": [
+        171100,
+        173400,
+        175900,
+        178700,
+        181600
+      ],
+      "population_change_5y_pct": 1.6,
+      "net_migration_annual": 312,
+      "working_age_pct": 57.5,
+      "elderly_pct": 27.8,
+      "vacancy_rate_pct": 14.6,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 99.3,
+      "price_per_sqm_series_man": [
+        40.4,
+        41.0,
+        41.5,
+        42.1,
+        42.6
+      ],
+      "price_per_sqm_man": 42.6,
+      "price_change_5y_pct": 5.4,
+      "rent_yen_per_sqm": 2280,
+      "live_sources": [],
+      "maintenance_risk_score": 38,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "実質余力・成長バランス型"
+      ],
+      "compare_peers": [
+        "tochigi-utsunomiya",
+        "tokyo-chuo",
+        "kanagawa-kamakura",
+        "chiba-nagareyama",
+        "gunma-maebashi"
+      ]
+    },
+    {
+      "code": "16201",
+      "pref_code": "16",
+      "pref": "富山県",
+      "name": "富山市",
+      "full_name": "富山県富山市",
+      "region": "中部",
+      "slug": "toyama-toyama",
+      "group": "core_migration",
+      "population_2025": 195100,
+      "population_series": [
+        200000,
+        198900,
+        197700,
+        196400,
+        195100
+      ],
+      "population_change_5y_pct": -0.7,
+      "net_migration_annual": -412,
+      "working_age_pct": 57.6,
+      "elderly_pct": 25.7,
+      "vacancy_rate_pct": 12.1,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 100.5,
+      "price_per_sqm_series_man": [
+        29.4,
+        29.7,
+        30.0,
+        30.3,
+        30.6
+      ],
+      "price_per_sqm_man": 30.6,
+      "price_change_5y_pct": 4.2,
+      "rent_yen_per_sqm": 1750,
+      "live_sources": [],
+      "maintenance_risk_score": 41,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "fukui-fukui",
+        "aichi-toyohashi",
+        "nagano-matsumoto",
+        "saitama-kawaguchi",
+        "ibaraki-tsukuba"
+      ]
+    },
+    {
+      "code": "17201",
+      "pref_code": "17",
+      "pref": "石川県",
+      "name": "金沢市",
+      "full_name": "石川県金沢市",
+      "region": "中部",
+      "slug": "ishikawa-kanazawa",
+      "group": "core_migration",
+      "population_2025": 458000,
+      "population_series": [
+        477000,
+        472700,
+        468000,
+        463100,
+        458000
+      ],
+      "population_change_5y_pct": -1.1,
+      "net_migration_annual": 350,
+      "working_age_pct": 59.5,
+      "elderly_pct": 27.6,
+      "vacancy_rate_pct": 13.5,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 99.2,
+      "price_per_sqm_series_man": [
+        30.0,
+        30.5,
+        31.0,
+        31.5,
+        32.0
+      ],
+      "price_per_sqm_man": 32.0,
+      "price_change_5y_pct": 6.8,
+      "rent_yen_per_sqm": 1800,
+      "live_sources": [],
+      "maintenance_risk_score": 45,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "nagano-nagano",
+        "yamanashi-kofu",
+        "gifu-gifu",
+        "osaka-toyonaka",
+        "fukui-fukui"
+      ]
+    },
+    {
+      "code": "18201",
+      "pref_code": "18",
+      "pref": "福井県",
+      "name": "福井市",
+      "full_name": "福井県福井市",
+      "region": "中部",
+      "slug": "fukui-fukui",
+      "group": "core_migration",
+      "population_2025": 181600,
+      "population_series": [
+        173900,
+        175600,
+        177500,
+        179500,
+        181600
+      ],
+      "population_change_5y_pct": 1.2,
+      "net_migration_annual": 614,
+      "working_age_pct": 57.7,
+      "elderly_pct": 26.6,
+      "vacancy_rate_pct": 12.3,
+      "vacancy_change_5y_pt": 1.0,
+      "cpi_regional_index": 99.6,
+      "price_per_sqm_series_man": [
+        31.1,
+        31.5,
+        31.9,
+        32.4,
+        32.8
+      ],
+      "price_per_sqm_man": 32.8,
+      "price_change_5y_pct": 5.6,
+      "rent_yen_per_sqm": 1770,
+      "live_sources": [],
+      "maintenance_risk_score": 34,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "toyama-toyama",
+        "aichi-toyohashi",
+        "nagano-matsumoto",
+        "osaka-sakai",
+        "hyogo-himeji"
+      ]
+    },
+    {
+      "code": "19201",
+      "pref_code": "19",
+      "pref": "山梨県",
+      "name": "甲府市",
+      "full_name": "山梨県甲府市",
+      "region": "中部",
+      "slug": "yamanashi-kofu",
+      "group": "core_migration",
+      "population_2025": 340100,
+      "population_series": [
+        341200,
+        340900,
+        340700,
+        340400,
+        340100
+      ],
+      "population_change_5y_pct": -0.1,
+      "net_migration_annual": 334,
+      "working_age_pct": 57.9,
+      "elderly_pct": 28.2,
+      "vacancy_rate_pct": 12.3,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 99.0,
+      "price_per_sqm_series_man": [
+        34.0,
+        34.1,
+        34.2,
+        34.3,
+        34.4
+      ],
+      "price_per_sqm_man": 34.4,
+      "price_change_5y_pct": 1.3,
+      "rent_yen_per_sqm": 1760,
+      "live_sources": [],
+      "maintenance_risk_score": 44,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "gifu-gifu",
+        "nagano-nagano",
+        "nagano-matsumoto",
+        "mie-tsu",
+        "kanagawa-sagamihara"
+      ]
+    },
+    {
+      "code": "20201",
+      "pref_code": "20",
+      "pref": "長野県",
+      "name": "長野市",
+      "full_name": "長野県長野市",
+      "region": "中部",
+      "slug": "nagano-nagano",
+      "group": "core_migration",
+      "population_2025": 358900,
+      "population_series": [
+        358500,
+        358600,
+        358700,
+        358800,
+        358900
+      ],
+      "population_change_5y_pct": 0.0,
+      "net_migration_annual": -472,
+      "working_age_pct": 58.4,
+      "elderly_pct": 26.9,
+      "vacancy_rate_pct": 11.8,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 99.0,
+      "price_per_sqm_series_man": [
+        37.9,
+        38.5,
+        39.1,
+        39.6,
+        40.2
+      ],
+      "price_per_sqm_man": 40.2,
+      "price_change_5y_pct": 6.1,
+      "rent_yen_per_sqm": 2180,
+      "live_sources": [],
+      "maintenance_risk_score": 38,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "yamanashi-kofu",
+        "gifu-gifu",
+        "ishikawa-kanazawa",
+        "chiba-urayasu",
+        "shizuoka-atami"
+      ]
+    },
+    {
+      "code": "20202",
+      "pref_code": "20",
+      "pref": "長野県",
+      "name": "松本市",
+      "full_name": "長野県松本市",
+      "region": "中部",
+      "slug": "nagano-matsumoto",
+      "group": "core_migration",
+      "population_2025": 239000,
+      "population_series": [
+        250800,
+        248100,
+        245200,
+        242100,
+        239000
+      ],
+      "population_change_5y_pct": -1.3,
+      "net_migration_annual": 250,
+      "working_age_pct": 57.8,
+      "elderly_pct": 29.6,
+      "vacancy_rate_pct": 14.2,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 98.7,
+      "price_per_sqm_series_man": [
+        23.3,
+        23.6,
+        23.9,
+        24.2,
+        24.5
+      ],
+      "price_per_sqm_man": 24.5,
+      "price_change_5y_pct": 5.2,
+      "rent_yen_per_sqm": 1620,
+      "live_sources": [],
+      "maintenance_risk_score": 50,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "aichi-toyohashi",
+        "toyama-toyama",
+        "fukui-fukui",
+        "shiga-otsu",
+        "shizuoka-hamamatsu"
+      ]
+    },
+    {
+      "code": "20321",
+      "pref_code": "20",
+      "pref": "長野県",
+      "name": "軽井沢町",
+      "full_name": "長野県軽井沢町",
+      "region": "中部",
+      "slug": "nagano-karuizawa",
+      "group": "core_migration",
+      "population_2025": 20500,
+      "population_series": [
+        17200,
+        17900,
+        18700,
+        19600,
+        20500
+      ],
+      "population_change_5y_pct": 4.8,
+      "net_migration_annual": 420,
+      "working_age_pct": 53.2,
+      "elderly_pct": 33.4,
+      "vacancy_rate_pct": 28.5,
+      "vacancy_change_5y_pt": 0.4,
+      "cpi_regional_index": 101.8,
+      "price_per_sqm_series_man": [
+        52.1,
+        54.4,
+        56.8,
+        59.4,
+        62.0
+      ],
+      "price_per_sqm_man": 62.0,
+      "price_change_5y_pct": 19.0,
+      "rent_yen_per_sqm": 2700,
+      "live_sources": [],
+      "maintenance_risk_score": 52,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "shizuoka-atami",
+        "fukui-fukui",
+        "toyama-toyama",
+        "kanagawa-kawasaki",
+        "tokyo-edogawa"
+      ]
+    },
+    {
+      "code": "21201",
+      "pref_code": "21",
+      "pref": "岐阜県",
+      "name": "岐阜市",
+      "full_name": "岐阜県岐阜市",
+      "region": "中部",
+      "slug": "gifu-gifu",
+      "group": "core_migration",
+      "population_2025": 325500,
+      "population_series": [
+        324300,
+        324600,
+        324900,
+        325200,
+        325500
+      ],
+      "population_change_5y_pct": 0.1,
+      "net_migration_annual": -159,
+      "working_age_pct": 59.6,
+      "elderly_pct": 26.4,
+      "vacancy_rate_pct": 14.8,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 98.5,
+      "price_per_sqm_series_man": [
+        39.5,
+        39.8,
+        40.0,
+        40.3,
+        40.6
+      ],
+      "price_per_sqm_man": 40.6,
+      "price_change_5y_pct": 2.8,
+      "rent_yen_per_sqm": 1970,
+      "live_sources": [],
+      "maintenance_risk_score": 45,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "yamanashi-kofu",
+        "nagano-nagano",
+        "nagano-matsumoto",
+        "chiba-urayasu",
+        "gunma-maebashi"
+      ]
+    },
+    {
+      "code": "22205",
+      "pref_code": "22",
+      "pref": "静岡県",
+      "name": "熱海市",
+      "full_name": "静岡県熱海市",
+      "region": "中部",
+      "slug": "shizuoka-atami",
+      "group": "core_migration",
+      "population_2025": 33200,
+      "population_series": [
+        37800,
+        36700,
+        35600,
+        34400,
+        33200
+      ],
+      "population_change_5y_pct": -3.5,
+      "net_migration_annual": 380,
+      "working_age_pct": 45.4,
+      "elderly_pct": 46.2,
+      "vacancy_rate_pct": 39.2,
+      "vacancy_change_5y_pt": 2.1,
+      "cpi_regional_index": 100.2,
+      "price_per_sqm_series_man": [
+        35.1,
+        36.1,
+        37.0,
+        38.0,
+        39.0
+      ],
+      "price_per_sqm_man": 39.0,
+      "price_change_5y_pct": 11.0,
+      "rent_yen_per_sqm": 2050,
+      "live_sources": [],
+      "maintenance_risk_score": 95,
+      "maintenance_risk_rank": "D",
+      "maintenance_risk_label": "将来維持・流動性リスクが高い",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "nagano-karuizawa",
+        "fukui-fukui",
+        "toyama-toyama",
+        "hyogo-nishinomiya",
+        "gunma-takasaki"
+      ]
+    },
+    {
+      "code": "23201",
+      "pref_code": "23",
+      "pref": "愛知県",
+      "name": "豊橋市",
+      "full_name": "愛知県豊橋市",
+      "region": "中部",
+      "slug": "aichi-toyohashi",
+      "group": "core_migration",
+      "population_2025": 227500,
+      "population_series": [
+        239100,
+        236400,
+        233600,
+        230600,
+        227500
+      ],
+      "population_change_5y_pct": -1.3,
+      "net_migration_annual": -88,
+      "working_age_pct": 59.2,
+      "elderly_pct": 26.3,
+      "vacancy_rate_pct": 14.1,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 98.5,
+      "price_per_sqm_series_man": [
+        34.2,
+        34.6,
+        34.9,
+        35.2,
+        35.5
+      ],
+      "price_per_sqm_man": 35.5,
+      "price_change_5y_pct": 3.7,
+      "rent_yen_per_sqm": 1990,
+      "live_sources": [],
+      "maintenance_risk_score": 48,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "nagano-matsumoto",
+        "toyama-toyama",
+        "fukui-fukui",
+        "miyagi-sendai",
+        "hiroshima-hiroshima"
+      ]
+    },
+    {
+      "code": "24201",
+      "pref_code": "24",
+      "pref": "三重県",
+      "name": "津市",
+      "full_name": "三重県津市",
+      "region": "関西",
+      "slug": "mie-tsu",
+      "group": "core_migration",
+      "population_2025": 342200,
+      "population_series": [
+        367900,
+        361900,
+        355700,
+        349000,
+        342200
+      ],
+      "population_change_5y_pct": -1.9,
+      "net_migration_annual": 427,
+      "working_age_pct": 57.5,
+      "elderly_pct": 29.3,
+      "vacancy_rate_pct": 11.2,
+      "vacancy_change_5y_pt": 1.1,
+      "cpi_regional_index": 100.4,
+      "price_per_sqm_series_man": [
+        32.1,
+        32.6,
+        33.1,
+        33.6,
+        34.1
+      ],
+      "price_per_sqm_man": 34.1,
+      "price_change_5y_pct": 6.2,
+      "rent_yen_per_sqm": 2010,
+      "live_sources": [],
+      "maintenance_risk_score": 46,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "hyogo-nishinomiya",
+        "osaka-suita",
+        "osaka-toyonaka",
+        "kanagawa-sagamihara",
+        "tokyo-hachioji"
+      ]
+    },
+    {
+      "code": "25201",
+      "pref_code": "25",
+      "pref": "滋賀県",
+      "name": "大津市",
+      "full_name": "滋賀県大津市",
+      "region": "関西",
+      "slug": "shiga-otsu",
+      "group": "core_migration",
+      "population_2025": 260900,
+      "population_series": [
+        284400,
+        278900,
+        273200,
+        267100,
+        260900
+      ],
+      "population_change_5y_pct": -2.3,
+      "net_migration_annual": 526,
+      "working_age_pct": 58.2,
+      "elderly_pct": 29.3,
+      "vacancy_rate_pct": 12.3,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 98.2,
+      "price_per_sqm_series_man": [
+        22.9,
+        23.4,
+        23.9,
+        24.4,
+        24.9
+      ],
+      "price_per_sqm_man": 24.9,
+      "price_change_5y_pct": 8.9,
+      "rent_yen_per_sqm": 2170,
+      "live_sources": [],
+      "maintenance_risk_score": 47,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "osaka-toyonaka",
+        "wakayama-wakayama",
+        "hyogo-nishinomiya",
+        "shizuoka-hamamatsu",
+        "saga-saga"
+      ]
+    },
+    {
+      "code": "27203",
+      "pref_code": "27",
+      "pref": "大阪府",
+      "name": "豊中市",
+      "full_name": "大阪府豊中市",
+      "region": "関西",
+      "slug": "osaka-toyonaka",
+      "group": "core_migration",
+      "population_2025": 285900,
+      "population_series": [
+        285300,
+        285500,
+        285600,
+        285700,
+        285900
+      ],
+      "population_change_5y_pct": 0.1,
+      "net_migration_annual": 680,
+      "working_age_pct": 58.3,
+      "elderly_pct": 27.1,
+      "vacancy_rate_pct": 13.9,
+      "vacancy_change_5y_pt": 0.5,
+      "cpi_regional_index": 98.9,
+      "price_per_sqm_series_man": [
+        29.5,
+        29.9,
+        30.4,
+        30.9,
+        31.4
+      ],
+      "price_per_sqm_man": 31.4,
+      "price_change_5y_pct": 6.6,
+      "rent_yen_per_sqm": 2320,
+      "live_sources": [],
+      "maintenance_risk_score": 41,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "shiga-otsu",
+        "hyogo-nishinomiya",
+        "mie-tsu",
+        "ishikawa-kanazawa",
+        "toyama-toyama"
+      ]
+    },
+    {
+      "code": "27205",
+      "pref_code": "27",
+      "pref": "大阪府",
+      "name": "吹田市",
+      "full_name": "大阪府吹田市",
+      "region": "関西",
+      "slug": "osaka-suita",
+      "group": "core_migration",
+      "population_2025": 356800,
+      "population_series": [
+        332400,
+        337700,
+        343600,
+        350000,
+        356800
+      ],
+      "population_change_5y_pct": 1.9,
+      "net_migration_annual": 444,
+      "working_age_pct": 60.8,
+      "elderly_pct": 27.8,
+      "vacancy_rate_pct": 12.8,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 98.5,
+      "price_per_sqm_series_man": [
+        28.0,
+        28.4,
+        28.7,
+        29.1,
+        29.5
+      ],
+      "price_per_sqm_man": 29.5,
+      "price_change_5y_pct": 5.3,
+      "rent_yen_per_sqm": 2250,
+      "live_sources": [],
+      "maintenance_risk_score": 34,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "実質余力・成長バランス型"
+      ],
+      "compare_peers": [
+        "mie-tsu",
+        "hyogo-nishinomiya",
+        "osaka-toyonaka",
+        "chiba-funabashi",
+        "kumamoto-kumamoto"
+      ]
+    },
+    {
+      "code": "28201",
+      "pref_code": "28",
+      "pref": "兵庫県",
+      "name": "姫路市",
+      "full_name": "兵庫県姫路市",
+      "region": "関西",
+      "slug": "hyogo-himeji",
+      "group": "core_migration",
+      "population_2025": 139900,
+      "population_series": [
+        143700,
+        142800,
+        141900,
+        140900,
+        139900
+      ],
+      "population_change_5y_pct": -0.7,
+      "net_migration_annual": -203,
+      "working_age_pct": 57.8,
+      "elderly_pct": 26.6,
+      "vacancy_rate_pct": 10.9,
+      "vacancy_change_5y_pt": 0.9,
+      "cpi_regional_index": 99.0,
+      "price_per_sqm_series_man": [
+        30.4,
+        31.0,
+        31.7,
+        32.4,
+        33.1
+      ],
+      "price_per_sqm_man": 33.1,
+      "price_change_5y_pct": 8.8,
+      "rent_yen_per_sqm": 1900,
+      "live_sources": [],
+      "maintenance_risk_score": 36,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "nara-nara",
+        "hyogo-ashiya",
+        "wakayama-wakayama",
+        "osaka-sakai",
+        "fukui-fukui"
+      ]
+    },
+    {
+      "code": "28204",
+      "pref_code": "28",
+      "pref": "兵庫県",
+      "name": "西宮市",
+      "full_name": "兵庫県西宮市",
+      "region": "関西",
+      "slug": "hyogo-nishinomiya",
+      "group": "core_migration",
+      "population_2025": 337000,
+      "population_series": [
+        327600,
+        329700,
+        332000,
+        334400,
+        337000
+      ],
+      "population_change_5y_pct": 0.8,
+      "net_migration_annual": 641,
+      "working_age_pct": 60.2,
+      "elderly_pct": 27.3,
+      "vacancy_rate_pct": 12.4,
+      "vacancy_change_5y_pt": 0.8,
+      "cpi_regional_index": 99.8,
+      "price_per_sqm_series_man": [
+        36.9,
+        37.4,
+        37.9,
+        38.5,
+        39.0
+      ],
+      "price_per_sqm_man": 39.0,
+      "price_change_5y_pct": 5.6,
+      "rent_yen_per_sqm": 2400,
+      "live_sources": [],
+      "maintenance_risk_score": 36,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "mie-tsu",
+        "osaka-suita",
+        "osaka-toyonaka",
+        "shizuoka-atami",
+        "gunma-takasaki"
+      ]
+    },
+    {
+      "code": "28206",
+      "pref_code": "28",
+      "pref": "兵庫県",
+      "name": "芦屋市",
+      "full_name": "兵庫県芦屋市",
+      "region": "関西",
+      "slug": "hyogo-ashiya",
+      "group": "core_migration",
+      "population_2025": 93500,
+      "population_series": [
+        95200,
+        94800,
+        94400,
+        94000,
+        93500
+      ],
+      "population_change_5y_pct": -0.5,
+      "net_migration_annual": 200,
+      "working_age_pct": 57.6,
+      "elderly_pct": 29.8,
+      "vacancy_rate_pct": 12.1,
+      "vacancy_change_5y_pt": 0.3,
+      "cpi_regional_index": 103.2,
+      "price_per_sqm_series_man": [
+        72.6,
+        74.8,
+        77.1,
+        79.5,
+        82.0
+      ],
+      "price_per_sqm_man": 82.0,
+      "price_change_5y_pct": 13.0,
+      "rent_yen_per_sqm": 3250,
+      "live_sources": [],
+      "maintenance_risk_score": 37,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "hyogo-himeji",
+        "nara-nara",
+        "wakayama-wakayama",
+        "tokyo-kita",
+        "tokyo-ota"
+      ]
+    },
+    {
+      "code": "29201",
+      "pref_code": "29",
+      "pref": "奈良県",
+      "name": "奈良市",
+      "full_name": "奈良県奈良市",
+      "region": "関西",
+      "slug": "nara-nara",
+      "group": "core_migration",
+      "population_2025": 146100,
+      "population_series": [
+        151900,
+        150600,
+        149200,
+        147700,
+        146100
+      ],
+      "population_change_5y_pct": -1.1,
+      "net_migration_annual": -307,
+      "working_age_pct": 57.9,
+      "elderly_pct": 26.2,
+      "vacancy_rate_pct": 14.1,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 100.7,
+      "price_per_sqm_series_man": [
+        31.1,
+        31.8,
+        32.5,
+        33.2,
+        33.9
+      ],
+      "price_per_sqm_man": 33.9,
+      "price_change_5y_pct": 8.8,
+      "rent_yen_per_sqm": 1960,
+      "live_sources": [],
+      "maintenance_risk_score": 43,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "hyogo-himeji",
+        "hyogo-ashiya",
+        "wakayama-wakayama",
+        "tokyo-hachioji",
+        "kanagawa-sagamihara"
+      ]
+    },
+    {
+      "code": "30201",
+      "pref_code": "30",
+      "pref": "和歌山県",
+      "name": "和歌山市",
+      "full_name": "和歌山県和歌山市",
+      "region": "関西",
+      "slug": "wakayama-wakayama",
+      "group": "core_migration",
+      "population_2025": 201400,
+      "population_series": [
+        196300,
+        197400,
+        198600,
+        200000,
+        201400
+      ],
+      "population_change_5y_pct": 0.7,
+      "net_migration_annual": -313,
+      "working_age_pct": 58.5,
+      "elderly_pct": 27.1,
+      "vacancy_rate_pct": 11.6,
+      "vacancy_change_5y_pt": 0.7,
+      "cpi_regional_index": 99.5,
+      "price_per_sqm_series_man": [
+        33.9,
+        34.6,
+        35.4,
+        36.1,
+        36.8
+      ],
+      "price_per_sqm_man": 36.8,
+      "price_change_5y_pct": 8.6,
+      "rent_yen_per_sqm": 2090,
+      "live_sources": [],
+      "maintenance_risk_score": 33,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "nara-nara",
+        "shiga-otsu",
+        "hyogo-himeji",
+        "tokyo-tachikawa",
+        "chiba-chiba"
+      ]
+    },
+    {
+      "code": "31201",
+      "pref_code": "31",
+      "pref": "鳥取県",
+      "name": "鳥取市",
+      "full_name": "鳥取県鳥取市",
+      "region": "中国・四国",
+      "slug": "tottori-tottori",
+      "group": "core_migration",
+      "population_2025": 107300,
+      "population_series": [
+        123000,
+        119300,
+        115400,
+        111400,
+        107300
+      ],
+      "population_change_5y_pct": -3.7,
+      "net_migration_annual": -1389,
+      "working_age_pct": 57.3,
+      "elderly_pct": 32.0,
+      "vacancy_rate_pct": 14.3,
+      "vacancy_change_5y_pt": 1.3,
+      "cpi_regional_index": 98.1,
+      "price_per_sqm_series_man": [
+        15.0,
+        15.1,
+        15.1,
+        15.2,
+        15.3
+      ],
+      "price_per_sqm_man": 15.3,
+      "price_change_5y_pct": 2.2,
+      "rent_yen_per_sqm": 1380,
+      "live_sources": [],
+      "maintenance_risk_score": 64,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "yamaguchi-yamaguchi",
+        "tokushima-tokushima",
+        "ehime-matsuyama",
+        "miyazaki-miyazaki",
+        "iwate-morioka"
+      ]
+    },
+    {
+      "code": "32201",
+      "pref_code": "32",
+      "pref": "島根県",
+      "name": "松江市",
+      "full_name": "島根県松江市",
+      "region": "中国・四国",
+      "slug": "shimane-matsue",
+      "group": "core_migration",
+      "population_2025": 220400,
+      "population_series": [
+        231600,
+        229000,
+        226300,
+        223400,
+        220400
+      ],
+      "population_change_5y_pct": -1.3,
+      "net_migration_annual": -1153,
+      "working_age_pct": 57.2,
+      "elderly_pct": 30.3,
+      "vacancy_rate_pct": 16.2,
+      "vacancy_change_5y_pt": 1.4,
+      "cpi_regional_index": 97.1,
+      "price_per_sqm_series_man": [
+        17.9,
+        17.9,
+        17.9,
+        17.9,
+        17.9
+      ],
+      "price_per_sqm_man": 17.9,
+      "price_change_5y_pct": 0.3,
+      "rent_yen_per_sqm": 1240,
+      "live_sources": [],
+      "maintenance_risk_score": 59,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "kochi-kochi",
+        "kagawa-takamatsu",
+        "okayama-kurashiki",
+        "aomori-aomori",
+        "akita-akita"
+      ]
+    },
+    {
+      "code": "33202",
+      "pref_code": "33",
+      "pref": "岡山県",
+      "name": "倉敷市",
+      "full_name": "岡山県倉敷市",
+      "region": "中国・四国",
+      "slug": "okayama-kurashiki",
+      "group": "core_migration",
+      "population_2025": 282200,
+      "population_series": [
+        315200,
+        307400,
+        299300,
+        290800,
+        282200
+      ],
+      "population_change_5y_pct": -3.0,
+      "net_migration_annual": -807,
+      "working_age_pct": 54.4,
+      "elderly_pct": 31.9,
+      "vacancy_rate_pct": 17.5,
+      "vacancy_change_5y_pt": 1.4,
+      "cpi_regional_index": 97.7,
+      "price_per_sqm_series_man": [
+        22.1,
+        22.3,
+        22.5,
+        22.7,
+        22.9
+      ],
+      "price_per_sqm_man": 22.9,
+      "price_change_5y_pct": 3.5,
+      "rent_yen_per_sqm": 1360,
+      "live_sources": [],
+      "maintenance_risk_score": 66,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "kochi-kochi",
+        "shimane-matsue",
+        "kagawa-takamatsu",
+        "yamagata-yamagata",
+        "fukuoka-kitakyushu"
+      ]
+    },
+    {
+      "code": "35203",
+      "pref_code": "35",
+      "pref": "山口県",
+      "name": "山口市",
+      "full_name": "山口県山口市",
+      "region": "中国・四国",
+      "slug": "yamaguchi-yamaguchi",
+      "group": "core_migration",
+      "population_2025": 109300,
+      "population_series": [
+        112600,
+        111900,
+        111100,
+        110200,
+        109300
+      ],
+      "population_change_5y_pct": -0.8,
+      "net_migration_annual": -796,
+      "working_age_pct": 55.0,
+      "elderly_pct": 30.4,
+      "vacancy_rate_pct": 16.2,
+      "vacancy_change_5y_pt": 1.0,
+      "cpi_regional_index": 96.5,
+      "price_per_sqm_series_man": [
+        11.7,
+        11.7,
+        11.6,
+        11.6,
+        11.6
+      ],
+      "price_per_sqm_man": 11.6,
+      "price_change_5y_pct": -0.3,
+      "rent_yen_per_sqm": 1770,
+      "live_sources": [],
+      "maintenance_risk_score": 57,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "tokushima-tokushima",
+        "tottori-tottori",
+        "ehime-matsuyama",
+        "fukushima-koriyama",
+        "oita-oita"
+      ]
+    },
+    {
+      "code": "36201",
+      "pref_code": "36",
+      "pref": "徳島県",
+      "name": "徳島市",
+      "full_name": "徳島県徳島市",
+      "region": "中国・四国",
+      "slug": "tokushima-tokushima",
+      "group": "core_migration",
+      "population_2025": 111200,
+      "population_series": [
+        114800,
+        114000,
+        113100,
+        112200,
+        111200
+      ],
+      "population_change_5y_pct": -0.9,
+      "net_migration_annual": -1032,
+      "working_age_pct": 57.4,
+      "elderly_pct": 29.8,
+      "vacancy_rate_pct": 16.8,
+      "vacancy_change_5y_pt": 1.7,
+      "cpi_regional_index": 98.5,
+      "price_per_sqm_series_man": [
+        18.7,
+        19.0,
+        19.2,
+        19.4,
+        19.6
+      ],
+      "price_per_sqm_man": 19.6,
+      "price_change_5y_pct": 4.6,
+      "rent_yen_per_sqm": 1360,
+      "live_sources": [],
+      "maintenance_risk_score": 54,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "structure_tags": [
+        "空き家・維持費注意型"
+      ],
+      "compare_peers": [
+        "yamaguchi-yamaguchi",
+        "tottori-tottori",
+        "ehime-matsuyama",
+        "fukushima-fukushima",
+        "niigata-niigata"
+      ]
+    },
+    {
+      "code": "37201",
+      "pref_code": "37",
+      "pref": "香川県",
+      "name": "高松市",
+      "full_name": "香川県高松市",
+      "region": "中国・四国",
+      "slug": "kagawa-takamatsu",
+      "group": "core_migration",
+      "population_2025": 166300,
+      "population_series": [
+        172400,
+        171000,
+        169500,
+        167900,
+        166300
+      ],
+      "population_change_5y_pct": -1.0,
+      "net_migration_annual": -835,
+      "working_age_pct": 54.2,
+      "elderly_pct": 29.6,
+      "vacancy_rate_pct": 17.6,
+      "vacancy_change_5y_pt": 1.2,
+      "cpi_regional_index": 97.1,
+      "price_per_sqm_series_man": [
+        16.8,
+        16.9,
+        17.0,
+        17.1,
+        17.2
+      ],
+      "price_per_sqm_man": 17.2,
+      "price_change_5y_pct": 2.4,
+      "rent_yen_per_sqm": 1300,
+      "live_sources": [],
+      "maintenance_risk_score": 58,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型"
+      ],
+      "compare_peers": [
+        "shimane-matsue",
+        "tokushima-tokushima",
+        "yamaguchi-yamaguchi",
+        "akita-akita",
+        "aomori-aomori"
+      ]
+    },
+    {
+      "code": "38201",
+      "pref_code": "38",
+      "pref": "愛媛県",
+      "name": "松山市",
+      "full_name": "愛媛県松山市",
+      "region": "中国・四国",
+      "slug": "ehime-matsuyama",
+      "group": "core_migration",
+      "population_2025": 93800,
+      "population_series": [
+        96600,
+        96000,
+        95300,
+        94600,
+        93800
+      ],
+      "population_change_5y_pct": -0.8,
+      "net_migration_annual": -231,
+      "working_age_pct": 55.4,
+      "elderly_pct": 30.2,
+      "vacancy_rate_pct": 16.3,
+      "vacancy_change_5y_pt": 1.2,
+      "cpi_regional_index": 97.5,
+      "price_per_sqm_series_man": [
+        25.9,
+        25.9,
+        26.0,
+        26.0,
+        26.0
+      ],
+      "price_per_sqm_man": 26.0,
+      "price_change_5y_pct": 0.6,
+      "rent_yen_per_sqm": 1500,
+      "live_sources": [],
+      "maintenance_risk_score": 57,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "tottori-tottori",
+        "yamaguchi-yamaguchi",
+        "tokushima-tokushima",
+        "okayama-okayama",
+        "kochi-kochi"
+      ]
+    },
+    {
+      "code": "39201",
+      "pref_code": "39",
+      "pref": "高知県",
+      "name": "高知市",
+      "full_name": "高知県高知市",
+      "region": "中国・四国",
+      "slug": "kochi-kochi",
+      "group": "core_migration",
+      "population_2025": 269700,
+      "population_series": [
+        298200,
+        291500,
+        284500,
+        277200,
+        269700
+      ],
+      "population_change_5y_pct": -2.7,
+      "net_migration_annual": -1005,
+      "working_age_pct": 57.1,
+      "elderly_pct": 32.5,
+      "vacancy_rate_pct": 16.2,
+      "vacancy_change_5y_pt": 1.0,
+      "cpi_regional_index": 98.3,
+      "price_per_sqm_series_man": [
+        25.6,
+        25.8,
+        26.0,
+        26.2,
+        26.5
+      ],
+      "price_per_sqm_man": 26.5,
+      "price_change_5y_pct": 3.2,
+      "rent_yen_per_sqm": 1640,
+      "live_sources": [],
+      "maintenance_risk_score": 63,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "okayama-kurashiki",
+        "shimane-matsue",
+        "kagawa-takamatsu",
+        "tochigi-utsunomiya",
+        "ehime-matsuyama"
+      ]
+    },
+    {
+      "code": "41201",
+      "pref_code": "41",
+      "pref": "佐賀県",
+      "name": "佐賀市",
+      "full_name": "佐賀県佐賀市",
+      "region": "九州・沖縄",
+      "slug": "saga-saga",
+      "group": "core_migration",
+      "population_2025": 173000,
+      "population_series": [
+        197100,
+        191400,
+        185400,
+        179200,
+        173000
+      ],
+      "population_change_5y_pct": -3.5,
+      "net_migration_annual": -1180,
+      "working_age_pct": 53.9,
+      "elderly_pct": 32.4,
+      "vacancy_rate_pct": 17.4,
+      "vacancy_change_5y_pt": 1.5,
+      "cpi_regional_index": 96.3,
+      "price_per_sqm_series_man": [
+        23.9,
+        24.2,
+        24.5,
+        24.8,
+        25.0
+      ],
+      "price_per_sqm_man": 25.0,
+      "price_change_5y_pct": 4.7,
+      "rent_yen_per_sqm": 1720,
+      "live_sources": [],
+      "maintenance_risk_score": 67,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "kagoshima-kagoshima",
+        "nagasaki-nagasaki",
+        "oita-oita",
+        "shizuoka-hamamatsu",
+        "shiga-otsu"
+      ]
+    },
+    {
+      "code": "42201",
+      "pref_code": "42",
+      "pref": "長崎県",
+      "name": "長崎市",
+      "full_name": "長崎県長崎市",
+      "region": "九州・沖縄",
+      "slug": "nagasaki-nagasaki",
+      "group": "core_migration",
+      "population_2025": 199100,
+      "population_series": [
+        215400,
+        211600,
+        207600,
+        203400,
+        199100
+      ],
+      "population_change_5y_pct": -2.1,
+      "net_migration_annual": -533,
+      "working_age_pct": 56.8,
+      "elderly_pct": 32.5,
+      "vacancy_rate_pct": 14.6,
+      "vacancy_change_5y_pt": 1.4,
+      "cpi_regional_index": 97.1,
+      "price_per_sqm_series_man": [
+        25.0,
+        25.1,
+        25.1,
+        25.2,
+        25.3
+      ],
+      "price_per_sqm_man": 25.3,
+      "price_change_5y_pct": 0.9,
+      "rent_yen_per_sqm": 1760,
+      "live_sources": [],
+      "maintenance_risk_score": 60,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "kagoshima-kagoshima",
+        "saga-saga",
+        "miyazaki-miyazaki",
+        "okayama-okayama",
+        "shizuoka-hamamatsu"
+      ]
+    },
+    {
+      "code": "44201",
+      "pref_code": "44",
+      "pref": "大分県",
+      "name": "大分市",
+      "full_name": "大分県大分市",
+      "region": "九州・沖縄",
+      "slug": "oita-oita",
+      "group": "core_migration",
+      "population_2025": 90900,
+      "population_series": [
+        96300,
+        95100,
+        93700,
+        92300,
+        90900
+      ],
+      "population_change_5y_pct": -1.6,
+      "net_migration_annual": -362,
+      "working_age_pct": 55.1,
+      "elderly_pct": 31.0,
+      "vacancy_rate_pct": 16.3,
+      "vacancy_change_5y_pt": 1.1,
+      "cpi_regional_index": 98.7,
+      "price_per_sqm_series_man": [
+        13.7,
+        13.7,
+        13.7,
+        13.7,
+        13.7
+      ],
+      "price_per_sqm_man": 13.7,
+      "price_change_5y_pct": 0.2,
+      "rent_yen_per_sqm": 1280,
+      "live_sources": [],
+      "maintenance_risk_score": 61,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "saga-saga",
+        "kagoshima-kagoshima",
+        "nagasaki-nagasaki",
+        "fukushima-koriyama",
+        "iwate-morioka"
+      ]
+    },
+    {
+      "code": "45201",
+      "pref_code": "45",
+      "pref": "宮崎県",
+      "name": "宮崎市",
+      "full_name": "宮崎県宮崎市",
+      "region": "九州・沖縄",
+      "slug": "miyazaki-miyazaki",
+      "group": "core_migration",
+      "population_2025": 268700,
+      "population_series": [
+        308600,
+        299100,
+        289300,
+        279000,
+        268700
+      ],
+      "population_change_5y_pct": -3.7,
+      "net_migration_annual": -533,
+      "working_age_pct": 55.8,
+      "elderly_pct": 30.1,
+      "vacancy_rate_pct": 17.1,
+      "vacancy_change_5y_pt": 1.2,
+      "cpi_regional_index": 97.3,
+      "price_per_sqm_series_man": [
+        16.0,
+        16.0,
+        16.0,
+        15.9,
+        15.9
+      ],
+      "price_per_sqm_man": 15.9,
+      "price_change_5y_pct": -0.3,
+      "rent_yen_per_sqm": 1720,
+      "live_sources": [],
+      "maintenance_risk_score": 70,
+      "maintenance_risk_rank": "D",
+      "maintenance_risk_label": "将来維持・流動性リスクが高い",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "okinawa-naha",
+        "nagasaki-nagasaki",
+        "kagoshima-kagoshima",
+        "tottori-tottori",
+        "iwate-morioka"
+      ]
+    },
+    {
+      "code": "46201",
+      "pref_code": "46",
+      "pref": "鹿児島県",
+      "name": "鹿児島市",
+      "full_name": "鹿児島県鹿児島市",
+      "region": "九州・沖縄",
+      "slug": "kagoshima-kagoshima",
+      "group": "core_migration",
+      "population_2025": 188500,
+      "population_series": [
+        213500,
+        207600,
+        201400,
+        195000,
+        188500
+      ],
+      "population_change_5y_pct": -3.3,
+      "net_migration_annual": -988,
+      "working_age_pct": 54.2,
+      "elderly_pct": 32.1,
+      "vacancy_rate_pct": 18.3,
+      "vacancy_change_5y_pt": 1.6,
+      "cpi_regional_index": 96.5,
+      "price_per_sqm_series_man": [
+        25.5,
+        25.5,
+        25.4,
+        25.4,
+        25.3
+      ],
+      "price_per_sqm_man": 25.3,
+      "price_change_5y_pct": -0.8,
+      "rent_yen_per_sqm": 1390,
+      "live_sources": [],
+      "maintenance_risk_score": 73,
+      "maintenance_risk_rank": "D",
+      "maintenance_risk_label": "将来維持・流動性リスクが高い",
+      "structure_tags": [
+        "空き家・維持費注意型",
+        "高齢化進行・医療重要型"
+      ],
+      "compare_peers": [
+        "nagasaki-nagasaki",
+        "saga-saga",
+        "miyazaki-miyazaki",
+        "okayama-okayama",
+        "shizuoka-hamamatsu"
+      ]
+    },
+    {
+      "code": "47201",
+      "pref_code": "47",
+      "pref": "沖縄県",
+      "name": "那覇市",
+      "full_name": "沖縄県那覇市",
+      "region": "九州・沖縄",
+      "slug": "okinawa-naha",
+      "group": "core_migration",
+      "population_2025": 314000,
+      "population_series": [
+        324600,
+        322200,
+        319600,
+        316900,
+        314000
+      ],
+      "population_change_5y_pct": -0.9,
+      "net_migration_annual": 1100,
+      "working_age_pct": 62.8,
+      "elderly_pct": 22.7,
+      "vacancy_rate_pct": 11.2,
+      "vacancy_change_5y_pt": 0.2,
+      "cpi_regional_index": 99.6,
+      "price_per_sqm_series_man": [
+        39.0,
+        40.6,
+        42.3,
+        44.1,
+        46.0
+      ],
+      "price_per_sqm_man": 46.0,
+      "price_change_5y_pct": 18.0,
+      "rent_yen_per_sqm": 2180,
+      "live_sources": [],
+      "maintenance_risk_score": 29,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "structure_tags": [
+        "地域中核・標準型"
+      ],
+      "compare_peers": [
+        "miyazaki-miyazaki",
+        "nagasaki-nagasaki",
+        "kagoshima-kagoshima",
+        "kanagawa-fujisawa",
+        "hyogo-kobe"
+      ]
+    }
+  ]
+}

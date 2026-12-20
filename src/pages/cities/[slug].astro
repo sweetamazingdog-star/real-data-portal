@@ -1,0 +1,352 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContextualCta from '../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { ALL_CITIES, CITY_BY_SLUG, DATASET_META, DATASET_SUMMARY, GROUP_LABELS, riskBadgeClass } from '../../lib/dataset';
+import { calculateDisposable, formatMan, type CityData } from '../../lib/calc-disposable';
+import type { AffiliateCategory } from '../../config/affiliates';
+
+export function getStaticPaths() {
+  return ALL_CITIES.map((city) => ({
+    params: { slug: city.slug },
+    props: { city },
+  }));
+}
+
+interface Props {
+  city: CityData;
+}
+
+const { city } = Astro.props;
+const baseRent = calculateDisposable(city, {
+  annualIncomeYen: 7000000,
+  household: 'couple',
+  housingMode: 'rent',
+});
+const baseOwn = calculateDisposable(city, {
+  annualIncomeYen: 7000000,
+  household: 'couple',
+  housingMode: 'own',
+});
+
+// Compare against Tokyo 23 average & 100-city median proxies
+const tokyoProxy: CityData = {
+  ...city,
+  pref_code: '13',
+  cpi_regional_index: DATASET_SUMMARY.tokyo23_avg_cpi_index,
+  rent_yen_per_sqm: DATASET_SUMMARY.tokyo23_avg_rent_yen_per_sqm,
+  price_per_sqm_man: DATASET_SUMMARY.tokyo23_avg_price_per_sqm_man,
+};
+const medianProxy: CityData = {
+  ...city,
+  cpi_regional_index: DATASET_SUMMARY.median_cpi_index,
+  rent_yen_per_sqm: DATASET_SUMMARY.median_rent_yen_per_sqm,
+  price_per_sqm_man: DATASET_SUMMARY.median_price_per_sqm_man,
+};
+const tokyoRent = calculateDisposable(tokyoProxy, { annualIncomeYen: 7000000, household: 'couple', housingMode: 'rent' });
+const medianRent = calculateDisposable(medianProxy, { annualIncomeYen: 7000000, household: 'couple', housingMode: 'rent' });
+
+const diffVsTokyo = baseRent.realDisposableAnnualYen - tokyoRent.realDisposableAnnualYen;
+const diffVsMedian = baseRent.realDisposableAnnualYen - medianRent.realDisposableAnnualYen;
+
+const title = `${city.full_name}の実質可処分所得・人口推移・空き家リスク診断｜${SITE_CONFIG.name}`;
+const description = `${city.full_name}の年収700万円（夫婦2人）実質可処分余力は年${formatMan(baseRent.realDisposableAnnualYen)}。人口5年増減${city.population_change_5y_pct > 0 ? '+' : ''}${city.population_change_5y_pct}%、空き家率${city.vacancy_rate_pct}%、不動産㎡単価${city.price_per_sqm_man}万円のデータから維持リスク（ランク${city.maintenance_risk_rank}）を自動診断。`;
+
+const peers = city.compare_peers
+  .map((s) => CITY_BY_SLUG[s])
+  .filter((p): p is CityData => Boolean(p));
+
+const ctaCats: AffiliateCategory[] =
+  city.maintenance_risk_score >= 55 || city.vacancy_rate_pct >= 14.0
+    ? ['sell_appraisal', 'mortgage']
+    : baseRent.realDisposableAnnualYen < medianRent.realDisposableAnnualYen
+      ? ['career', 'moving']
+      : ['mortgage', 'moving'];
+
+const pagePath = `/cities/${city.slug}/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: '主要100自治体', item: `${SITE_CONFIG.url}/cities/` },
+      { '@type': 'ListItem', position: 3, name: city.full_name, item: `${SITE_CONFIG.url}${pagePath}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: `${city.full_name} 実質可処分所得・人口推移・空き家リスク診断データ`,
+    description,
+    url: `${SITE_CONFIG.url}${pagePath}`,
+    spatialCoverage: city.full_name,
+    temporalCoverage: `${DATASET_META.population_years[0]}/${DATASET_META.price_years[DATASET_META.price_years.length - 1]}`,
+    isAccessibleForFree: true,
+    creator: { '@type': 'Organization', name: SITE_CONFIG.fullTitle },
+  },
+];
+
+const barMax = Math.max(1, baseRent.realDisposableAnnualYen, tokyoRent.realDisposableAnnualYen, medianRent.realDisposableAnnualYen);
+const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v) / barMax) * 100)));
+---
+
+<BaseLayout title={title} description={description} canonicalPath={pagePath} ogType="article" structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/cities/">主要100自治体</a><span>/</span>
+    <span>{city.full_name}</span>
+  </nav>
+
+  <section class="hero">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span class="badge badge-tag">{GROUP_LABELS[city.group]}</span>
+      <span class="badge badge-tag">{city.region}</span>
+      <span class={`badge ${riskBadgeClass(city.maintenance_risk_rank)}`}>
+        維持リスク {city.maintenance_risk_rank}ランク（{city.maintenance_risk_score}）
+      </span>
+      {city.structure_tags.map((t) => <span class="badge badge-tag">{t}</span>)}
+    </div>
+    <h1>{city.full_name} の実質可処分所得・人口・空き家リスク診断</h1>
+    <p>
+      {city.full_name}の公的統計指標から「表面年収と実質手取りのギャップ」「人口動態と空き家率のズレ」「将来の不動産維持リスク」を可視化しました。
+      年収や世帯構成を変えて再試算できます。
+    </p>
+  </section>
+
+  <section class="grid-4">
+    <div class="kpi">
+      <div class="kpi-label">推計総人口（直近）</div>
+      <div class="kpi-value">{city.population_2025.toLocaleString('ja-JP')}人</div>
+      <div class="kpi-sub">5年増減 {city.population_change_5y_pct > 0 ? '+' : ''}{city.population_change_5y_pct}% / 年間転入超過 {city.net_migration_annual >= 0 ? '+' : ''}{city.net_migration_annual.toLocaleString('ja-JP')}人</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">空き家率</div>
+      <div class="kpi-value">{city.vacancy_rate_pct.toFixed(1)}%</div>
+      <div class="kpi-sub">5年変化 {city.vacancy_change_5y_pt >= 0 ? '+' : ''}{city.vacancy_change_5y_pt.toFixed(1)}pt（中央値 {DATASET_SUMMARY.median_vacancy_pct}%）</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">消費者物価地域差指数</div>
+      <div class="kpi-value">{city.cpi_regional_index.toFixed(1)}</div>
+      <div class="kpi-sub">全国=100（東京23区平均 {DATASET_SUMMARY.tokyo23_avg_cpi_index}）</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">不動産㎡取引単価（直近）</div>
+      <div class="kpi-value">{city.price_per_sqm_man.toFixed(1)}万円</div>
+      <div class="kpi-sub">5年推移 {city.price_change_5y_pct >= 0 ? '+' : ''}{city.price_change_5y_pct}% / 家賃目安 {city.rent_yen_per_sqm.toLocaleString('ja-JP')}円/㎡</div>
+    </div>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">
+      <span>{city.name} の実質可処分所得シミュレーター</span>
+      <a href="/" style="font-size:0.82rem;">別の自治体と2拠点比較 →</a>
+    </h2>
+    <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div class="field">
+        <label for="sc-income">額面年収（万円）</label>
+        <input id="sc-income" type="number" min="200" max="3000" step="50" value="700" />
+      </div>
+      <div class="field">
+        <label for="sc-hh">世帯構成</label>
+        <select id="sc-hh">
+          <option value="single">単身世帯（目安32㎡）</option>
+          <option value="couple" selected>夫婦2人（目安52㎡）</option>
+          <option value="family1">夫婦＋子1人（目安68㎡）</option>
+          <option value="family2">夫婦＋子2人（目安80㎡）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sc-mode">住居タイプ</label>
+        <select id="sc-mode">
+          <option value="rent" selected>賃貸（家賃ベース）</option>
+          <option value="own">持ち家（35年ローン＋税・修繕）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:14px;">
+      <div class="kpi">
+        <div class="kpi-label">名目手取り（年額）</div>
+        <div class="kpi-value" id="sc-takehome">{formatMan(baseRent.nominalTakeHomeYen)}</div>
+        <div class="kpi-sub">税・社会保険控除後</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">年間住居コスト</div>
+        <div class="kpi-value" id="sc-housing">{formatMan(baseRent.annualHousingCostYen)}</div>
+        <div class="kpi-sub" id="sc-housing-sub">賃貸家賃ベース</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">物価補正後 基礎生活費</div>
+        <div class="kpi-value" id="sc-living">{formatMan(baseRent.annualLivingCostYen)}</div>
+        <div class="kpi-sub">物価指数 {city.cpi_regional_index}</div>
+      </div>
+      <div class="kpi" style="background:var(--rdl-primary-soft);border-color:#bfdbfe;">
+        <div class="kpi-label" style="color:var(--rdl-primary-dark);">実質可処分余力（年額）</div>
+        <div class="kpi-value" id="sc-disp" style="color:var(--rdl-primary-dark);">{formatMan(baseRent.realDisposableAnnualYen)}</div>
+        <div class="kpi-sub" id="sc-disp-sub">月平均 {formatMan(baseRent.realDisposableMonthlyYen)} / 負担率 {baseRent.effectiveBurdenPct}%</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-2 section-gap">
+    <div class="card">
+      <h2 class="card-title">人口推移（{DATASET_META.population_years[0]}〜{DATASET_META.population_years[4]}年）</h2>
+      <div class="chart-wrap"><canvas id="city-pop-chart" aria-label={`${city.full_name}の人口推移グラフ`}></canvas></div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">不動産㎡取引単価の推移（万円/㎡）</h2>
+      <div class="chart-wrap"><canvas id="city-price-chart" aria-label={`${city.full_name}の不動産取引単価推移グラフ`}></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2 section-gap">
+    <div class="card">
+      <h2 class="card-title">ベンチマーク比較（年収700万・夫婦・賃貸）</h2>
+      <div class="gauge-row">
+        <div class="gauge-meta"><strong>{city.full_name}</strong><span class="tabular">{formatMan(baseRent.realDisposableAnnualYen)}</span></div>
+        <div class="gauge-track"><div class="gauge-fill" style={`width:${pctOf(baseRent.realDisposableAnnualYen)}%;`}></div></div>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge-meta"><span>100自治体中央値</span><span class="tabular">{formatMan(medianRent.realDisposableAnnualYen)}</span></div>
+        <div class="gauge-track"><div class="gauge-fill" style={`width:${pctOf(medianRent.realDisposableAnnualYen)}%;background:#0f766e;`}></div></div>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge-meta"><span>東京23区平均</span><span class="tabular">{formatMan(tokyoRent.realDisposableAnnualYen)}</span></div>
+        <div class="gauge-track"><div class="gauge-fill" style={`width:${pctOf(tokyoRent.realDisposableAnnualYen)}%;background:#64748b;`}></div></div>
+      </div>
+      <p style="margin:12px 0 0;font-size:0.86rem;color:var(--rdl-ink-muted);">
+        同じ額面年収700万円（夫婦2人・賃貸）の場合、{city.name}の実質可処分余力は
+        <strong>東京23区平均比 {formatMan(diffVsTokyo, true)}</strong>、
+        <strong>主要100自治体中央値比 {formatMan(diffVsMedian, true)}</strong> の水準です。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">構造診断メモ（賃貸 vs 持ち家 ＆ 維持リスク）</h2>
+      <ul style="margin:0;padding-left:18px;font-size:0.9rem;color:var(--rdl-ink-muted);display:flex;flex-direction:column;gap:8px;">
+        <li>
+          <strong>持ち家時の概算保有税・維持費</strong>：52㎡相当物件（約{formatMan(baseOwn.estimatedHomePriceYen)}）の場合、
+          固定資産税・都市計画税は年約 <strong>{formatMan(baseOwn.annualPropertyTaxYen)}</strong>、修繕維持積立目安は年約 <strong>{formatMan(baseOwn.annualMaintenanceYen)}</strong>。
+        </li>
+        <li>
+          <strong>賃貸 vs 持ち家（年間余力差）</strong>：賃貸 {formatMan(baseRent.realDisposableAnnualYen)} に対し、持ち家 {formatMan(baseOwn.realDisposableAnnualYen)}
+          （差額 <strong>{formatMan(baseOwn.realDisposableAnnualYen - baseRent.realDisposableAnnualYen, true)}/年</strong>）。
+        </li>
+        <li>
+          <strong>将来維持リスク判定（{city.maintenance_risk_rank}ランク）</strong>：{city.maintenance_risk_label}。
+          高齢化率 {city.elderly_pct}%・生産年齢比率 {city.working_age_pct}%。
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <ContextualCta categories={ctaCats} heading={`${city.name}の診断結果に関連する確認メニュー`} />
+
+  <section class="card section-gap">
+    <h2 class="card-title">近隣・同規模・同価格帯の比較対象自治体</h2>
+    <div class="peer-list">
+      {peers.map((p) => (
+        <a href={`/cities/${p.slug}/`} class="peer-card">
+          <div style="font-weight:700;font-size:0.92rem;">{p.full_name}</div>
+          <div style="font-size:0.78rem;color:var(--rdl-ink-muted);margin-top:4px;">
+            空き家 {p.vacancy_rate_pct}% / ㎡単価 {p.price_per_sqm_man}万 / {p.maintenance_risk_rank}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    {SITE_CONFIG.credits.estat} ／ {SITE_CONFIG.credits.mlit}<br />
+    {SITE_CONFIG.disclaimer}
+  </div>
+
+  <script id="single-city-payload" type="application/json" set:html={JSON.stringify({ city, popYears: DATASET_META.population_years, priceYears: DATASET_META.price_years })} />
+
+  <script>
+    import Chart from 'chart.js/auto';
+    import { calculateDisposable, formatMan, type CityData, type HouseholdType, type HousingMode } from '../../lib/calc-disposable';
+
+    const el = document.getElementById('single-city-payload');
+    if (el && el.textContent) {
+      const { city, popYears, priceYears } = JSON.parse(el.textContent) as {
+        city: CityData;
+        popYears: number[];
+        priceYears: number[];
+      };
+
+      const inp = document.getElementById('sc-income') as HTMLInputElement;
+      const hh = document.getElementById('sc-hh') as HTMLSelectElement;
+      const mode = document.getElementById('sc-mode') as HTMLSelectElement;
+      const outTake = document.getElementById('sc-takehome')!;
+      const outHouse = document.getElementById('sc-housing')!;
+      const outHouseSub = document.getElementById('sc-housing-sub')!;
+      const outLiving = document.getElementById('sc-living')!;
+      const outDisp = document.getElementById('sc-disp')!;
+      const outDispSub = document.getElementById('sc-disp-sub')!;
+
+      function recalc() {
+        const gross = Math.max(200, Math.min(3000, Number(inp.value) || 700)) * 10000;
+        const r = calculateDisposable(city, {
+          annualIncomeYen: gross,
+          household: hh.value as HouseholdType,
+          housingMode: mode.value as HousingMode,
+        });
+        outTake.textContent = formatMan(r.nominalTakeHomeYen);
+        outHouse.textContent = formatMan(r.annualHousingCostYen);
+        outHouseSub.textContent =
+          mode.value === 'own'
+            ? `ローン＋税(${formatMan(r.annualPropertyTaxYen)})＋修繕(${formatMan(r.annualMaintenanceYen)})`
+            : '賃貸家賃ベース';
+        outLiving.textContent = formatMan(r.annualLivingCostYen);
+        outDisp.textContent = formatMan(r.realDisposableAnnualYen);
+        outDispSub.textContent = `月平均 ${formatMan(r.realDisposableMonthlyYen)} / 負担率 ${r.effectiveBurdenPct}%`;
+      }
+
+      [inp, hh, mode].forEach((node) => {
+        node.addEventListener('change', recalc);
+        node.addEventListener('input', recalc);
+      });
+
+      new Chart(document.getElementById('city-pop-chart') as HTMLCanvasElement, {
+        type: 'line',
+        data: {
+          labels: popYears.map((y) => `${y}年`),
+          datasets: [{
+            label: `${city.name} 人口（人）`,
+            data: city.population_series,
+            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(29,78,216,0.1)',
+            fill: true,
+            tension: 0.25,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+        },
+      });
+
+      new Chart(document.getElementById('city-price-chart') as HTMLCanvasElement, {
+        type: 'bar',
+        data: {
+          labels: priceYears.map((y) => `${y}年`),
+          datasets: [{
+            label: '㎡単価中央値（万円）',
+            data: city.price_per_sqm_series_man,
+            backgroundColor: '#0f766e',
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: '万円/㎡' } } },
+        },
+      });
+    }
+  </script>
+</BaseLayout>

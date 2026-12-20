@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { ALL_CITIES, GROUP_LABELS, REGIONS, riskBadgeClass } from '../../lib/dataset';
+import { calculateDisposable, formatMan } from '../../lib/calc-disposable';
+
+const title = `主要100自治体 実質可処分所得・空き家リスク一覧｜${SITE_CONFIG.name}`;
+const description =
+  '東京23区・政令指定都市・人気移住先・県庁所在市など全国主要100自治体の実質可処分余力（年収700万円・夫婦2人・賃貸モデル）、人口増減率、空き家率、不動産㎡単価を一覧比較できます。';
+
+const rows = ALL_CITIES.map((city) => ({
+  city,
+  disp: calculateDisposable(city, {
+    annualIncomeYen: 7000000,
+    household: 'couple',
+    housingMode: 'rent',
+  }).realDisposableAnnualYen,
+})).sort((a, b) => b.disp - a.disp);
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/cities/">
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span><span>主要100自治体一覧</span>
+  </nav>
+  <section class="hero">
+    <h1>主要100自治体 診断データ一覧</h1>
+    <p>
+      東京23区（23）・政令指定都市（20）・人気移住先＆県庁中核市（57）の全100自治体を収録。
+      初期並び順は「年収700万円・夫婦2人・賃貸」モデルでの年間実質可処分余力が高い順です。
+    </p>
+  </section>
+
+  <section class="card">
+    <div class="grid-3">
+      <div class="field">
+        <label for="filter-q">自治体名・都道府県で検索</label>
+        <input id="filter-q" type="search" placeholder="例：福岡、世田谷、軽井沢" />
+      </div>
+      <div class="field">
+        <label for="filter-region">地方区分</label>
+        <select id="filter-region">
+          {REGIONS.map((r) => <option value={r}>{r}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-group">自治体カテゴリ</label>
+        <select id="filter-group">
+          <option value="all">すべて（100）</option>
+          <option value="tokyo23">東京23区（23）</option>
+          <option value="seirei">政令指定都市（20）</option>
+          <option value="core_migration">人気移住・県庁中核（57）</option>
+        </select>
+      </div>
+    </div>
+    <p id="filter-count" style="margin:12px 0 0;font-size:0.82rem;color:var(--rdl-ink-muted);">表示中：100 / 100 自治体</p>
+
+    <div class="table-scroll" style="margin-top:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th>自治体</th>
+            <th>区分</th>
+            <th>地方</th>
+            <th class="num">実質余力/年(目安)</th>
+            <th class="num">5年人口増減</th>
+            <th class="num">空き家率</th>
+            <th class="num">㎡単価</th>
+            <th>維持リスク</th>
+          </tr>
+        </thead>
+        <tbody id="cities-tbody">
+          {rows.map(({ city, disp }) => (
+            <tr
+              data-search={`${city.full_name} ${city.name} ${city.pref} ${city.region}`.toLowerCase()}
+              data-region={city.region}
+              data-group={city.group}
+            >
+              <td><a href={`/cities/${city.slug}/`} style="font-weight:700;">{city.full_name}</a></td>
+              <td><span class="badge badge-tag">{GROUP_LABELS[city.group]}</span></td>
+              <td>{city.region}</td>
+              <td class="num" style="font-weight:700;">{formatMan(disp)}</td>
+              <td class="num">{city.population_change_5y_pct > 0 ? '+' : ''}{city.population_change_5y_pct.toFixed(1)}%</td>
+              <td class="num">{city.vacancy_rate_pct.toFixed(1)}%</td>
+              <td class="num">{city.price_per_sqm_man.toFixed(1)}万円</td>
+              <td><span class={`badge ${riskBadgeClass(city.maintenance_risk_rank)}`}>{city.maintenance_risk_rank} ({city.maintenance_risk_score})</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    const q = document.getElementById('filter-q') as HTMLInputElement;
+    const reg = document.getElementById('filter-region') as HTMLSelectElement;
+    const grp = document.getElementById('filter-group') as HTMLSelectElement;
+    const countEl = document.getElementById('filter-count')!;
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#cities-tbody tr'));
+
+    function applyFilter() {
+      const kw = q.value.trim().toLowerCase();
+      const rVal = reg.value;
+      const gVal = grp.value;
+      let shown = 0;
+      for (const tr of rows) {
+        const okQ = !kw || (tr.dataset.search ?? '').includes(kw);
+        const okR = rVal === 'すべて' || tr.dataset.region === rVal;
+        const okG = gVal === 'all' || tr.dataset.group === gVal;
+        const show = okQ && okR && okG;
+        tr.style.display = show ? '' : 'none';
+        if (show) shown++;
+      }
+      countEl.textContent = `表示中：${shown} / ${rows.length} 自治体`;
+    }
+
+    q.addEventListener('input', applyFilter);
+    reg.addEventListener('change', applyFilter);
+    grp.addEventListener('change', applyFilter);
+  </script>
+</BaseLayout>

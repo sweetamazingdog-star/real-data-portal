@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { DATASET_META } from '../lib/dataset';
+
+const title = `算出ロジック・公的出典・免責事項｜${SITE_CONFIG.name}`;
+const description =
+  '実質可処分所得・税・社会保険・持ち家保有税・空き家/不動産維持リスクスコアの算出式、使用する公的APIの出典表記、および免責事項を明示します。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/methodology/">
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span><span>算出ロジック・出典・免責事項</span>
+  </nav>
+  <section class="hero">
+    <h1>算出ロジック・公的出典・免責事項</h1>
+    <p>適用基準：{SITE_CONFIG.fiscalYearLabel}／全計算を透明化し、推測やブラックボックスを排しています。</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">1. 実質可処分所得の算出式</h2>
+    <p style="font-size:0.92rem;color:var(--rdl-ink-muted);margin:0 0 10px;">
+      本サイトでは「名目年収」や「平均家賃」単体の比較で起きる見誤りを避けるため、以下の式で年間・月間の実質余力を算出します。
+    </p>
+    <div style="padding:14px;border-radius:8px;background:var(--rdl-surface-sub);font-family:var(--rdl-font-mono);font-size:0.86rem;">
+      実質可処分余力 ＝ 名目手取り（額面年収 − 社会保険料 − 所得税 − 住民税） − 年間住居コスト − 物価補正後基礎生活費
+    </div>
+    <ul style="font-size:0.88rem;color:var(--rdl-ink-muted);margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+      <li><strong>社会保険料</strong>：協会けんぽ都道府県別健康保険料率（本人負担）・厚生年金（9.15%、上限補正）・雇用保険（0.55%）。</li>
+      <li><strong>所得税・住民税</strong>：給与所得控除・基礎控除・配偶者/扶養控除を考慮した超過累進税率（復興特別所得税 2.1% 含む）および住民税 10%＋均等割。</li>
+      <li><strong>賃貸コスト</strong>：自治体の推定㎡家賃 × 世帯構成別の標準居住面積（単身32㎡ / 夫婦52㎡ / 子1人68㎡ / 子2人80㎡）× 12か月。</li>
+      <li><strong>持ち家コスト</strong>：直近㎡取引単価 × 面積による概算購入額の35年元利均等返済（年利0.8%仮定）＋ 固定資産税/都市計画税（小規模住宅用地特例考慮）＋ 年間維持修繕目安（0.8%）。</li>
+      <li><strong>物価補正後基礎生活費</strong>：世帯別標準生活費 ×（消費者物価地域差指数 ÷ 100）。</li>
+    </ul>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">2. 将来不動産維持リスクスコア（0〜100）</h2>
+    <p style="font-size:0.9rem;color:var(--rdl-ink-muted);margin:0;">
+      空き家率・直近5年人口増減率・直近5年不動産価格推移・高齢化率を加重統合し、低いほど流動性・資産耐性が安定（S〜Dの5段階）と評価します。
+      特定の物件・立地・投資の将来価値を保証するものではありません。
+    </p>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">3. 公的出典・データ更新状態</h2>
+    <ul style="font-size:0.88rem;color:var(--rdl-ink-muted);margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+      <li>{DATASET_META.estat_credit}</li>
+      <li>{DATASET_META.mlit_credit}</li>
+      <li>現在のデータモード：<code>{DATASET_META.data_source_mode}</code>（ライブ上書き済み自治体：{DATASET_META.live_override_cities} / 100）</li>
+      <li>最終ビルド日時：<code>{DATASET_META.generated_at}</code></li>
+    </ul>
+    <p style="font-size:0.82rem;color:var(--rdl-ink-subtle);margin:10px 0 0;">{DATASET_META.note}</p>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">4. 免責事項・広告表示ポリシー</h2>
+    <p style="font-size:0.88rem;color:var(--rdl-ink-muted);margin:0 0 8px;">{SITE_CONFIG.disclaimer}</p>
+    <p style="font-size:0.88rem;color:var(--rdl-ink-muted);margin:0;">
+      当サイトでは運営維持のため一部にアフィリエイトプログラム（PR表記を明示した外部提携リンク）を掲載する場合があります。
+      提携有無によって統計データや試算結果を歪めることはありません。
+    </p>
+  </section>
+</BaseLayout>

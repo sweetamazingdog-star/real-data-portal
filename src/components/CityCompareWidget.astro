@@ -1,0 +1,348 @@
+---
+import { ALL_CITIES, DATASET_META } from '../lib/dataset';
+
+interface Props {
+  defaultA?: string;
+  defaultB?: string;
+}
+
+const { defaultA = 'tokyo-minato', defaultB = 'fukuoka-fukuoka' } = Astro.props;
+const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code));
+---
+
+<section class="card" id="compare-tool">
+  <div class="card-title">
+    <span>比較条件を入力（リアルタイム再計算）</span>
+    <span class="badge badge-tag">令和8年度概算基準</span>
+  </div>
+
+  <div class="controls-grid">
+    <div class="field">
+      <label for="city-a">比較元（自治体A）</label>
+      <select id="city-a">
+        {sortedCities.map((c) => (
+          <option value={c.slug} selected={c.slug === defaultA}>{c.full_name}</option>
+        ))}
+      </select>
+    </div>
+    <div class="field">
+      <label for="city-b">比較先（自治体B）</label>
+      <select id="city-b">
+        {sortedCities.map((c) => (
+          <option value={c.slug} selected={c.slug === defaultB}>{c.full_name}</option>
+        ))}
+      </select>
+    </div>
+    <div class="field">
+      <label for="annual-income">額面年収（万円）</label>
+      <input id="annual-income" type="number" min="200" max="3000" step="50" value="700" />
+    </div>
+    <div class="field">
+      <label for="household">世帯構成</label>
+      <select id="household">
+        <option value="single">単身世帯（目安32㎡）</option>
+        <option value="couple" selected>夫婦2人（目安52㎡）</option>
+        <option value="family1">夫婦＋子1人（目安68㎡）</option>
+        <option value="family2">夫婦＋子2人（目安80㎡）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="housing-mode">住居タイプ</label>
+      <select id="housing-mode">
+        <option value="rent" selected>賃貸（家賃ベース）</option>
+        <option value="own">持ち家（35年ローン＋税・修繕）</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="preset-row">
+    <span class="preset-label">人気比較プリセット：</span>
+    <button type="button" class="btn-preset" data-a="tokyo-minato" data-b="fukuoka-fukuoka" data-income="800" data-hh="couple">港区 vs 福岡市</button>
+    <button type="button" class="btn-preset" data-a="tokyo-setagaya" data-b="chiba-nagareyama" data-income="750" data-hh="family2">世田谷区 vs 流山市</button>
+    <button type="button" class="btn-preset" data-a="kanagawa-yokohama" data-b="hokkaido-sapporo" data-income="650" data-hh="family1">横浜市 vs 札幌市</button>
+    <button type="button" class="btn-preset" data-a="osaka-osaka" data-b="nagano-karuizawa" data-income="900" data-hh="couple">大阪市 vs 軽井沢町</button>
+  </div>
+
+  <div class="compare-banner" id="compare-banner" aria-live="polite">
+    <div>
+      <div class="compare-banner-main" id="banner-main">計算中...</div>
+      <div class="compare-banner-sub" id="banner-sub"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a id="link-city-a" href={`/cities/${defaultA}/`} class="btn-preset" style="background:#fff;text-decoration:none;">Aの詳細診断 →</a>
+      <a id="link-city-b" href={`/cities/${defaultB}/`} class="btn-preset" style="background:#fff;text-decoration:none;">Bの詳細診断 →</a>
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-top:16px;" id="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label" id="kpi-a-label">自治体A 実質可処分余力</div>
+      <div class="kpi-value" id="kpi-a-val">—</div>
+      <div class="kpi-sub" id="kpi-a-sub"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label" id="kpi-b-label">自治体B 実質可処分余力</div>
+      <div class="kpi-value" id="kpi-b-val">—</div>
+      <div class="kpi-sub" id="kpi-b-sub"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">空き家率の差（B − A）</div>
+      <div class="kpi-value" id="kpi-vac-diff">—</div>
+      <div class="kpi-sub" id="kpi-vac-sub"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">将来維持リスク比較</div>
+      <div class="kpi-value" id="kpi-risk-val">—</div>
+      <div class="kpi-sub" id="kpi-risk-sub"></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid-3 section-gap">
+  <div class="card">
+    <h2 class="card-title">実質可処分所得の内訳比較（年額・万円）</h2>
+    <div class="chart-wrap"><canvas id="chart-breakdown" aria-label="実質可処分所得の内訳比較グラフ"></canvas></div>
+  </div>
+  <div class="card">
+    <h2 class="card-title">人口推移（指数：2005年=100）</h2>
+    <div class="chart-wrap"><canvas id="chart-population" aria-label="人口推移グラフ"></canvas></div>
+  </div>
+  <div class="card">
+    <h2 class="card-title">空き家率 ＆ 不動産㎡単価比較</h2>
+    <div class="chart-wrap"><canvas id="chart-risk" aria-label="空き家率と不動産単価グラフ"></canvas></div>
+  </div>
+</section>
+
+<section class="card section-gap">
+  <h2 class="card-title">2自治体の主要指標・年間コスト比較表</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th class="num" id="tbl-head-a">自治体A</th>
+          <th class="num" id="tbl-head-b">自治体B</th>
+          <th class="num">差（B − A）</th>
+        </tr>
+      </thead>
+      <tbody id="compare-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<script id="compare-payload" type="application/json" set:html={JSON.stringify({ cities: ALL_CITIES, popYears: DATASET_META.population_years, priceYears: DATASET_META.price_years })} />
+
+<script>
+  import Chart from 'chart.js/auto';
+  import { calculateDisposable, formatMan, type CityData, type HouseholdType, type HousingMode } from '../lib/calc-disposable';
+
+  const payloadEl = document.getElementById('compare-payload');
+  if (payloadEl && payloadEl.textContent) {
+    const payload = JSON.parse(payloadEl.textContent) as {
+      cities: CityData[];
+      popYears: number[];
+      priceYears: number[];
+    };
+    const bySlug = new Map<string, CityData>(payload.cities.map((c) => [c.slug, c]));
+
+    const selA = document.getElementById('city-a') as HTMLSelectElement;
+    const selB = document.getElementById('city-b') as HTMLSelectElement;
+    const inpIncome = document.getElementById('annual-income') as HTMLInputElement;
+    const selHH = document.getElementById('household') as HTMLSelectElement;
+    const selMode = document.getElementById('housing-mode') as HTMLSelectElement;
+
+    const elBannerMain = document.getElementById('banner-main')!;
+    const elBannerSub = document.getElementById('banner-sub')!;
+    const linkA = document.getElementById('link-city-a') as HTMLAnchorElement;
+    const linkB = document.getElementById('link-city-b') as HTMLAnchorElement;
+    const kpiALabel = document.getElementById('kpi-a-label')!;
+    const kpiAVal = document.getElementById('kpi-a-val')!;
+    const kpiASub = document.getElementById('kpi-a-sub')!;
+    const kpiBLabel = document.getElementById('kpi-b-label')!;
+    const kpiBVal = document.getElementById('kpi-b-val')!;
+    const kpiBSub = document.getElementById('kpi-b-sub')!;
+    const kpiVacDiff = document.getElementById('kpi-vac-diff')!;
+    const kpiVacSub = document.getElementById('kpi-vac-sub')!;
+    const kpiRiskVal = document.getElementById('kpi-risk-val')!;
+    const kpiRiskSub = document.getElementById('kpi-risk-sub')!;
+    const tblHeadA = document.getElementById('tbl-head-a')!;
+    const tblHeadB = document.getElementById('tbl-head-b')!;
+    const tbody = document.getElementById('compare-tbody')!;
+
+    let chartBreak: Chart | null = null;
+    let chartPop: Chart | null = null;
+    let chartRisk: Chart | null = null;
+
+    function toMan(v: number): number {
+      return Math.round(v / 1000) / 10;
+    }
+
+    function update() {
+      const a = bySlug.get(selA.value) ?? payload.cities[0];
+      const b = bySlug.get(selB.value) ?? payload.cities[1];
+      const gross = Math.max(200, Math.min(3000, Number(inpIncome.value) || 700)) * 10000;
+      const household = selHH.value as HouseholdType;
+      const housingMode = selMode.value as HousingMode;
+
+      const ra = calculateDisposable(a, { annualIncomeYen: gross, household, housingMode });
+      const rb = calculateDisposable(b, { annualIncomeYen: gross, household, housingMode });
+      const diff = rb.realDisposableAnnualYen - ra.realDisposableAnnualYen;
+
+      if (Math.abs(diff) < 10000) {
+        elBannerMain.textContent = `${a.name} と ${b.name} の実質可処分余力はほぼ同水準です`;
+      } else if (diff > 0) {
+        elBannerMain.textContent = `${b.full_name}の方が年間 ${formatMan(diff, true)}（月 ${formatMan(diff / 12, true)}）余力が大きくなります`;
+      } else {
+        elBannerMain.textContent = `${a.full_name}の方が年間 ${formatMan(-diff, true)}（月 ${formatMan(-diff / 12, true)}）余力が大きくなります`;
+      }
+      elBannerSub.textContent = `額面 ${(gross / 10000).toLocaleString('ja-JP')}万円・${selHH.options[selHH.selectedIndex].text}・${selMode.options[selMode.selectedIndex].text}での概算試算（税・社保・住居費・物価補正後）`;
+
+      linkA.href = `/cities/${a.slug}/`;
+      linkA.textContent = `${a.name}の詳細診断 →`;
+      linkB.href = `/cities/${b.slug}/`;
+      linkB.textContent = `${b.name}の詳細診断 →`;
+
+      kpiALabel.textContent = `${a.name} 実質可処分余力（年）`;
+      kpiAVal.textContent = formatMan(ra.realDisposableAnnualYen);
+      kpiASub.textContent = `月平均 ${formatMan(ra.realDisposableMonthlyYen)} / 負担率 ${ra.effectiveBurdenPct}%`;
+
+      kpiBLabel.textContent = `${b.name} 実質可処分余力（年）`;
+      kpiBVal.textContent = formatMan(rb.realDisposableAnnualYen);
+      kpiBSub.textContent = `月平均 ${formatMan(rb.realDisposableMonthlyYen)} / 負担率 ${rb.effectiveBurdenPct}%`;
+
+      const vacDiff = Math.round((b.vacancy_rate_pct - a.vacancy_rate_pct) * 10) / 10;
+      kpiVacDiff.textContent = `${vacDiff > 0 ? '+' : ''}${vacDiff.toFixed(1)}pt`;
+      kpiVacSub.textContent = `${a.name} ${a.vacancy_rate_pct}% / ${b.name} ${b.vacancy_rate_pct}%`;
+
+      kpiRiskVal.textContent = `${a.maintenance_risk_rank} vs ${b.maintenance_risk_rank}`;
+      kpiRiskSub.textContent = `スコア：${a.name} ${a.maintenance_risk_score} / ${b.name} ${b.maintenance_risk_score}（低いほど安定）`;
+
+      tblHeadA.textContent = a.full_name;
+      tblHeadB.textContent = b.full_name;
+
+      const rows: [string, string, string, string][] = [
+        ['名目手取り（年額）', formatMan(ra.nominalTakeHomeYen), formatMan(rb.nominalTakeHomeYen), formatMan(rb.nominalTakeHomeYen - ra.nominalTakeHomeYen, true)],
+        ['社会保険・税合計（年額）', formatMan(ra.socialInsuranceYen + ra.incomeTaxYen + ra.residentTaxYen), formatMan(rb.socialInsuranceYen + rb.incomeTaxYen + rb.residentTaxYen), formatMan((rb.socialInsuranceYen + rb.incomeTaxYen + rb.residentTaxYen) - (ra.socialInsuranceYen + ra.incomeTaxYen + ra.residentTaxYen), true)],
+        ['住居コスト（年額）', formatMan(ra.annualHousingCostYen), formatMan(rb.annualHousingCostYen), formatMan(rb.annualHousingCostYen - ra.annualHousingCostYen, true)],
+        ...(housingMode === 'own'
+          ? [['└ 固定資産・都市計画税（年額）', formatMan(ra.annualPropertyTaxYen), formatMan(rb.annualPropertyTaxYen), formatMan(rb.annualPropertyTaxYen - ra.annualPropertyTaxYen, true)] as [string, string, string, string]]
+          : []),
+        ['物価補正後 基礎生活費（年額）', formatMan(ra.annualLivingCostYen), formatMan(rb.annualLivingCostYen), formatMan(rb.annualLivingCostYen - ra.annualLivingCostYen, true)],
+        ['実質可処分余力（年額）', formatMan(ra.realDisposableAnnualYen), formatMan(rb.realDisposableAnnualYen), formatMan(diff, true)],
+        ['消費者物価地域差指数（全国=100）', `${a.cpi_regional_index.toFixed(1)}`, `${b.cpi_regional_index.toFixed(1)}`, `${b.cpi_regional_index - a.cpi_regional_index >= 0 ? '+' : ''}${(b.cpi_regional_index - a.cpi_regional_index).toFixed(1)}`],
+        ['直近5年人口増減率', `${a.population_change_5y_pct > 0 ? '+' : ''}${a.population_change_5y_pct}%`, `${b.population_change_5y_pct > 0 ? '+' : ''}${b.population_change_5y_pct}%`, `${b.population_change_5y_pct - a.population_change_5y_pct >= 0 ? '+' : ''}${(b.population_change_5y_pct - a.population_change_5y_pct).toFixed(1)}pt`],
+        ['不動産㎡取引単価（直近）', `${a.price_per_sqm_man.toFixed(1)}万円/㎡`, `${b.price_per_sqm_man.toFixed(1)}万円/㎡`, `${b.price_per_sqm_man - a.price_per_sqm_man >= 0 ? '+' : ''}${(b.price_per_sqm_man - a.price_per_sqm_man).toFixed(1)}万円`],
+        ['空き家率', `${a.vacancy_rate_pct.toFixed(1)}%`, `${b.vacancy_rate_pct.toFixed(1)}%`, `${vacDiff >= 0 ? '+' : ''}${vacDiff.toFixed(1)}pt`],
+      ];
+
+      tbody.innerHTML = rows
+        .map(
+          (r) =>
+            `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num" style="font-weight:700;">${r[3]}</td></tr>`
+        )
+        .join('');
+
+      // Chart 1: Breakdown bar chart
+      const breakData = {
+        labels: [a.name, b.name],
+        datasets: [
+          {
+            label: '実質可処分余力',
+            data: [toMan(ra.realDisposableAnnualYen), toMan(rb.realDisposableAnnualYen)],
+            backgroundColor: '#1d4ed8',
+          },
+          {
+            label: '住居コスト',
+            data: [toMan(ra.annualHousingCostYen), toMan(rb.annualHousingCostYen)],
+            backgroundColor: '#0f766e',
+          },
+          {
+            label: '基礎生活費',
+            data: [toMan(ra.annualLivingCostYen), toMan(rb.annualLivingCostYen)],
+            backgroundColor: '#64748b',
+          },
+          {
+            label: '税・社会保険',
+            data: [
+              toMan(ra.socialInsuranceYen + ra.incomeTaxYen + ra.residentTaxYen),
+              toMan(rb.socialInsuranceYen + rb.incomeTaxYen + rb.residentTaxYen),
+            ],
+            backgroundColor: '#cbd5e1',
+          },
+        ],
+      };
+
+      if (chartBreak) chartBreak.destroy();
+      chartBreak = new Chart(document.getElementById('chart-breakdown') as HTMLCanvasElement, {
+        type: 'bar',
+        data: breakData,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: '万円/年' } } },
+        },
+      });
+
+      // Chart 2: Population index
+      const popIdxA = a.population_series.map((v) => Math.round((v / a.population_series[0]) * 1000) / 10);
+      const popIdxB = b.population_series.map((v) => Math.round((v / b.population_series[0]) * 1000) / 10);
+      if (chartPop) chartPop.destroy();
+      chartPop = new Chart(document.getElementById('chart-population') as HTMLCanvasElement, {
+        type: 'line',
+        data: {
+          labels: payload.popYears.map((y) => `${y}年`),
+          datasets: [
+            { label: a.name, data: popIdxA, borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', tension: 0.25 },
+            { label: b.name, data: popIdxB, borderColor: '#0f766e', backgroundColor: '#0f766e', tension: 0.25 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: { y: { title: { display: true, text: '指数 (2005=100)' } } },
+        },
+      });
+
+      // Chart 3: Vacancy & Price dual axis
+      if (chartRisk) chartRisk.destroy();
+      chartRisk = new Chart(document.getElementById('chart-risk') as HTMLCanvasElement, {
+        type: 'bar',
+        data: {
+          labels: [a.name, b.name],
+          datasets: [
+            { label: '空き家率(%)', data: [a.vacancy_rate_pct, b.vacancy_rate_pct], backgroundColor: '#d97706', yAxisID: 'y' },
+            { label: '㎡単価(万円)', data: [a.price_per_sqm_man, b.price_per_sqm_man], backgroundColor: '#334155', yAxisID: 'y1' },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            y: { position: 'left', beginAtZero: true, title: { display: true, text: '空き家率 %' } },
+            y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: '万円/㎡' } },
+          },
+        },
+      });
+    }
+
+    [selA, selB, inpIncome, selHH, selMode].forEach((el) => {
+      el.addEventListener('change', update);
+      el.addEventListener('input', update);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.btn-preset[data-a]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selA.value = btn.dataset.a ?? selA.value;
+        selB.value = btn.dataset.b ?? selB.value;
+        inpIncome.value = btn.dataset.income ?? inpIncome.value;
+        selHH.value = btn.dataset.hh ?? selHH.value;
+        update();
+      });
+    });
+
+    update();
+  }
+</script>

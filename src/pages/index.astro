@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CityCompareWidget from '../components/CityCompareWidget.astro';
+import ContextualCta from '../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../config/site';
+import { ALL_CITIES, DATASET_SUMMARY, riskBadgeClass } from '../lib/dataset';
+import { calculateDisposable, formatMan } from '../lib/calc-disposable';
+
+const title = `${SITE_CONFIG.fullTitle}｜2自治体比較＆全国主要100自治体の実質可処分所得・空き家診断`;
+const sampleResults = ALL_CITIES.map((city) => ({
+  city,
+  res: calculateDisposable(city, {
+    annualIncomeYen: 7000000,
+    household: 'couple',
+    housingMode: 'rent',
+  }),
+}));
+
+const topDisposable = [...sampleResults]
+  .sort((a, b) => b.res.realDisposableAnnualYen - a.res.realDisposableAnnualYen)
+  .slice(0, 6);
+
+const lowestRisk = [...ALL_CITIES]
+  .sort((a, b) => a.maintenance_risk_score - b.maintenance_risk_score)
+  .slice(0, 6);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_CONFIG.fullTitle,
+  url: SITE_CONFIG.url,
+  description: SITE_CONFIG.defaultDescription,
+};
+---
+
+<BaseLayout title={title} description={SITE_CONFIG.defaultDescription} canonicalPath="/" structuredData={structuredData}>
+  <section class="hero">
+    <span class="hero-kicker">完全無料・公的データ基準・登録不要</span>
+    <h1>表面の年収に騙されない。<br />2つの自治体を「実質手取り × 将来リスク」で比較診断</h1>
+    <p>
+      東京23区・政令指定都市・人気移住先など全国主要100自治体を収録。総務省e-Statと国土交通省 不動産情報ライブラリの指標構造を用い、
+      税・社会保険・住居費・物価を差し引いた実質可処分余力と人口推移・空き家率を瞬時に可視化します。
+    </p>
+  </section>
+
+  <CityCompareWidget defaultA="tokyo-minato" defaultB="fukuoka-fukuoka" />
+
+  <ContextualCta categories={['moving', 'mortgage']} heading="診断結果を踏まえて住居・移動コストを確認する" />
+
+  <section class="grid-2 section-gap">
+    <div class="card">
+      <h2 class="card-title">
+        <span>実質可処分余力 上位（年収700万・夫婦・賃貸）</span>
+        <a href="/cities/" style="font-size:0.8rem;">100自治体一覧 →</a>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>自治体</th>
+              <th class="num">実質余力/年</th>
+              <th class="num">空き家率</th>
+            </tr>
+          </thead>
+          <tbody>
+            {topDisposable.map(({ city, res }) => (
+              <tr>
+                <td><a href={`/cities/${city.slug}/`}>{city.full_name}</a></td>
+                <td class="num" style="font-weight:700;">{formatMan(res.realDisposableAnnualYen)}</td>
+                <td class="num">{city.vacancy_rate_pct.toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <span>将来不動産維持リスク 安定上位</span>
+        <a href="/cities/" style="font-size:0.8rem;">全ランクを見る →</a>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>自治体</th>
+              <th>ランク</th>
+              <th class="num">5年人口増減</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lowestRisk.map((city) => (
+              <tr>
+                <td><a href={`/cities/${city.slug}/`}>{city.full_name}</a></td>
+                <td><span class={`badge ${riskBadgeClass(city.maintenance_risk_rank)}`}>{city.maintenance_risk_rank}（{city.maintenance_risk_score}）</span></td>
+                <td class="num">{city.population_change_5y_pct > 0 ? '+' : ''}{city.population_change_5y_pct.toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">収録100自治体のベンチマーク基準</h2>
+    <div class="grid-4">
+      <div class="kpi">
+        <div class="kpi-label">100自治体 物価指数 中央値</div>
+        <div class="kpi-value">{DATASET_SUMMARY.median_cpi_index}</div>
+        <div class="kpi-sub">東京23区平均：{DATASET_SUMMARY.tokyo23_avg_cpi_index}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">100自治体 空き家率 中央値</div>
+        <div class="kpi-value">{DATASET_SUMMARY.median_vacancy_pct}%</div>
+        <div class="kpi-sub">東京23区平均：{DATASET_SUMMARY.tokyo23_avg_vacancy_pct}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">100自治体 ㎡取引単価 中央値</div>
+        <div class="kpi-value">{DATASET_SUMMARY.median_price_per_sqm_man}万</div>
+        <div class="kpi-sub">東京23区平均：{DATASET_SUMMARY.tokyo23_avg_price_per_sqm_man}万円/㎡</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">100自治体 家賃単価 中央値</div>
+        <div class="kpi-value">{DATASET_SUMMARY.median_rent_yen_per_sqm.toLocaleString('ja-JP')}円</div>
+        <div class="kpi-sub">東京23区平均：{DATASET_SUMMARY.tokyo23_avg_rent_yen_per_sqm.toLocaleString('ja-JP')}円/㎡・月</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-teaser section-gap">
+    <div>
+      <span class="badge badge-planned">拡張予定・第2弾ツール</span>
+      <h2 style="margin:6px 0 4px;font-size:1.05rem;">NISA・iDeCo 積立〜出口受取税制 一気通貫シミュレーター</h2>
+      <p style="margin:0;font-size:0.86rem;color:var(--rdl-ink-muted);">
+        同じサイト内に第2弾以降の診断ツールを順次追加していきます。
+      </p>
+    </div>
+    <a href="/tools/" class="cta-btn" style="background:var(--rdl-secondary);">ツール一覧を見る →</a>
+  </section>
+
+  <div class="disclaimer-box">
+    {SITE_CONFIG.disclaimer} 算出式の詳細は<a href="/methodology/">算出ロジック・出典・免責事項</a>をご覧ください。
+  </div>
+</BaseLayout>
