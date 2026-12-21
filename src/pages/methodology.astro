@@ -2,10 +2,22 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '../config/site';
 import { DATASET_META } from '../lib/dataset';
+import { taxRules, marketAssumptions } from '../lib/calc-disposable';
 
 const title = `算出ロジック・公的出典・免責事項｜${SITE_CONFIG.name}`;
 const description =
-  '実質可処分所得・税・社会保険・持ち家保有税・空き家/不動産維持リスクスコアの算出式、使用する公的APIの出典表記、および免責事項を明示します。';
+  '実質可処分所得・税・社会保険・持ち家保有税・空き家/不動産維持リスクスコアの算出式、使用する公的API・法令の出典表記、および免責事項を明示します。';
+
+const pct = (v: number, digits = 2) => `${(v * 100).toFixed(digits).replace(/\.?0+$/, '')}%`;
+const man = (yen: number) => `${(yen / 10000).toLocaleString('ja-JP')}万円`;
+const householdAreaSummary = Object.values(marketAssumptions.household_profiles)
+  .map((p) => `${p.label}${p.target_sqm}㎡`)
+  .join(' / ');
+const empMin = taxRules.employment_income_deduction[0];
+const empMax = taxRules.employment_income_deduction[taxRules.employment_income_deduction.length - 1];
+const basicMax = taxRules.basic_deduction_income_tax_brackets[0].value;
+const basicBase = taxRules.basic_deduction_income_tax_brackets[2].value;
+const srcUrls = taxRules.source_urls;
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/methodology/">
@@ -14,31 +26,49 @@ const description =
   </nav>
   <section class="hero">
     <h1>算出ロジック・公的出典・免責事項</h1>
-    <p>適用基準：{SITE_CONFIG.fiscalYearLabel}／全計算を透明化し、推測やブラックボックスを排しています。</p>
+    <p>
+      適用基準：{SITE_CONFIG.fiscalYearLabel}（適用開始日：{taxRules.effective_from}／市場前提更新：{marketAssumptions.effective_from}）
+    </p>
   </section>
 
   <section class="card">
     <h2 class="card-title">1. 実質可処分所得の算出式</h2>
     <p style="font-size:0.92rem;color:var(--rdl-ink-muted);margin:0 0 10px;">
       本サイトでは「名目年収」や「平均家賃」単体の比較で起きる見誤りを避けるため、以下の式で年間・月間の実質余力を算出します。
+      数値はすべて <code>data/tax_rules/current.json</code> および <code>market_assumptions.json</code> から自動反映されます。
     </p>
     <div style="padding:14px;border-radius:8px;background:var(--rdl-surface-sub);font-family:var(--rdl-font-mono);font-size:0.86rem;">
       実質可処分余力 ＝ 名目手取り（額面年収 − 社会保険料 − 所得税 − 住民税） − 年間住居コスト − 物価補正後基礎生活費
     </div>
     <ul style="font-size:0.88rem;color:var(--rdl-ink-muted);margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
-      <li><strong>社会保険料</strong>：協会けんぽ都道府県別健康保険料率（本人負担）・厚生年金（9.15%、上限補正）・雇用保険（0.55%）。</li>
-      <li><strong>所得税・住民税</strong>：給与所得控除・基礎控除・配偶者/扶養控除を考慮した超過累進税率（復興特別所得税 2.1% 含む）および住民税 10%＋均等割。</li>
-      <li><strong>賃貸コスト</strong>：自治体の推定㎡家賃 × 世帯構成別の標準居住面積（単身32㎡ / 夫婦52㎡ / 子1人68㎡ / 子2人80㎡）× 12か月。</li>
-      <li><strong>持ち家コスト</strong>：直近㎡取引単価 × 面積による概算購入額の35年元利均等返済（年利0.8%仮定）＋ 固定資産税/都市計画税（小規模住宅用地特例考慮）＋ 年間維持修繕目安（0.8%）。</li>
-      <li><strong>物価補正後基礎生活費</strong>：世帯別標準生活費 ×（消費者物価地域差指数 ÷ 100）。</li>
+      <li>
+        <strong>社会保険料</strong>（適用：{taxRules.social_insurance.effective_from}）：
+        協会けんぽ都道府県別健康保険料率（本人負担）・厚生年金（{pct(taxRules.social_insurance.pension_employee_rate)}、年収上限{man(taxRules.social_insurance.pension_annual_cap)}）・雇用保険（{pct(taxRules.social_insurance.employment_insurance_employee_rate)}）。
+      </li>
+      <li>
+        <strong>所得税・住民税</strong>：
+        給与所得控除（最低{man(empMin.value ?? 0)}〜上限{man(empMax.value ?? 0)}）・合計所得段階別の基礎控除（最大{man(basicMax)}／一般{man(basicBase)}）・配偶者控除（{man(taxRules.spouse_deduction_income_tax)}／住民税{man(taxRules.spouse_deduction_resident_tax)}）・扶養控除を考慮した超過累進税率（復興特別所得税 {pct(taxRules.reconstruction_surtax_rate)} 含む）および住民税 {pct(taxRules.resident_tax_rate)}＋均等割 {taxRules.resident_tax_flat.toLocaleString('ja-JP')}円。
+      </li>
+      <li>
+        <strong>賃貸コスト</strong>：
+        自治体の推定㎡家賃 × 世帯構成別の標準居住面積（{householdAreaSummary}）× 12か月。
+      </li>
+      <li>
+        <strong>持ち家コスト</strong>：
+        直近㎡取引単価 × 面積による概算購入額の{marketAssumptions.mortgage_years}年元利均等返済（年利{pct(marketAssumptions.mortgage_annual_rate)}仮定）＋ 固定資産税（{pct(taxRules.property_tax.property_tax_rate)}）／都市計画税（{pct(taxRules.property_tax.city_planning_tax_rate)}、小規模住宅用地特例考慮）＋ 年間維持修繕目安（{pct(marketAssumptions.annual_maintenance_rate)}）。
+      </li>
+      <li>
+        <strong>物価補正後基礎生活費</strong>：
+        世帯別標準生活費 ×（消費者物価地域差指数 ÷ 100）。
+      </li>
     </ul>
   </section>
 
   <section class="card section-gap">
     <h2 class="card-title">2. 将来不動産維持リスクスコア（0〜100）</h2>
     <p style="font-size:0.9rem;color:var(--rdl-ink-muted);margin:0;">
-      空き家率・直近5年人口増減率・直近5年不動産価格推移・高齢化率を加重統合し、低いほど流動性・資産耐性が安定（S〜Dの5段階）と評価します。
-      特定の物件・立地・投資の将来価値を保証するものではありません。
+      空き家率・直近5年人口増減率・直近5年不動産価格推移・高齢化率を加重統合（係数は <code>scripts/scoring_rules.json</code> で管理）し、
+      低いほど流動性・資産耐性が安定（S〜Dの5段階）と評価します。特定の物件・立地・投資の将来価値を保証するものではありません。
     </p>
   </section>
 
@@ -47,8 +77,19 @@ const description =
     <ul style="font-size:0.88rem;color:var(--rdl-ink-muted);margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
       <li>{DATASET_META.estat_credit}</li>
       <li>{DATASET_META.mlit_credit}</li>
+      <li>
+        税制・料率の公式参照元：
+        <a href={srcUrls.nta_basic_deduction} target="_blank" rel="noopener noreferrer">国税庁（基礎控除）</a> ／
+        <a href={srcUrls.nta_salary_deduction} target="_blank" rel="noopener noreferrer">国税庁（給与所得控除）</a> ／
+        <a href={srcUrls.nta_income_tax} target="_blank" rel="noopener noreferrer">国税庁（所得税率）</a> ／
+        <a href={srcUrls.mof_tax_reform} target="_blank" rel="noopener noreferrer">財務省（税制改正大綱）</a> ／
+        <a href={srcUrls.soumu_local_tax} target="_blank" rel="noopener noreferrer">総務省（地方税）</a> ／
+        <a href={srcUrls.kyoukaikenpo_rates} target="_blank" rel="noopener noreferrer">協会けんぽ（料率表）</a> ／
+        <a href={srcUrls.mhlw_employment_insurance} target="_blank" rel="noopener noreferrer">厚生労働省（雇用保険）</a>
+      </li>
       <li>現在のデータモード：<code>{DATASET_META.data_source_mode}</code>（ライブ上書き済み自治体：{DATASET_META.live_override_cities} / 100）</li>
-      <li>最終ビルド日時：<code>{DATASET_META.generated_at}</code></li>
+      <li>収録年次：人口 {DATASET_META.population_years[0]}〜{DATASET_META.population_years.at(-1)}年 ／ 不動産単価 {DATASET_META.price_years[0]}〜{DATASET_META.price_years.at(-1)}年</li>
+      <li>最終データ更新日時：<code>{DATASET_META.generated_at}</code></li>
     </ul>
     <p style="font-size:0.82rem;color:var(--rdl-ink-subtle);margin:10px 0 0;">{DATASET_META.note}</p>
   </section>

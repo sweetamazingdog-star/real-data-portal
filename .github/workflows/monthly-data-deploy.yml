@@ -8,11 +8,12 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -38,54 +39,194 @@ jobs:
             echo "Backup created."
           fi
 
-      - name: Fetch public APIs, rebuild dataset, and validate (with failsafe rollback)
+      - name: Fetch public APIs, rebuild dataset, and validate (with regression gate & rollback)
         id: data_refresh
         env:
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
           MLIT_API_KEY: ${{ secrets.MLIT_API_KEY }}
         run: |
           set +e
-          DATA_OK=0
-          python scripts/fetch_estat.py
-          ESTAT_RC=$?
-          python scripts/fetch_mlit.py
-          MLIT_RC=$?
-          if [ $ESTAT_RC -eq 0 ] && [ $MLIT_RC -eq 0 ]; then
-            python scripts/build_dataset.py --prefer-live
-            BUILD_RC=$?
-            python scripts/validate_dataset.py
-            VAL_RC=$?
-            if [ $BUILD_RC -eq 0 ] && [ $VAL_RC -eq 0 ]; then
-              DATA_OK=1
+          DATA_OK=1
+          REASON=""
+          > /tmp/refresh_error.log
+
+          if [ -n "$ESTAT_APP_ID" ]; then
+            python scripts/fetch_estat.py --require-live >> /tmp/refresh_error.log 2>&1
+            if [ $? -ne 0 ]; then
+              DATA_OK=0
+              REASON="${REASON}e-Stat API fetch failed; "
+            fi
+          else
+            echo "[info] ESTAT_APP_ID not configured; skipping e-Stat live fetch."
+          fi
+
+          if [ -n "$MLIT_API_KEY" ]; then
+            python scripts/fetch_mlit.py --require-live >> /tmp/refresh_error.log 2>&1
+            if [ $? -ne 0 ]; then
+              DATA_OK=0
+              REASON="${REASON}MLIT API fetch failed; "
+            fi
+          else
+            echo "[info] MLIT_API_KEY not configured; skipping MLIT live fetch."
+          fi
+
+          if [ $DATA_OK -eq 1 ]; then
+            python scripts/build_dataset.py --prefer-live >> /tmp/refresh_error.log 2>&1
+            if [ $? -ne 0 ]; then
+              DATA_OK=0
+              REASON="${REASON}build_dataset.py failed; "
             fi
           fi
+
+          if [ $DATA_OK -eq 1 ]; then
+            VAL_ARGS=""
+            if [ -f /tmp/cities_100.backup.json ]; then
+              VAL_ARGS="--baseline /tmp/cities_100.backup.json"
+            fi
+            if [ -n "$MLIT_API_KEY" ]; then
+              VAL_ARGS="$VAL_ARGS --min-live-mlit 80"
+            fi
+            python scripts/validate_dataset.py $VAL_ARGS >> /tmp/refresh_error.log 2>&1
+            if [ $? -ne 0 ]; then
+              DATA_OK=0
+              REASON="${REASON}validate_dataset.py regression gate failed; "
+            fi
+          fi
+
           if [ $DATA_OK -ne 1 ]; then
-            echo "::warning::API fetch or validation failed; restoring last known good cities_100.json."
+            echo "::warning::Data refresh rolled back: ${REASON}"
             if [ -f /tmp/cities_100.backup.json ]; then
               cp /tmp/cities_100.backup.json data/generated/cities_100.json
             fi
-            echo "data_updated=false" >> "$GITHUB_OUTPUT"
+            echo "data_ok=false" >> "$GITHUB_OUTPUT"
+            echo "data_changed=false" >> "$GITHUB_OUTPUT"
+            echo "error_reason=${REASON}" >> "$GITHUB_OUTPUT"
           else
-            echo "data_updated=true" >> "$GITHUB_OUTPUT"
+            echo "data_ok=true" >> "$GITHUB_OUTPUT"
+            if git diff --quiet data/generated/cities_100.json; then
+              echo "data_changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "data_changed=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
+          cat /tmp/refresh_error.log
+
+      - name: Notify via GitHub Issue on data failure or rollback (deduplicated)
+        if: steps.data_refresh.outputs.data_ok == 'false'
+        uses: actions/github-script@v7
+        env:
+          ERROR_REASON: ${{ steps.data_refresh.outputs.error_reason }}
+        with:
+          script: |
+            const fs = require('fs');
+            const title = '[自動監視] 月次公的データ更新に失敗・ロールバックしました';
+            const tail = fs.existsSync('/tmp/refresh_error.log')
+              ? fs.readFileSync('/tmp/refresh_error.log', 'utf8').slice(-2500)
+              : '(ログなし)';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `月次データ更新ワークフローで異常を検知したため、**前回正常データ（cities_100.json）を保護・復元**しました。`,
+              `- 原因: ${process.env.ERROR_REASON || '不明'}`,
+              `- 実行ログ: ${runUrl}`,
+              '',
+              '```text',
+              tail,
+              '```',
+            ].join('\n');
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['data-alert'],
+              });
+            }
 
       - name: Commit verified cities_100.json with [skip ci]
-        if: steps.data_refresh.outputs.data_updated == 'true'
+        if: steps.data_refresh.outputs.data_ok == 'true' && steps.data_refresh.outputs.data_changed == 'true'
         run: |
-          if git diff --quiet data/generated/cities_100.json; then
-            echo "No dataset diff to commit."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/generated/cities_100.json
+          git commit -m "chore(data): update cities_100.json [skip ci]"
+          git push origin HEAD:main
+
+      - name: Check active affiliate link liveness
+        id: affiliate_check
+        run: |
+          set +e
+          python scripts/check_affiliates.py > /tmp/affiliate_check.log 2>&1
+          RC=$?
+          cat /tmp/affiliate_check.log
+          if [ $RC -ne 0 ]; then
+            echo "aff_ok=false" >> "$GITHUB_OUTPUT"
           else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/generated/cities_100.json
-            git commit -m "chore(data): update cities_100.json [skip ci]"
-            git push origin HEAD:main
+            echo "aff_ok=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Notify via GitHub Issue on broken affiliate link (deduplicated)
+        if: steps.affiliate_check.outputs.aff_ok == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = '[自動監視] 有効なアフィリエイトURLでリンク切れを検知しました';
+            const detail = fs.existsSync('/tmp/affiliate_check.log')
+              ? fs.readFileSync('/tmp/affiliate_check.log', 'utf8').slice(-2000)
+              : '(ログなし)';
+            const body = [
+              '`src/config/affiliates.ts` で有効化されているURLに死活異常を検知しました。リンク差し替えまたは `enabled: false` への切替を確認してください。',
+              '',
+              '```text',
+              detail,
+              '```',
+            ].join('\n');
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['affiliate-alert'],
+              });
+            }
+
       - name: Final validation gate before build
+        if: steps.data_refresh.outputs.data_changed == 'true' || github.event_name == 'workflow_dispatch'
         run: python scripts/validate_dataset.py
 
       - name: Install dependencies, test, and build static site
+        if: steps.data_refresh.outputs.data_changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://real-data-portal.pages.dev' }}
         run: |
@@ -94,7 +235,7 @@ jobs:
           npm run build
 
       - name: Deploy to Cloudflare Pages
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        if: (steps.data_refresh.outputs.data_changed == 'true' || github.event_name == 'workflow_dispatch') && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v3
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

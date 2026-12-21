@@ -1,0 +1,36 @@
+{
+  "description": "将来不動産維持リスクスコアおよび構造診断タグの算出パラメータ（変更時は再ビルドで全自治体へ一括反映）",
+  "risk": {
+    "base_score": 34.0,
+    "min_score": 8,
+    "max_score": 95,
+    "vacancy_anchor_pct": 8.5,
+    "vacancy_weight": 1.9,
+    "pop_change_weight": -3.8,
+    "pop_change_min_contrib": -16.0,
+    "pop_change_max_contrib": 24.0,
+    "price_change_weight": -0.85,
+    "price_change_min_contrib": -12.0,
+    "price_change_max_contrib": 18.0,
+    "elderly_anchor_pct": 24.0,
+    "elderly_weight": 0.85,
+    "elderly_min_contrib": -6.0
+  },
+  "ranks": [
+    { "max_score": 24, "rank": "S", "label": "流動性・資産耐性が極めて高い" },
+    { "max_score": 39, "rank": "A", "label": "需給バランス良好・安定圏" },
+    { "max_score": 54, "rank": "B", "label": "標準圏（立地選別が重要）" },
+    { "max_score": 69, "rank": "C", "label": "空き家・人口減リスクに注意" },
+    { "max_score": 999, "rank": "D", "label": "将来維持・流動性リスクが高い" }
+  ],
+  "tags": {
+    "cpi_urban_min": 104.5,
+    "price_urban_min_man": 90.0,
+    "pop_growth_balanced_min": 1.5,
+    "price_balanced_max_man": 60.0,
+    "pop_growth_family_min": 0.5,
+    "elderly_family_max": 25.0,
+    "vacancy_alert_min": 15.0,
+    "elderly_alert_min": 30.0
+  }
+}

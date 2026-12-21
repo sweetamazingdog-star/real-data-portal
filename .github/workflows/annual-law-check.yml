@@ -1,0 +1,64 @@
+name: Annual Tax & Social Insurance Law Check
+
+on:
+  schedule:
+    # 毎年 3月15日 09:00 JST (協会けんぽ料率改定確認)
+    - cron: '0 0 15 3 *'
+    # 毎年 4月1日 09:00 JST (雇用保険料率・税制改正施行確認)
+    - cron: '0 0 1 4 *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  open-reminder-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create or update annual law-change check Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const now = new Date();
+            const year = now.getUTCFullYear();
+            const month = now.getUTCMonth() + 1;
+            const stage = month === 3 ? '協会けんぽ料率改定（3月）' : '雇用保険料率・年度税制改正（4月）';
+            const title = `[年次法改正チェック ${year}年] ${stage} の反映確認`;
+            const body = [
+              `${year}年度の制度改定確認リマインドです。変更があれば \`data/tax_rules/current.json\` と \`data/tax_rules/market_assumptions.json\` を更新してください（旧版は \`data/tax_rules/archive/\` へ退避）。`,
+              '',
+              '### 確認チェックリスト',
+              '- [ ] **国税庁（基礎控除）**：https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm',
+              '- [ ] **国税庁（給与所得控除）**：https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm',
+              '- [ ] **国税庁（所得税率）**：https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm',
+              '- [ ] **財務省（税制改正大綱）**：https://www.mof.go.jp/tax_policy/tax_reform/outline/index.html',
+              '- [ ] **総務省（地方税・固定資産税）**：https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/index.html',
+              '- [ ] **協会けんぽ（47都道府県健康保険料率）**：https://www.kyoukaikenpo.or.jp/g7/cat330/sb3150/',
+              '- [ ] **厚生労働省（雇用保険料率）**：https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html',
+              '- [ ] 市場前提（住宅ローン金利・修繕率・標準基礎生活費）の見直し要否確認',
+              '- [ ] 更新後 `npm test` と `npm run build` のPASS確認',
+            ].join('\n');
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: `再確認リマインド（自動実行）：\n${body}`,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['law-check'],
+              });
+            }

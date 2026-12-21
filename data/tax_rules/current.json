@@ -1,0 +1,82 @@
+{
+  "fiscal_year": 2026,
+  "fiscal_year_label": "令和8年度概算基準（2026年）",
+  "effective_from": "2026-04-01",
+  "social_insurance_effective_from": "2026-04-01",
+  "source_note": "令和7・8年度税制改正後の公表基準・協会けんぽ料率・雇用保険料率を簡略モデル化した概算ルール（各種特例・医療費控除等の個別事情は省略）",
+  "source_urls": {
+    "nta_income_tax": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm",
+    "nta_salary_deduction": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm",
+    "nta_basic_deduction": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm",
+    "mof_tax_reform": "https://www.mof.go.jp/tax_policy/tax_reform/outline/index.html",
+    "soumu_local_tax": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/index.html",
+    "kyoukaikenpo_rates": "https://www.kyoukaikenpo.or.jp/g7/cat330/sb3150/",
+    "mhlw_employment_insurance": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html"
+  },
+  "employment_income_deduction": [
+    { "max": 2200000, "type": "fixed", "value": 740000 },
+    { "max": 3600000, "type": "rate_plus", "rate": 0.3, "offset": 80000 },
+    { "max": 6600000, "type": "rate_plus", "rate": 0.2, "offset": 440000 },
+    { "max": 8500000, "type": "rate_plus", "rate": 0.1, "offset": 1100000 },
+    { "max": 999999999, "type": "fixed", "value": 1950000 }
+  ],
+  "basic_deduction_income_tax_brackets": [
+    { "max": 4890000, "value": 1040000 },
+    { "max": 6550000, "value": 670000 },
+    { "max": 23500000, "value": 620000 },
+    { "max": 24000000, "value": 480000 },
+    { "max": 24500000, "value": 320000 },
+    { "max": 25000000, "value": 160000 },
+    { "max": 999999999, "value": 0 }
+  ],
+  "basic_deduction_resident_tax_brackets": [
+    { "max": 24000000, "value": 430000 },
+    { "max": 24500000, "value": 290000 },
+    { "max": 25000000, "value": 150000 },
+    { "max": 999999999, "value": 0 }
+  ],
+  "spouse_deduction_income_tax": 380000,
+  "spouse_deduction_resident_tax": 330000,
+  "dependent_deduction_income_tax": 380000,
+  "dependent_deduction_resident_tax": 330000,
+  "income_tax_brackets": [
+    { "max": 1950000, "rate": 0.05, "deduction": 0 },
+    { "max": 3300000, "rate": 0.10, "deduction": 97500 },
+    { "max": 6950000, "rate": 0.20, "deduction": 427500 },
+    { "max": 9000000, "rate": 0.23, "deduction": 636000 },
+    { "max": 18000000, "rate": 0.33, "deduction": 1536000 },
+    { "max": 40000000, "rate": 0.40, "deduction": 2796000 },
+    { "max": 999999999, "rate": 0.45, "deduction": 4796000 }
+  ],
+  "reconstruction_surtax_rate": 0.021,
+  "resident_tax_rate": 0.10,
+  "resident_tax_flat": 5000,
+  "social_insurance": {
+    "effective_from": "2026-04-01",
+    "pension_employee_rate": 0.0915,
+    "pension_annual_cap": 7800000,
+    "employment_insurance_employee_rate": 0.0055,
+    "health_insurance_cap_annual": 16680000,
+    "health_employee_rate_default": 0.0500,
+    "pref_health_employee_rates": {
+      "01": 0.0515, "02": 0.0493, "03": 0.0481, "04": 0.0506, "05": 0.0501,
+      "06": 0.0499, "07": 0.0478, "08": 0.0484, "09": 0.0490, "10": 0.0488,
+      "11": 0.0488, "12": 0.0489, "13": 0.0496, "14": 0.0496, "15": 0.0478,
+      "16": 0.0484, "17": 0.0495, "18": 0.0499, "19": 0.0492, "20": 0.0480,
+      "21": 0.0495, "22": 0.0492, "23": 0.0502, "24": 0.0498, "25": 0.0495,
+      "26": 0.0501, "27": 0.0515, "28": 0.0509, "29": 0.0501, "30": 0.0509,
+      "31": 0.0498, "32": 0.0498, "33": 0.0509, "34": 0.0499, "35": 0.0506,
+      "36": 0.0517, "37": 0.0517, "38": 0.0509, "39": 0.0508, "40": 0.0516,
+      "41": 0.0528, "42": 0.0508, "43": 0.0507, "44": 0.0513, "45": 0.0496,
+      "46": 0.0507, "47": 0.0472
+    }
+  },
+  "property_tax": {
+    "property_tax_rate": 0.014,
+    "city_planning_tax_rate": 0.003,
+    "assessment_to_market_ratio": 0.65,
+    "land_share_ratio": 0.55,
+    "small_land_tax_relief_property": 0.1667,
+    "small_land_tax_relief_city_planning": 0.3333
+  }
+}

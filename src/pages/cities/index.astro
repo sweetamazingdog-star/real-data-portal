@@ -2,18 +2,25 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { ALL_CITIES, GROUP_LABELS, REGIONS, riskBadgeClass } from '../../lib/dataset';
-import { calculateDisposable, formatMan } from '../../lib/calc-disposable';
+import { calculateDisposable, formatMan, marketAssumptions } from '../../lib/calc-disposable';
+import {
+  DEFAULT_ANNUAL_INCOME_MAN,
+  DEFAULT_ANNUAL_INCOME_YEN,
+  DEFAULT_HOUSEHOLD,
+  DEFAULT_HOUSING_MODE,
+} from '../../config/simulator';
 
+const defaultHouseholdLabel = marketAssumptions.household_profiles[DEFAULT_HOUSEHOLD].label;
 const title = `主要100自治体 実質可処分所得・空き家リスク一覧｜${SITE_CONFIG.name}`;
 const description =
-  '東京23区・政令指定都市・人気移住先・県庁所在市など全国主要100自治体の実質可処分余力（年収700万円・夫婦2人・賃貸モデル）、人口増減率、空き家率、不動産㎡単価を一覧比較できます。';
+  `東京23区・政令指定都市・人気移住先・県庁所在市など全国主要100自治体の実質可処分余力（年収${DEFAULT_ANNUAL_INCOME_MAN}万円・${defaultHouseholdLabel}・賃貸モデル）、人口増減率、空き家率、不動産㎡単価を一覧比較できます。`;
 
 const rows = ALL_CITIES.map((city) => ({
   city,
   disp: calculateDisposable(city, {
-    annualIncomeYen: 7000000,
-    household: 'couple',
-    housingMode: 'rent',
+    annualIncomeYen: DEFAULT_ANNUAL_INCOME_YEN,
+    household: DEFAULT_HOUSEHOLD,
+    housingMode: DEFAULT_HOUSING_MODE,
   }).realDisposableAnnualYen,
 })).sort((a, b) => b.disp - a.disp);
 ---
@@ -26,7 +33,7 @@ const rows = ALL_CITIES.map((city) => ({
     <h1>主要100自治体 診断データ一覧</h1>
     <p>
       東京23区（23）・政令指定都市（20）・人気移住先＆県庁中核市（57）の全100自治体を収録。
-      初期並び順は「年収700万円・夫婦2人・賃貸」モデルでの年間実質可処分余力が高い順です。
+      初期並び順は「年収{DEFAULT_ANNUAL_INCOME_MAN}万円・{defaultHouseholdLabel}・賃貸」モデルでの年間実質可処分余力が高い順です。
     </p>
   </section>
 

@@ -3,10 +3,13 @@ import type { CityData } from './calc-disposable';
 
 export interface DatasetMeta {
   generated_at: string;
+  content_hash: string;
   fiscal_year_label: string;
+  tax_effective_from: string;
   data_source_mode: string;
   live_override_cities: number;
   population_years: number[];
+  population_latest_year: number;
   price_years: number[];
   estat_credit: string;
   mlit_credit: string;

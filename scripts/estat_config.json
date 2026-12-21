@@ -1,25 +1,45 @@
 {
-  "description": "e-Stat API v3.0 統計表ID・検索設定。IDが空文字の場合はキーワード検索で最新表を自動解決する。",
+  "description": "e-Stat API v3.0 統計表特定・取得設定。stats_data_idが空の場合はstats_code＋タイトル条件で最新表を厳密解決する。",
   "tables": {
     "population": {
+      "stats_code": "00200521",
       "stats_data_id": "",
-      "search_word": "国勢調査 人口 総数 市区町村",
-      "description": "総人口推移・生産年齢比率・高齢化率"
+      "title_keywords": ["人口", "市区町村"],
+      "exclude_keywords": ["メッシュ", "小地域", "町丁", "字"],
+      "cat_keywords": ["総数", "総人口"],
+      "query_pref_codes": false,
+      "min_cities_required": 80,
+      "description": "国勢調査：総人口推移（最新・過去時点）"
     },
     "migration": {
+      "stats_code": "00200523",
       "stats_data_id": "",
-      "search_word": "住民基本台帳人口移動報告 転入超過 市区町村",
-      "description": "年間転入超過数"
+      "title_keywords": ["市区町村", "転入"],
+      "exclude_keywords": ["国籍", "外国人", "メッシュ"],
+      "cat_keywords": ["転入超過", "社会増減"],
+      "query_pref_codes": false,
+      "min_cities_required": 60,
+      "description": "住民基本台帳人口移動報告：年間転入超過数"
     },
     "vacancy": {
+      "stats_code": "00200522",
       "stats_data_id": "",
-      "search_word": "住宅・土地統計調査 空き家率 市区町村",
-      "description": "住宅総数・空き家数・空き家率"
+      "title_keywords": ["空き家", "市区町村"],
+      "exclude_keywords": ["メッシュ", "都道府県別", "詳細"],
+      "cat_keywords": ["空き家率", "割合"],
+      "query_pref_codes": false,
+      "min_cities_required": 70,
+      "description": "住宅・土地統計調査：空き家率"
     },
     "cpi_regional": {
+      "stats_code": "00200571",
       "stats_data_id": "",
-      "search_word": "小売物価統計調査 消費者物価地域差指数 総合",
-      "description": "消費者物価地域差指数（全国=100）"
+      "title_keywords": ["地域差指数", "総合"],
+      "exclude_keywords": ["品目", "中分類", "月報"],
+      "cat_keywords": ["総合"],
+      "query_pref_codes": true,
+      "min_cities_required": 40,
+      "description": "小売物価統計調査（構造編）：消費者物価地域差指数（全国=100）"
     }
   }
 }

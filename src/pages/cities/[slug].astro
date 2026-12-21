@@ -3,7 +3,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContextualCta from '../../components/ContextualCta.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { ALL_CITIES, CITY_BY_SLUG, DATASET_META, DATASET_SUMMARY, GROUP_LABELS, riskBadgeClass } from '../../lib/dataset';
-import { calculateDisposable, formatMan, type CityData } from '../../lib/calc-disposable';
+import { calculateDisposable, formatMan, marketAssumptions, type CityData } from '../../lib/calc-disposable';
+import {
+  DEFAULT_ANNUAL_INCOME_MAN,
+  DEFAULT_ANNUAL_INCOME_YEN,
+  DEFAULT_HOUSEHOLD,
+  DEFAULT_HOUSING_MODE,
+  INCOME_STEP_MAN,
+  MAX_INCOME_MAN,
+  MIN_INCOME_MAN,
+} from '../../config/simulator';
 import type { AffiliateCategory } from '../../config/affiliates';
 
 export function getStaticPaths() {
@@ -18,14 +27,19 @@ interface Props {
 }
 
 const { city } = Astro.props;
+const defaultProfile = marketAssumptions.household_profiles[DEFAULT_HOUSEHOLD];
+const householdEntries = Object.entries(marketAssumptions.household_profiles) as [
+  string,
+  { label: string; target_sqm: number }
+][];
 const baseRent = calculateDisposable(city, {
-  annualIncomeYen: 7000000,
-  household: 'couple',
-  housingMode: 'rent',
+  annualIncomeYen: DEFAULT_ANNUAL_INCOME_YEN,
+  household: DEFAULT_HOUSEHOLD,
+  housingMode: DEFAULT_HOUSING_MODE,
 });
 const baseOwn = calculateDisposable(city, {
-  annualIncomeYen: 7000000,
-  household: 'couple',
+  annualIncomeYen: DEFAULT_ANNUAL_INCOME_YEN,
+  household: DEFAULT_HOUSEHOLD,
   housingMode: 'own',
 });
 
@@ -43,14 +57,14 @@ const medianProxy: CityData = {
   rent_yen_per_sqm: DATASET_SUMMARY.median_rent_yen_per_sqm,
   price_per_sqm_man: DATASET_SUMMARY.median_price_per_sqm_man,
 };
-const tokyoRent = calculateDisposable(tokyoProxy, { annualIncomeYen: 7000000, household: 'couple', housingMode: 'rent' });
-const medianRent = calculateDisposable(medianProxy, { annualIncomeYen: 7000000, household: 'couple', housingMode: 'rent' });
+const tokyoRent = calculateDisposable(tokyoProxy, { annualIncomeYen: DEFAULT_ANNUAL_INCOME_YEN, household: DEFAULT_HOUSEHOLD, housingMode: DEFAULT_HOUSING_MODE });
+const medianRent = calculateDisposable(medianProxy, { annualIncomeYen: DEFAULT_ANNUAL_INCOME_YEN, household: DEFAULT_HOUSEHOLD, housingMode: DEFAULT_HOUSING_MODE });
 
 const diffVsTokyo = baseRent.realDisposableAnnualYen - tokyoRent.realDisposableAnnualYen;
 const diffVsMedian = baseRent.realDisposableAnnualYen - medianRent.realDisposableAnnualYen;
 
 const title = `${city.full_name}の実質可処分所得・人口推移・空き家リスク診断｜${SITE_CONFIG.name}`;
-const description = `${city.full_name}の年収700万円（夫婦2人）実質可処分余力は年${formatMan(baseRent.realDisposableAnnualYen)}。人口5年増減${city.population_change_5y_pct > 0 ? '+' : ''}${city.population_change_5y_pct}%、空き家率${city.vacancy_rate_pct}%、不動産㎡単価${city.price_per_sqm_man}万円のデータから維持リスク（ランク${city.maintenance_risk_rank}）を自動診断。`;
+const description = `${city.full_name}の年収${DEFAULT_ANNUAL_INCOME_MAN}万円（${defaultProfile.label}）実質可処分余力は年${formatMan(baseRent.realDisposableAnnualYen)}。人口5年増減${city.population_change_5y_pct > 0 ? '+' : ''}${city.population_change_5y_pct}%、空き家率${city.vacancy_rate_pct}%、不動産㎡単価${city.price_per_sqm_man}万円のデータから維持リスク（ランク${city.maintenance_risk_rank}）を自動診断。`;
 
 const peers = city.compare_peers
   .map((s) => CITY_BY_SLUG[s])
@@ -116,8 +130,8 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
 
   <section class="grid-4">
     <div class="kpi">
-      <div class="kpi-label">推計総人口（直近）</div>
-      <div class="kpi-value">{city.population_2025.toLocaleString('ja-JP')}人</div>
+      <div class="kpi-label">推計総人口（{DATASET_META.population_latest_year}年時点）</div>
+      <div class="kpi-value">{city.population_latest.toLocaleString('ja-JP')}人</div>
       <div class="kpi-sub">5年増減 {city.population_change_5y_pct > 0 ? '+' : ''}{city.population_change_5y_pct}% / 年間転入超過 {city.net_migration_annual >= 0 ? '+' : ''}{city.net_migration_annual.toLocaleString('ja-JP')}人</div>
     </div>
     <div class="kpi">
@@ -145,22 +159,25 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
     <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
       <div class="field">
         <label for="sc-income">額面年収（万円）</label>
-        <input id="sc-income" type="number" min="200" max="3000" step="50" value="700" />
+        <input id="sc-income" type="number" min={MIN_INCOME_MAN} max={MAX_INCOME_MAN} step={INCOME_STEP_MAN} value={DEFAULT_ANNUAL_INCOME_MAN} />
       </div>
       <div class="field">
         <label for="sc-hh">世帯構成</label>
         <select id="sc-hh">
-          <option value="single">単身世帯（目安32㎡）</option>
-          <option value="couple" selected>夫婦2人（目安52㎡）</option>
-          <option value="family1">夫婦＋子1人（目安68㎡）</option>
-          <option value="family2">夫婦＋子2人（目安80㎡）</option>
+          {householdEntries.map(([key, prof]) => (
+            <option value={key} selected={key === DEFAULT_HOUSEHOLD}>
+              {prof.label}（目安{prof.target_sqm}㎡）
+            </option>
+          ))}
         </select>
       </div>
       <div class="field">
         <label for="sc-mode">住居タイプ</label>
         <select id="sc-mode">
-          <option value="rent" selected>賃貸（家賃ベース）</option>
-          <option value="own">持ち家（35年ローン＋税・修繕）</option>
+          <option value="rent" selected={DEFAULT_HOUSING_MODE === 'rent'}>賃貸（家賃ベース）</option>
+          <option value="own" selected={DEFAULT_HOUSING_MODE === 'own'}>
+            持ち家（{marketAssumptions.mortgage_years}年ローン＋税・修繕）
+          </option>
         </select>
       </div>
     </div>
@@ -191,7 +208,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
 
   <section class="grid-2 section-gap">
     <div class="card">
-      <h2 class="card-title">人口推移（{DATASET_META.population_years[0]}〜{DATASET_META.population_years[4]}年）</h2>
+      <h2 class="card-title">人口推移（{DATASET_META.population_years[0]}〜{DATASET_META.population_years.at(-1)}年）</h2>
       <div class="chart-wrap"><canvas id="city-pop-chart" aria-label={`${city.full_name}の人口推移グラフ`}></canvas></div>
     </div>
     <div class="card">
@@ -202,7 +219,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
 
   <section class="grid-2 section-gap">
     <div class="card">
-      <h2 class="card-title">ベンチマーク比較（年収700万・夫婦・賃貸）</h2>
+      <h2 class="card-title">ベンチマーク比較（年収{DEFAULT_ANNUAL_INCOME_MAN}万・{defaultProfile.label}・賃貸）</h2>
       <div class="gauge-row">
         <div class="gauge-meta"><strong>{city.full_name}</strong><span class="tabular">{formatMan(baseRent.realDisposableAnnualYen)}</span></div>
         <div class="gauge-track"><div class="gauge-fill" style={`width:${pctOf(baseRent.realDisposableAnnualYen)}%;`}></div></div>
@@ -216,7 +233,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
         <div class="gauge-track"><div class="gauge-fill" style={`width:${pctOf(tokyoRent.realDisposableAnnualYen)}%;background:#64748b;`}></div></div>
       </div>
       <p style="margin:12px 0 0;font-size:0.86rem;color:var(--rdl-ink-muted);">
-        同じ額面年収700万円（夫婦2人・賃貸）の場合、{city.name}の実質可処分余力は
+        同じ額面年収{DEFAULT_ANNUAL_INCOME_MAN}万円（{defaultProfile.label}・賃貸）の場合、{city.name}の実質可処分余力は
         <strong>東京23区平均比 {formatMan(diffVsTokyo, true)}</strong>、
         <strong>主要100自治体中央値比 {formatMan(diffVsMedian, true)}</strong> の水準です。
       </p>
@@ -226,7 +243,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
       <h2 class="card-title">構造診断メモ（賃貸 vs 持ち家 ＆ 維持リスク）</h2>
       <ul style="margin:0;padding-left:18px;font-size:0.9rem;color:var(--rdl-ink-muted);display:flex;flex-direction:column;gap:8px;">
         <li>
-          <strong>持ち家時の概算保有税・維持費</strong>：52㎡相当物件（約{formatMan(baseOwn.estimatedHomePriceYen)}）の場合、
+          <strong>持ち家時の概算保有税・維持費</strong>：{defaultProfile.target_sqm}㎡相当物件（約{formatMan(baseOwn.estimatedHomePriceYen)}）の場合、
           固定資産税・都市計画税は年約 <strong>{formatMan(baseOwn.annualPropertyTaxYen)}</strong>、修繕維持積立目安は年約 <strong>{formatMan(baseOwn.annualMaintenanceYen)}</strong>。
         </li>
         <li>
@@ -267,6 +284,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
   <script>
     import Chart from 'chart.js/auto';
     import { calculateDisposable, formatMan, type CityData, type HouseholdType, type HousingMode } from '../../lib/calc-disposable';
+    import { DEFAULT_ANNUAL_INCOME_MAN, MAX_INCOME_MAN, MIN_INCOME_MAN } from '../../config/simulator';
 
     const el = document.getElementById('single-city-payload');
     if (el && el.textContent) {
@@ -287,7 +305,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
       const outDispSub = document.getElementById('sc-disp-sub')!;
 
       function recalc() {
-        const gross = Math.max(200, Math.min(3000, Number(inp.value) || 700)) * 10000;
+        const gross = Math.max(MIN_INCOME_MAN, Math.min(MAX_INCOME_MAN, Number(inp.value) || DEFAULT_ANNUAL_INCOME_MAN)) * 10000;
         const r = calculateDisposable(city, {
           annualIncomeYen: gross,
           household: hh.value as HouseholdType,

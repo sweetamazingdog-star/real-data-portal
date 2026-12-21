@@ -1,127 +1,111 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { calculateDisposable, calcBracketDeduction, taxRules } from '../src/lib/calc-disposable-core.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const dataset = JSON.parse(fs.readFileSync(path.join(root, 'data/generated/cities_100.json'), 'utf8'));
-const taxRules = JSON.parse(fs.readFileSync(path.join(root, 'data/tax_rules/jp_tax_2026.json'), 'utf8'));
+const datasetPath = path.join(root, 'data/generated/cities_100.json');
+const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
 
-// Lightweight pure mirror check using exact same formulas via dynamic import of compiled JS or direct TS-free check
-function calcQuick(city, gross, household, housingMode) {
-  const profile = taxRules.housing.household_profiles[household];
-  const si = taxRules.social_insurance;
-  const healthRate = si.pref_health_employee_rates[city.pref_code] ?? si.health_employee_rate_default;
-  const socialInsurance = Math.round(
-    Math.min(gross, si.health_insurance_cap_annual) * healthRate +
-      Math.min(gross, si.pension_annual_cap) * si.pension_employee_rate +
-      gross * si.employment_insurance_employee_rate
-  );
-  let empDed = 1950000;
-  for (const row of taxRules.employment_income_deduction) {
-    if (gross <= row.max) {
-      empDed = row.type === 'fixed' ? row.value : Math.max(0, gross * row.rate + row.offset);
-      break;
-    }
-  }
-  const netEmp = Math.max(0, gross - empDed);
-  const taxableIt = Math.max(
-    0,
-    netEmp -
-      socialInsurance -
-      taxRules.basic_deduction_income_tax -
-      (profile.spouse ? taxRules.spouse_deduction_income_tax : 0) -
-      profile.dependents * taxRules.dependent_deduction_income_tax
-  );
-  let incomeTax = 0;
-  for (const b of taxRules.income_tax_brackets) {
-    if (taxableIt <= b.max) {
-      incomeTax = Math.round(Math.max(0, taxableIt * b.rate - b.deduction) * (1 + taxRules.reconstruction_surtax_rate));
-      break;
-    }
-  }
-  const taxableRt = Math.max(
-    0,
-    netEmp -
-      socialInsurance -
-      taxRules.basic_deduction_resident_tax -
-      (profile.spouse ? taxRules.spouse_deduction_resident_tax : 0) -
-      profile.dependents * taxRules.dependent_deduction_resident_tax
-  );
-  const residentTax = Math.round(Math.max(0, taxableRt * taxRules.resident_tax_rate) + taxRules.resident_tax_flat);
-  const takeHome = Math.max(0, gross - socialInsurance - incomeTax - residentTax);
-  const targetSqm = profile.target_sqm;
-  const homePrice = Math.round(city.price_per_sqm_man * 10000 * targetSqm);
-  let housingCost = Math.round(city.rent_yen_per_sqm * targetSqm * 12);
-  let propTax = 0;
-  if (housingMode === 'own') {
-    const h = taxRules.housing;
-    const r = h.mortgage_annual_rate / 12;
-    const n = h.mortgage_years * 12;
-    const mortgage = Math.round((homePrice * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) * 12;
-    const assessed = homePrice * h.assessment_to_market_ratio;
-    propTax = Math.round(
-      assessed * h.land_share_ratio * h.small_land_tax_relief_property * h.property_tax_rate +
-        assessed * (1 - h.land_share_ratio) * h.property_tax_rate +
-        assessed * h.land_share_ratio * h.small_land_tax_relief_city_planning * h.city_planning_tax_rate +
-        assessed * (1 - h.land_share_ratio) * h.city_planning_tax_rate
-    );
-    housingCost = mortgage + propTax + Math.round(homePrice * h.annual_maintenance_rate);
-  }
-  const living = Math.round(profile.base_living_monthly_yen * 12 * (city.cpi_regional_index / 100));
-  return { takeHome, housingCost, propTax, living, disposable: takeHome - housingCost - living };
-}
-
-test('cities_100.json has exactly 100 unique municipalities with valid series', () => {
+test('cities_100.json has exactly 100 unique municipalities using population_latest', () => {
   assert.equal(dataset.cities.length, 100);
   const codes = new Set(dataset.cities.map((c) => c.code));
   const slugs = new Set(dataset.cities.map((c) => c.slug));
   assert.equal(codes.size, 100);
   assert.equal(slugs.size, 100);
   for (const c of dataset.cities) {
+    assert.equal('population_2025' in c, false, `${c.slug} must not retain population_2025`);
+    assert.ok(Number.isFinite(c.population_latest) && c.population_latest > 0);
     assert.equal(c.population_series.length, 5);
     assert.equal(c.price_per_sqm_series_man.length, 5);
-    assert.ok(Number.isFinite(c.vacancy_rate_pct));
-    assert.ok(Number.isFinite(c.cpi_regional_index));
   }
+  assert.ok(dataset.meta.content_hash);
+  assert.equal(dataset.meta.fiscal_year_label, taxRules.fiscal_year_label);
 });
 
 test('higher income yields strictly higher disposable income', () => {
   const fukuoka = dataset.cities.find((c) => c.slug === 'fukuoka-fukuoka');
   assert.ok(fukuoka);
-  const low = calcQuick(fukuoka, 4000000, 'single', 'rent');
-  const mid = calcQuick(fukuoka, 7000000, 'single', 'rent');
-  const high = calcQuick(fukuoka, 12000000, 'single', 'rent');
-  assert.ok(low.disposable < mid.disposable);
-  assert.ok(mid.disposable < high.disposable);
+  const low = calculateDisposable(fukuoka, { annualIncomeYen: 4000000, household: 'single', housingMode: 'rent' });
+  const mid = calculateDisposable(fukuoka, { annualIncomeYen: 7000000, household: 'single', housingMode: 'rent' });
+  const high = calculateDisposable(fukuoka, { annualIncomeYen: 12000000, household: 'single', housingMode: 'rent' });
+  assert.ok(low.realDisposableAnnualYen < mid.realDisposableAnnualYen);
+  assert.ok(mid.realDisposableAnnualYen < high.realDisposableAnnualYen);
+});
+
+test('progressive basic deduction brackets follow 2026 reform', () => {
+  const b = taxRules.basic_deduction_income_tax_brackets;
+  assert.equal(calcBracketDeduction(3000000, b), 1040000);
+  assert.equal(calcBracketDeduction(5500000, b), 670000);
+  assert.equal(calcBracketDeduction(10000000, b), 620000);
+  assert.equal(calcBracketDeduction(26000000, b), 0);
+
+  const city = dataset.cities.find((c) => c.slug === 'tokyo-minato');
+  const low = calculateDisposable(city, { annualIncomeYen: 4000000, household: 'single', housingMode: 'rent' });
+  const mid = calculateDisposable(city, { annualIncomeYen: 7000000, household: 'single', housingMode: 'rent' });
+  const top = calculateDisposable(city, { annualIncomeYen: 30000000, household: 'single', housingMode: 'rent' });
+  assert.equal(low.basicDeductionIncomeTaxYen, 1040000);
+  assert.equal(mid.basicDeductionIncomeTaxYen, 670000);
+  assert.equal(top.basicDeductionIncomeTaxYen, 0);
 });
 
 test('Fukuoka yields higher real disposable income than Minato-ku at identical gross income', () => {
   const minato = dataset.cities.find((c) => c.slug === 'tokyo-minato');
   const fukuoka = dataset.cities.find((c) => c.slug === 'fukuoka-fukuoka');
   assert.ok(minato && fukuoka);
-  const rMinato = calcQuick(minato, 8000000, 'couple', 'rent');
-  const rFukuoka = calcQuick(fukuoka, 8000000, 'couple', 'rent');
-  assert.ok(rFukuoka.disposable > rMinato.disposable);
+  const rMinato = calculateDisposable(minato, { annualIncomeYen: 8000000, household: 'couple', housingMode: 'rent' });
+  const rFukuoka = calculateDisposable(fukuoka, { annualIncomeYen: 8000000, household: 'couple', housingMode: 'rent' });
+  assert.ok(rFukuoka.realDisposableAnnualYen > rMinato.realDisposableAnnualYen);
 });
 
 test('household deductions reduce tax burden and own mode computes positive property tax', () => {
   const yokohama = dataset.cities.find((c) => c.slug === 'kanagawa-yokohama');
-  const single = calcQuick(yokohama, 7000000, 'single', 'own');
-  const fam2 = calcQuick(yokohama, 7000000, 'family2', 'own');
-  assert.ok(fam2.takeHome > single.takeHome);
-  assert.ok(single.propTax > 0);
+  const single = calculateDisposable(yokohama, { annualIncomeYen: 7000000, household: 'single', housingMode: 'own' });
+  const fam2 = calculateDisposable(yokohama, { annualIncomeYen: 7000000, household: 'family2', housingMode: 'own' });
+  assert.ok(fam2.nominalTakeHomeYen > single.nominalTakeHomeYen);
+  assert.ok(single.annualPropertyTaxYen > 0);
 });
 
 test('all 100 municipalities produce finite numbers across households and modes', () => {
   for (const c of dataset.cities) {
     for (const hh of ['single', 'couple', 'family1', 'family2']) {
       for (const mode of ['rent', 'own']) {
-        const res = calcQuick(c, 6000000, hh, mode);
-        assert.ok(Number.isFinite(res.disposable), `non-finite for ${c.slug}/${hh}/${mode}`);
+        const res = calculateDisposable(c, { annualIncomeYen: 6000000, household: hh, housingMode: mode });
+        assert.ok(Number.isFinite(res.realDisposableAnnualYen), `non-finite for ${c.slug}/${hh}/${mode}`);
       }
     }
+  }
+});
+
+test('validate_dataset.py rejects live regression and abnormal jumps', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rdl-val-'));
+  const basePath = path.join(tmpDir, 'baseline.json');
+  const badPath = path.join(tmpDir, 'bad.json');
+  const validator = path.join(root, 'scripts/validate_dataset.py');
+
+  try {
+    const base = structuredClone(dataset);
+    base.meta.live_override_cities = 50;
+    fs.writeFileSync(basePath, JSON.stringify(base), 'utf8');
+
+    const bad = structuredClone(dataset);
+    bad.meta.live_override_cities = 10;
+    bad.cities[0].population_latest = Math.round(bad.cities[0].population_latest * 1.5);
+    fs.writeFileSync(badPath, JSON.stringify(bad), 'utf8');
+
+    let failed = false;
+    try {
+      execFileSync('python', [validator, '--data', badPath, '--baseline', basePath], { stdio: 'pipe' });
+    } catch {
+      failed = true;
+    }
+    assert.equal(failed, true, 'validator should reject live_override regression and >15% population jump');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

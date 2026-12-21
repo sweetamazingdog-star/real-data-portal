@@ -1,19 +1,37 @@
 ---
 import { ALL_CITIES, DATASET_META } from '../lib/dataset';
+import { SITE_CONFIG } from '../config/site';
+import { marketAssumptions } from '../lib/calc-disposable';
+import {
+  DEFAULT_ANNUAL_INCOME_MAN,
+  DEFAULT_COMPARE_A,
+  DEFAULT_COMPARE_B,
+  DEFAULT_HOUSEHOLD,
+  DEFAULT_HOUSING_MODE,
+  INCOME_STEP_MAN,
+  MAX_INCOME_MAN,
+  MIN_INCOME_MAN,
+  POPULAR_PRESETS,
+} from '../config/simulator';
 
 interface Props {
   defaultA?: string;
   defaultB?: string;
 }
 
-const { defaultA = 'tokyo-minato', defaultB = 'fukuoka-fukuoka' } = Astro.props;
+const { defaultA = DEFAULT_COMPARE_A, defaultB = DEFAULT_COMPARE_B } = Astro.props;
 const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code));
+const householdEntries = Object.entries(marketAssumptions.household_profiles) as [
+  string,
+  { label: string; target_sqm: number }
+][];
+const basePopYear = DATASET_META.population_years[0];
 ---
 
 <section class="card" id="compare-tool">
   <div class="card-title">
     <span>比較条件を入力（リアルタイム再計算）</span>
-    <span class="badge badge-tag">令和8年度概算基準</span>
+    <span class="badge badge-tag">{SITE_CONFIG.fiscalYearLabel}</span>
   </div>
 
   <div class="controls-grid">
@@ -35,32 +53,50 @@ const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code)
     </div>
     <div class="field">
       <label for="annual-income">額面年収（万円）</label>
-      <input id="annual-income" type="number" min="200" max="3000" step="50" value="700" />
+      <input
+        id="annual-income"
+        type="number"
+        min={MIN_INCOME_MAN}
+        max={MAX_INCOME_MAN}
+        step={INCOME_STEP_MAN}
+        value={DEFAULT_ANNUAL_INCOME_MAN}
+      />
     </div>
     <div class="field">
       <label for="household">世帯構成</label>
       <select id="household">
-        <option value="single">単身世帯（目安32㎡）</option>
-        <option value="couple" selected>夫婦2人（目安52㎡）</option>
-        <option value="family1">夫婦＋子1人（目安68㎡）</option>
-        <option value="family2">夫婦＋子2人（目安80㎡）</option>
+        {householdEntries.map(([key, prof]) => (
+          <option value={key} selected={key === DEFAULT_HOUSEHOLD}>
+            {prof.label}（目安{prof.target_sqm}㎡）
+          </option>
+        ))}
       </select>
     </div>
     <div class="field">
       <label for="housing-mode">住居タイプ</label>
       <select id="housing-mode">
-        <option value="rent" selected>賃貸（家賃ベース）</option>
-        <option value="own">持ち家（35年ローン＋税・修繕）</option>
+        <option value="rent" selected={DEFAULT_HOUSING_MODE === 'rent'}>賃貸（家賃ベース）</option>
+        <option value="own" selected={DEFAULT_HOUSING_MODE === 'own'}>
+          持ち家（{marketAssumptions.mortgage_years}年ローン＋税・修繕）
+        </option>
       </select>
     </div>
   </div>
 
   <div class="preset-row">
     <span class="preset-label">人気比較プリセット：</span>
-    <button type="button" class="btn-preset" data-a="tokyo-minato" data-b="fukuoka-fukuoka" data-income="800" data-hh="couple">港区 vs 福岡市</button>
-    <button type="button" class="btn-preset" data-a="tokyo-setagaya" data-b="chiba-nagareyama" data-income="750" data-hh="family2">世田谷区 vs 流山市</button>
-    <button type="button" class="btn-preset" data-a="kanagawa-yokohama" data-b="hokkaido-sapporo" data-income="650" data-hh="family1">横浜市 vs 札幌市</button>
-    <button type="button" class="btn-preset" data-a="osaka-osaka" data-b="nagano-karuizawa" data-income="900" data-hh="couple">大阪市 vs 軽井沢町</button>
+    {POPULAR_PRESETS.map((p) => (
+      <button
+        type="button"
+        class="btn-preset"
+        data-a={p.a}
+        data-b={p.b}
+        data-income={p.incomeMan}
+        data-hh={p.household}
+      >
+        {p.label}
+      </button>
+    ))}
   </div>
 
   <div class="compare-banner" id="compare-banner" aria-live="polite">
@@ -104,7 +140,7 @@ const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code)
     <div class="chart-wrap"><canvas id="chart-breakdown" aria-label="実質可処分所得の内訳比較グラフ"></canvas></div>
   </div>
   <div class="card">
-    <h2 class="card-title">人口推移（指数：2005年=100）</h2>
+    <h2 class="card-title">人口推移（指数：{basePopYear}年=100）</h2>
     <div class="chart-wrap"><canvas id="chart-population" aria-label="人口推移グラフ"></canvas></div>
   </div>
   <div class="card">
@@ -135,6 +171,7 @@ const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code)
 <script>
   import Chart from 'chart.js/auto';
   import { calculateDisposable, formatMan, type CityData, type HouseholdType, type HousingMode } from '../lib/calc-disposable';
+  import { DEFAULT_ANNUAL_INCOME_MAN, MAX_INCOME_MAN, MIN_INCOME_MAN } from '../config/simulator';
 
   const payloadEl = document.getElementById('compare-payload');
   if (payloadEl && payloadEl.textContent) {
@@ -180,7 +217,7 @@ const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code)
     function update() {
       const a = bySlug.get(selA.value) ?? payload.cities[0];
       const b = bySlug.get(selB.value) ?? payload.cities[1];
-      const gross = Math.max(200, Math.min(3000, Number(inpIncome.value) || 700)) * 10000;
+      const gross = Math.max(MIN_INCOME_MAN, Math.min(MAX_INCOME_MAN, Number(inpIncome.value) || DEFAULT_ANNUAL_INCOME_MAN)) * 10000;
       const household = selHH.value as HouseholdType;
       const housingMode = selMode.value as HousingMode;
 
@@ -301,7 +338,7 @@ const sortedCities = [...ALL_CITIES].sort((a, b) => a.code.localeCompare(b.code)
           responsive: true,
           maintainAspectRatio: false,
           plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
-          scales: { y: { title: { display: true, text: '指数 (2005=100)' } } },
+          scales: { y: { title: { display: true, text: `指数 (${payload.popYears[0]}=100)` } } },
         },
       });
 

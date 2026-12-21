@@ -1,10 +1,19 @@
-"""Build normalized 100-municipality dataset (data/generated/cities_100.json)."""
+"""Build normalized 100-municipality dataset (data/generated/cities_100.json).
+
+Features:
+- Loads tax rule metadata from data/tax_rules/current.json (no hardcoded fiscal year labels)
+- Loads risk/tag thresholds from scripts/scoring_rules.json
+- Preserves previous valid cities_100.json as baseline instead of regressing to static anchors
+- Integrates MLIT XIT001 + all 4 e-Stat tables (population, migration, vacancy, cpi_regional)
+- Dynamically computes meta.population_years and meta.price_years from actual fetched data
+- Computes deterministic content_hash; skips updating generated_at when no substantive change exists
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
-import math
+import re
 import statistics
 import sys
 import time
@@ -12,16 +21,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MASTER_PATH = ROOT / "scripts" / "cities_master_100.json"
+SCORING_PATH = ROOT / "scripts" / "scoring_rules.json"
+TAX_PATH = ROOT / "data" / "tax_rules" / "current.json"
 ESTAT_RAW = ROOT / "data" / "raw" / "estat_latest.json"
 MLIT_RAW = ROOT / "data" / "raw" / "mlit_latest.json"
 OUT_PATH = ROOT / "data" / "generated" / "cities_100.json"
 
-POP_YEARS = [2005, 2010, 2015, 2020, 2025]
-PRICE_YEARS = [2021, 2022, 2023, 2024, 2025]
+DEFAULT_POP_YEARS = [2005, 2010, 2015, 2020, 2025]
+DEFAULT_PRICE_YEARS = [2021, 2022, 2023, 2024, 2025]
 
-# Public-range baseline reference anchors (used when live API raw files are absent):
-# (pop_2025_approx, pop_5y_pct, net_mig_annual, working_age_pct, elderly_pct,
-#  vacancy_pct, vacancy_5y_pt, cpi_idx, sqm_price_2025_man, price_5y_pct, rent_yen_per_sqm)
+# Initial cold-start baseline anchors (only used if data/generated/cities_100.json does not exist)
 BASELINE_PROFILES: dict[str, tuple[float, ...]] = {
     "13101": (68500, 3.2, 1100, 66.5, 16.2, 11.4, -0.4, 108.5, 178.0, 26.0, 5200),
     "13102": (186000, 9.8, 3900, 67.2, 15.0, 10.6, -0.7, 108.2, 156.0, 28.0, 4950),
@@ -90,7 +99,7 @@ def make_baseline_entry(item: dict) -> dict:
     grp = item["group"]
     if code in BASELINE_PROFILES:
         (
-            pop25,
+            pop_latest,
             pop5y,
             net_mig,
             working,
@@ -98,14 +107,13 @@ def make_baseline_entry(item: dict) -> dict:
             vac,
             vac_5y,
             cpi,
-            price25,
+            price_latest,
             price5y,
             rent,
         ) = BASELINE_PROFILES[code]
     else:
-        # Regional/group-calibrated realistic baseline for remaining core cities
         if grp == "tokyo23":
-            pop25 = 350000 + deterministic_offset(code + "p", 180000)
+            pop_latest = 350000 + deterministic_offset(code + "p", 180000)
             pop5y = 1.0 + deterministic_offset(code + "g", 2.0)
             net_mig = int(800 + deterministic_offset(code + "m", 700))
             working = 63.5 + deterministic_offset(code + "w", 2.0)
@@ -113,13 +121,13 @@ def make_baseline_entry(item: dict) -> dict:
             vac = 11.2 + deterministic_offset(code + "v", 1.2)
             vac_5y = 0.2 + deterministic_offset(code + "vc", 0.3)
             cpi = 104.5 + deterministic_offset(code + "c", 1.5)
-            price25 = 92.0 + deterministic_offset(code + "pr", 25.0)
+            price_latest = 92.0 + deterministic_offset(code + "pr", 25.0)
             price5y = 14.0 + deterministic_offset(code + "pg", 6.0)
             rent = 3600 + deterministic_offset(code + "r", 650)
         else:
             pref_n = int(item["pref_code"])
             urban_boost = 1.0 if item["region"] in ("関東", "関西", "中部") else 0.72
-            pop25 = (240000 + deterministic_offset(code + "p", 140000)) * (0.95 if urban_boost > 0.8 else 0.88)
+            pop_latest = (240000 + deterministic_offset(code + "p", 140000)) * (0.95 if urban_boost > 0.8 else 0.88)
             pop5y = (-2.6 if urban_boost < 0.8 else -0.6) + deterministic_offset(code + "g", 1.8)
             net_mig = int((200 if urban_boost > 0.8 else -750) + deterministic_offset(code + "m", 700))
             working = (59.2 if urban_boost > 0.8 else 55.6) + deterministic_offset(code + "w", 1.8)
@@ -127,36 +135,35 @@ def make_baseline_entry(item: dict) -> dict:
             vac = (13.1 if urban_boost > 0.8 else 16.0) + deterministic_offset(code + "v", 2.4)
             vac_5y = (0.6 if urban_boost > 0.8 else 1.2) + deterministic_offset(code + "vc", 0.5)
             cpi = (99.4 if urban_boost > 0.8 else 97.6) + deterministic_offset(code + "c", 1.3)
-            price25 = (33.0 if urban_boost > 0.8 else 19.5) + deterministic_offset(code + "pr", 9.0)
+            price_latest = (33.0 if urban_boost > 0.8 else 19.5) + deterministic_offset(code + "pr", 9.0)
             price5y = (5.0 if urban_boost > 0.8 else 0.2) + deterministic_offset(code + "pg", 4.5)
             rent = (1950 if urban_boost > 0.8 else 1480) + deterministic_offset(code + "r", 300)
-            # Mild adjustment for well-known commuter / prefecture capitals
             if pref_n in (11, 12, 13, 14, 27, 28):
                 pop5y += 0.9
-                price25 *= 1.18
+                price_latest *= 1.18
                 rent *= 1.12
 
-    pop25 = int(max(12000, round(pop25, -2)))
+    pop_latest = int(max(12000, round(pop_latest, -2)))
     g_ratio = pop5y / 100.0
     pop_series = [
-        int(round(pop25 / ((1.0 + g_ratio * 0.92) ** 4), -2)),
-        int(round(pop25 / ((1.0 + g_ratio * 0.95) ** 3), -2)),
-        int(round(pop25 / ((1.0 + g_ratio * 0.98) ** 2), -2)),
-        int(round(pop25 / (1.0 + g_ratio), -2)),
-        pop25,
+        int(round(pop_latest / ((1.0 + g_ratio * 0.92) ** 4), -2)),
+        int(round(pop_latest / ((1.0 + g_ratio * 0.95) ** 3), -2)),
+        int(round(pop_latest / ((1.0 + g_ratio * 0.98) ** 2), -2)),
+        int(round(pop_latest / (1.0 + g_ratio), -2)),
+        pop_latest,
     ]
 
     p_ratio = price5y / 100.0
     price_series = [
-        round(max(8.0, price25 / ((1.0 + p_ratio) ** 1.0)), 1),
-        round(max(8.0, price25 / ((1.0 + p_ratio) ** 0.75)), 1),
-        round(max(8.0, price25 / ((1.0 + p_ratio) ** 0.50)), 1),
-        round(max(8.0, price25 / ((1.0 + p_ratio) ** 0.25)), 1),
-        round(max(8.0, price25), 1),
+        round(max(8.0, price_latest / ((1.0 + p_ratio) ** 1.0)), 1),
+        round(max(8.0, price_latest / ((1.0 + p_ratio) ** 0.75)), 1),
+        round(max(8.0, price_latest / ((1.0 + p_ratio) ** 0.50)), 1),
+        round(max(8.0, price_latest / ((1.0 + p_ratio) ** 0.25)), 1),
+        round(max(8.0, price_latest), 1),
     ]
 
     return {
-        "population_2025": pop25,
+        "population_latest": pop_latest,
         "population_series": pop_series,
         "population_change_5y_pct": round(pop5y, 1),
         "net_migration_annual": int(net_mig),
@@ -173,7 +180,50 @@ def make_baseline_entry(item: dict) -> dict:
     }
 
 
-def apply_live_overrides(entry: dict, code: str, estat_data: dict | None, mlit_data: dict | None) -> None:
+def _parse_year(time_code: str, class_map: dict[str, dict[str, str]]) -> int | None:
+    label = class_map.get("time", {}).get(time_code, time_code)
+    m = re.search(r"(19|20)\d{2}", str(label))
+    if m:
+        return int(m.group(0))
+    m2 = re.search(r"(19|20)\d{2}", str(time_code))
+    return int(m2.group(0)) if m2 else None
+
+
+def _row_matches_cat(row: dict, table_obj: dict) -> bool:
+    kws = [k for k in table_obj.get("cat_keywords", []) if k]
+    if not kws:
+        return True
+    cmap = table_obj.get("class_map", {})
+    labels = " ".join(
+        [
+            cmap.get("cat01", {}).get(row.get("cat01", ""), ""),
+            cmap.get("cat02", {}).get(row.get("cat02", ""), ""),
+            cmap.get("tab", {}).get(row.get("tab", ""), ""),
+        ]
+    )
+    if not labels.strip():
+        return True
+    return any(k in labels for k in kws)
+
+
+def _to_float(val: str) -> float | None:
+    try:
+        return float(str(val).replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+def apply_live_overrides(
+    entry: dict,
+    code: str,
+    pref_code: str,
+    estat_data: dict | None,
+    mlit_data: dict | None,
+) -> list[int]:
+    """Applies live API values onto entry. Returns detected population years if available."""
+    detected_pop_years: list[int] = []
+    sources = set(entry.get("live_sources") or [])
+
     if mlit_data:
         city_mlit = mlit_data.get("cities", {}).get(code)
         if city_mlit:
@@ -185,28 +235,110 @@ def apply_live_overrides(entry: dict, code: str, estat_data: dict | None, mlit_d
                 entry["price_per_sqm_man"] = rounded[-1]
                 if rounded[0] > 0:
                     entry["price_change_5y_pct"] = round(((rounded[-1] / rounded[0]) - 1.0) * 100.0, 1)
-                entry["live_sources"].append("mlit_xit001")
+                sources.add("mlit_xit001")
 
     if estat_data:
-        vac_tbl = estat_data.get("tables", {}).get("vacancy", {}).get("rows", [])
-        vac_vals = []
-        for row in vac_tbl:
-            if str(row.get("area", "")).startswith(code):
-                try:
-                    v = float(row["value"])
-                    if 0.5 <= v <= 60.0:
-                        vac_vals.append((str(row.get("time", "")), v))
-                except (ValueError, KeyError):
-                    pass
-        if vac_vals:
-            vac_vals.sort(key=lambda t: t[0])
-            entry["vacancy_rate_pct"] = round(vac_vals[-1][1], 1)
-            if len(vac_vals) >= 2:
-                entry["vacancy_change_5y_pt"] = round(vac_vals[-1][1] - vac_vals[-2][1], 1)
-            entry["live_sources"].append("estat_vacancy")
+        tables = estat_data.get("tables", {})
+
+        # 1) population
+        pop_tbl = tables.get("population")
+        if pop_tbl:
+            cmap = pop_tbl.get("class_map", {})
+            by_year: dict[int, int] = {}
+            for row in pop_tbl.get("rows", []):
+                if not str(row.get("area", "")).startswith(code):
+                    continue
+                if not _row_matches_cat(row, pop_tbl):
+                    continue
+                yr = _parse_year(str(row.get("time", "")), cmap)
+                num = _to_float(row.get("value", ""))
+                if yr and num and num > 1000:
+                    by_year[yr] = int(round(num))
+            if len(by_year) >= 2:
+                yrs = sorted(by_year.keys())[-5:]
+                vals = [by_year[y] for y in yrs]
+                # Pad left if fewer than 5 census years returned
+                while len(vals) < 5:
+                    vals.insert(0, vals[0])
+                    yrs.insert(0, yrs[0] - 5)
+                entry["population_series"] = vals
+                entry["population_latest"] = vals[-1]
+                if vals[-2] > 0:
+                    entry["population_change_5y_pct"] = round(((vals[-1] / vals[-2]) - 1.0) * 100.0, 1)
+                detected_pop_years = yrs
+                sources.add("estat_population")
+
+        # 2) migration (net annual)
+        mig_tbl = tables.get("migration")
+        if mig_tbl:
+            cmap = mig_tbl.get("class_map", {})
+            mig_vals: list[tuple[int, int]] = []
+            for row in mig_tbl.get("rows", []):
+                if not str(row.get("area", "")).startswith(code):
+                    continue
+                if not _row_matches_cat(row, mig_tbl):
+                    continue
+                yr = _parse_year(str(row.get("time", "")), cmap)
+                num = _to_float(row.get("value", ""))
+                if yr and num is not None:
+                    mig_vals.append((yr, int(round(num))))
+            if mig_vals:
+                mig_vals.sort(key=lambda t: t[0])
+                entry["net_migration_annual"] = mig_vals[-1][1]
+                sources.add("estat_migration")
+
+        # 3) vacancy
+        vac_tbl = tables.get("vacancy")
+        if vac_tbl:
+            cmap = vac_tbl.get("class_map", {})
+            vac_vals: list[tuple[int, float]] = []
+            for row in vac_tbl.get("rows", []):
+                if not str(row.get("area", "")).startswith(code):
+                    continue
+                if not _row_matches_cat(row, vac_tbl):
+                    continue
+                yr = _parse_year(str(row.get("time", "")), cmap) or 0
+                v = _to_float(row.get("value", ""))
+                if v is not None and 0.5 <= v <= 60.0:
+                    vac_vals.append((yr, v))
+            if vac_vals:
+                vac_vals.sort(key=lambda t: t[0])
+                entry["vacancy_rate_pct"] = round(vac_vals[-1][1], 1)
+                if len(vac_vals) >= 2:
+                    entry["vacancy_change_5y_pt"] = round(vac_vals[-1][1] - vac_vals[-2][1], 1)
+                sources.add("estat_vacancy")
+
+        # 4) cpi_regional (city match first, then prefecture match)
+        cpi_tbl = tables.get("cpi_regional")
+        if cpi_tbl:
+            cmap = cpi_tbl.get("class_map", {})
+            pref_area = f"{pref_code}000"
+            city_cpi: list[tuple[int, float]] = []
+            pref_cpi: list[tuple[int, float]] = []
+            for row in cpi_tbl.get("rows", []):
+                if not _row_matches_cat(row, cpi_tbl):
+                    continue
+                area = str(row.get("area", ""))
+                yr = _parse_year(str(row.get("time", "")), cmap) or 0
+                v = _to_float(row.get("value", ""))
+                if v is None or not (80.0 <= v <= 130.0):
+                    continue
+                if area.startswith(code):
+                    city_cpi.append((yr, v))
+                elif area.startswith(pref_area):
+                    pref_cpi.append((yr, v))
+            chosen = city_cpi or pref_cpi
+            if chosen:
+                chosen.sort(key=lambda t: t[0])
+                entry["cpi_regional_index"] = round(chosen[-1][1], 1)
+                sources.add("estat_cpi_regional")
+
+    entry["live_sources"] = sorted(sources)
+    return detected_pop_years
 
 
-def compute_risk_and_tags(entry: dict) -> None:
+def compute_risk_and_tags(entry: dict, rules: dict) -> None:
+    r = rules["risk"]
     vac = entry["vacancy_rate_pct"]
     pop_chg = entry["population_change_5y_pct"]
     price_chg = entry["price_change_5y_pct"]
@@ -214,40 +346,32 @@ def compute_risk_and_tags(entry: dict) -> None:
     cpi = entry["cpi_regional_index"]
     price_sqm = entry["price_per_sqm_man"]
 
-    # Risk score (0 = lowest risk / strongest liquidity, 100 = highest maintenance/vacancy risk)
-    risk = 34.0
-    risk += max(0.0, (vac - 8.5) * 1.9)
-    risk += max(-16.0, min(24.0, -pop_chg * 3.8))
-    risk += max(-12.0, min(18.0, -price_chg * 0.85))
-    risk += max(-6.0, (elderly - 24.0) * 0.85)
-    score = int(max(8, min(95, round(risk))))
+    risk = float(r["base_score"])
+    risk += max(0.0, (vac - float(r["vacancy_anchor_pct"])) * float(r["vacancy_weight"]))
+    risk += max(float(r["pop_change_min_contrib"]), min(float(r["pop_change_max_contrib"]), pop_chg * float(r["pop_change_weight"])))
+    risk += max(float(r["price_change_min_contrib"]), min(float(r["price_change_max_contrib"]), price_chg * float(r["price_change_weight"])))
+    risk += max(float(r["elderly_min_contrib"]), (elderly - float(r["elderly_anchor_pct"])) * float(r["elderly_weight"]))
+    score = int(max(int(r["min_score"]), min(int(r["max_score"]), round(risk))))
 
-    if score <= 24:
-        rank = "S"
-        label = "流動性・資産耐性が極めて高い"
-    elif score <= 39:
-        rank = "A"
-        label = "需給バランス良好・安定圏"
-    elif score <= 54:
-        rank = "B"
-        label = "標準圏（立地選別が重要）"
-    elif score <= 69:
-        rank = "C"
-        label = "空き家・人口減リスクに注意"
-    else:
-        rank = "D"
-        label = "将来維持・流動性リスクが高い"
+    rank = "D"
+    label = "将来維持・流動性リスクが高い"
+    for rk in rules["ranks"]:
+        if score <= int(rk["max_score"]):
+            rank = str(rk["rank"])
+            label = str(rk["label"])
+            break
 
+    t = rules["tags"]
     tags: list[str] = []
-    if cpi >= 104.5 and price_sqm >= 90:
+    if cpi >= float(t["cpi_urban_min"]) and price_sqm >= float(t["price_urban_min_man"]):
         tags.append("高年収前提の都心型")
-    elif pop_chg >= 1.5 and price_sqm <= 60:
+    elif pop_chg >= float(t["pop_growth_balanced_min"]) and price_sqm <= float(t["price_balanced_max_man"]):
         tags.append("実質余力・成長バランス型")
-    elif pop_chg >= 0.5 and elderly < 25.0:
+    elif pop_chg >= float(t["pop_growth_family_min"]) and elderly < float(t["elderly_family_max"]):
         tags.append("子育て・流入優位型")
-    if vac >= 15.0:
+    if vac >= float(t["vacancy_alert_min"]):
         tags.append("空き家・維持費注意型")
-    if elderly >= 30.0:
+    if elderly >= float(t["elderly_alert_min"]):
         tags.append("高齢化進行・医療重要型")
     if not tags:
         tags.append("地域中核・標準型")
@@ -261,9 +385,8 @@ def compute_risk_and_tags(entry: dict) -> None:
 def attach_neighbors(cities: list[dict]) -> None:
     for c in cities:
         same_region = [o for o in cities if o["slug"] != c["slug"] and o["region"] == c["region"]]
-        same_region.sort(key=lambda o: abs(o["population_2025"] - c["population_2025"]))
+        same_region.sort(key=lambda o: abs(o["population_latest"] - c["population_latest"]))
         peers = [o["slug"] for o in same_region[:3]]
-        # Add 2 cross-region comparison picks with close rent/price tier
         others = [o for o in cities if o["slug"] != c["slug"] and o["slug"] not in peers]
         others.sort(key=lambda o: abs(o["price_per_sqm_man"] - c["price_per_sqm_man"]))
         for o in others[:2]:
@@ -271,24 +394,47 @@ def attach_neighbors(cities: list[dict]) -> None:
         c["compare_peers"] = peers[:5]
 
 
+def compute_content_hash(payload_part: dict) -> str:
+    canonical = json.dumps(payload_part, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def main() -> int:
     prefer_live = "--prefer-live" in sys.argv
     master = json.loads(MASTER_PATH.read_text(encoding="utf-8"))
+    scoring_rules = json.loads(SCORING_PATH.read_text(encoding="utf-8"))
+    tax_rules = json.loads(TAX_PATH.read_text(encoding="utf-8"))
+
+    prev_payload = None
+    prev_by_code: dict[str, dict] = {}
+    if OUT_PATH.exists():
+        try:
+            prev_payload = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            for pc in prev_payload.get("cities", []):
+                if pc.get("code"):
+                    prev_by_code[pc["code"]] = pc
+        except Exception:
+            prev_payload = None
 
     estat_data = None
     mlit_data = None
-    if prefer_live or ESTAT_RAW.exists():
-        if ESTAT_RAW.exists():
-            estat_data = json.loads(ESTAT_RAW.read_text(encoding="utf-8"))
-    if prefer_live or MLIT_RAW.exists():
-        if MLIT_RAW.exists():
-            mlit_data = json.loads(MLIT_RAW.read_text(encoding="utf-8"))
+    if (prefer_live or ESTAT_RAW.exists()) and ESTAT_RAW.exists():
+        estat_data = json.loads(ESTAT_RAW.read_text(encoding="utf-8"))
+    if (prefer_live or MLIT_RAW.exists()) and MLIT_RAW.exists():
+        mlit_data = json.loads(MLIT_RAW.read_text(encoding="utf-8"))
+
+    prev_meta = (prev_payload or {}).get("meta", {})
+    pop_years = list(prev_meta.get("population_years") or DEFAULT_POP_YEARS)
+    price_years = list(mlit_data.get("years")) if (mlit_data and mlit_data.get("years")) else list(prev_meta.get("price_years") or DEFAULT_PRICE_YEARS)
 
     cities: list[dict] = []
     live_hits = 0
+    detected_pop_years_global: list[int] = []
+
     for item in master:
+        code = item["code"]
         entry = {
-            "code": item["code"],
+            "code": code,
             "pref_code": item["pref_code"],
             "pref": item["pref"],
             "name": item["name"],
@@ -297,12 +443,34 @@ def main() -> int:
             "slug": item["slug"],
             "group": item["group"],
         }
-        entry.update(make_baseline_entry(item))
-        apply_live_overrides(entry, item["code"], estat_data, mlit_data)
-        if entry["live_sources"]:
+        prev = prev_by_code.get(code)
+        if prev:
+            base = dict(prev)
+            # Migrate legacy key if present
+            if "population_2025" in base and "population_latest" not in base:
+                base["population_latest"] = base.pop("population_2025")
+            else:
+                base.pop("population_2025", None)
+            base.setdefault("live_sources", [])
+            entry.update(base)
+            # Keep identity fields synced with master
+            entry["full_name"] = f"{item['pref']}{item['name']}"
+            entry["region"] = item["region"]
+            entry["slug"] = item["slug"]
+            entry["group"] = item["group"]
+        else:
+            entry.update(make_baseline_entry(item))
+
+        det_yrs = apply_live_overrides(entry, code, item["pref_code"], estat_data, mlit_data)
+        if det_yrs and not detected_pop_years_global:
+            detected_pop_years_global = det_yrs
+        if entry.get("live_sources"):
             live_hits += 1
-        compute_risk_and_tags(entry)
+        compute_risk_and_tags(entry, scoring_rules)
         cities.append(entry)
+
+    if detected_pop_years_global:
+        pop_years = detected_pop_years_global
 
     attach_neighbors(cities)
 
@@ -326,14 +494,36 @@ def main() -> int:
         "tokyo23_avg_vacancy_pct": round(sum(c["vacancy_rate_pct"] for c in tokyo23) / len(tokyo23), 1),
     }
 
+    fiscal_label = str(tax_rules["fiscal_year_label"])
+    tax_effective_from = str(tax_rules["effective_from"])
+    content_hash = compute_content_hash(
+        {
+            "fiscal_year_label": fiscal_label,
+            "tax_effective_from": tax_effective_from,
+            "population_years": pop_years,
+            "price_years": price_years,
+            "data_source_mode": mode,
+            "live_override_cities": live_hits,
+            "summary": summary,
+            "cities": cities,
+        }
+    )
+
+    if prev_payload and prev_payload.get("meta", {}).get("content_hash") == content_hash:
+        print(f"[build_dataset] no substantive diff (hash={content_hash[:12]}). CONTENT_CHANGED=false")
+        return 0
+
     payload = {
         "meta": {
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "fiscal_year_label": "令和8年度概算基準（2026年）",
+            "content_hash": content_hash,
+            "fiscal_year_label": fiscal_label,
+            "tax_effective_from": tax_effective_from,
             "data_source_mode": mode,
             "live_override_cities": live_hits,
-            "population_years": POP_YEARS,
-            "price_years": PRICE_YEARS,
+            "population_years": pop_years,
+            "population_latest_year": pop_years[-1],
+            "price_years": price_years,
             "estat_credit": "このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。",
             "mlit_credit": "出典：国土交通省 不動産情報ライブラリ（不動産価格（取引価格・成約価格）情報等）を加工して作成",
             "note": "APIキー設定後はGitHub Actionsの月次バッチがe-Stat・不動産情報ライブラリの最新値へ自動差し替えします。",
@@ -342,11 +532,13 @@ def main() -> int:
         "cities": cities,
     }
 
-    # Ensure no NaN / Inf values sneak in
     serialized = json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(serialized, encoding="utf-8")
-    print(f"[build_dataset] wrote {OUT_PATH} ({len(cities)} cities, mode={mode}, live_hits={live_hits})")
+    print(
+        f"[build_dataset] wrote {OUT_PATH} ({len(cities)} cities, mode={mode}, "
+        f"live_hits={live_hits}, hash={content_hash[:12]}). CONTENT_CHANGED=true"
+    )
     return 0
 
 

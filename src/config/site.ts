@@ -1,3 +1,5 @@
+import taxRules from '../../data/tax_rules/current.json';
+
 export const SITE_CONFIG = {
   name: '実態データ診断ラボ',
   nameEn: 'RealData Lab',
@@ -6,7 +8,8 @@ export const SITE_CONFIG = {
   defaultDescription:
     '総務省e-Stat・国土交通省 不動産情報ライブラリ等の公的データに基づき、全国主要100自治体の実質可処分所得（税・住居費・物価補正後）・人口推移・空き家リスクを2自治体比較＆個別診断できる無料ツール。',
   url: (import.meta.env.SITE_URL || 'https://real-data-portal.pages.dev').replace(/\/+$/, ''),
-  fiscalYearLabel: '令和8年度概算基準（2026年）',
+  fiscalYearLabel: taxRules.fiscal_year_label,
+  taxEffectiveFrom: taxRules.effective_from,
   credits: {
     estat:
       'このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。',

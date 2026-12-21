@@ -1,0 +1,13 @@
+{
+  "effective_from": "2026-04-01",
+  "note": "金利・修繕率・世帯別標準基礎生活費の市場前提モデル。税制改正と独立して更新可能。",
+  "mortgage_annual_rate": 0.008,
+  "mortgage_years": 35,
+  "annual_maintenance_rate": 0.008,
+  "household_profiles": {
+    "single": { "label": "単身世帯", "target_sqm": 32, "base_living_monthly_yen": 115000, "spouse": false, "dependents": 0 },
+    "couple": { "label": "夫婦2人", "target_sqm": 52, "base_living_monthly_yen": 185000, "spouse": true, "dependents": 0 },
+    "family1": { "label": "夫婦＋子1人", "target_sqm": 68, "base_living_monthly_yen": 235000, "spouse": true, "dependents": 1 },
+    "family2": { "label": "夫婦＋子2人", "target_sqm": 80, "base_living_monthly_yen": 280000, "spouse": true, "dependents": 2 }
+  }
+}

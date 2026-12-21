@@ -1,7 +1,9 @@
 {
   "meta": {
-    "generated_at": "2026-12-21T08:58:42Z",
+    "generated_at": "2026-12-21T21:52:24Z",
+    "content_hash": "e41bf9d61e8f89e09eaa463a3a03a39f8057f18c89e03e9ba7f18337d69dc6bc",
     "fiscal_year_label": "令和8年度概算基準（2026年）",
+    "tax_effective_from": "2026-04-01",
     "data_source_mode": "hybrid_live_and_baseline",
     "live_override_cities": 80,
     "population_years": [
@@ -11,6 +13,7 @@
       2020,
       2025
     ],
+    "population_latest_year": 2025,
     "price_years": [
       2021,
       2022,
@@ -43,7 +46,6 @@
       "region": "関東",
       "slug": "tokyo-chiyoda",
       "group": "tokyo23",
-      "population_2025": 68500,
       "population_series": [
         61000,
         62600,
@@ -83,7 +85,8 @@
         "tokyo-musashino",
         "tokyo-chuo",
         "tokyo-shibuya"
-      ]
+      ],
+      "population_latest": 68500
     },
     {
       "code": "13102",
@@ -94,7 +97,6 @@
       "region": "関東",
       "slug": "tokyo-chuo",
       "group": "tokyo23",
-      "population_2025": 186000,
       "population_series": [
         131700,
         142400,
@@ -134,7 +136,8 @@
         "kanagawa-kamakura",
         "tokyo-chiyoda",
         "tokyo-shibuya"
-      ]
+      ],
+      "population_latest": 186000
     },
     {
       "code": "13103",
@@ -145,7 +148,6 @@
       "region": "関東",
       "slug": "tokyo-minato",
       "group": "tokyo23",
-      "population_2025": 268000,
       "population_series": [
         241200,
         247000,
@@ -185,7 +187,8 @@
         "ibaraki-tsukuba",
         "tokyo-chuo",
         "tokyo-chiyoda"
-      ]
+      ],
+      "population_latest": 268000
     },
     {
       "code": "13104",
@@ -196,7 +199,6 @@
       "region": "関東",
       "slug": "tokyo-shinjuku",
       "group": "tokyo23",
-      "population_2025": 355000,
       "population_series": [
         332400,
         337400,
@@ -236,7 +238,8 @@
         "tokyo-nakano",
         "tokyo-bunkyo",
         "tokyo-shinagawa"
-      ]
+      ],
+      "population_latest": 355000
     },
     {
       "code": "13105",
@@ -247,7 +250,6 @@
       "region": "関東",
       "slug": "tokyo-bunkyo",
       "group": "tokyo23",
-      "population_2025": 244000,
       "population_series": [
         227700,
         231300,
@@ -287,7 +289,8 @@
         "ibaraki-mito",
         "tokyo-shinjuku",
         "tokyo-shinagawa"
-      ]
+      ],
+      "population_latest": 244000
     },
     {
       "code": "13106",
@@ -298,7 +301,6 @@
       "region": "関東",
       "slug": "tokyo-taito",
       "group": "tokyo23",
-      "population_2025": 219000,
       "population_series": [
         192200,
         198000,
@@ -338,7 +340,8 @@
         "ibaraki-mito",
         "tokyo-toshima",
         "tokyo-koto"
-      ]
+      ],
+      "population_latest": 219000
     },
     {
       "code": "13107",
@@ -349,7 +352,6 @@
       "region": "関東",
       "slug": "tokyo-sumida",
       "group": "tokyo23",
-      "population_2025": 285000,
       "population_series": [
         245800,
         254100,
@@ -389,7 +391,8 @@
         "kanagawa-fujisawa",
         "tokyo-setagaya",
         "tokyo-nakano"
-      ]
+      ],
+      "population_latest": 285000
     },
     {
       "code": "13108",
@@ -400,7 +403,6 @@
       "region": "関東",
       "slug": "tokyo-koto",
       "group": "tokyo23",
-      "population_2025": 538000,
       "population_series": [
         489500,
         500000,
@@ -440,7 +442,8 @@
         "tokyo-katsushika",
         "tokyo-toshima",
         "tokyo-taito"
-      ]
+      ],
+      "population_latest": 538000
     },
     {
       "code": "13109",
@@ -451,7 +454,6 @@
       "region": "関東",
       "slug": "tokyo-shinagawa",
       "group": "tokyo23",
-      "population_2025": 428000,
       "population_series": [
         405200,
         410200,
@@ -491,7 +493,8 @@
         "tokyo-shinjuku",
         "tokyo-bunkyo",
         "tokyo-meguro"
-      ]
+      ],
+      "population_latest": 428000
     },
     {
       "code": "13110",
@@ -502,7 +505,6 @@
       "region": "関東",
       "slug": "tokyo-meguro",
       "group": "tokyo23",
-      "population_2025": 289000,
       "population_series": [
         283700,
         284900,
@@ -542,7 +544,8 @@
         "chiba-kashiwa",
         "tokyo-bunkyo",
         "tokyo-shinjuku"
-      ]
+      ],
+      "population_latest": 289000
     },
     {
       "code": "13111",
@@ -553,7 +556,6 @@
       "region": "関東",
       "slug": "tokyo-ota",
       "group": "tokyo23",
-      "population_2025": 748000,
       "population_series": [
         737100,
         739500,
@@ -593,7 +595,8 @@
         "tokyo-adachi",
         "tokyo-suginami",
         "tokyo-kita"
-      ]
+      ],
+      "population_latest": 748000
     },
     {
       "code": "13112",
@@ -604,7 +607,6 @@
       "region": "関東",
       "slug": "tokyo-setagaya",
       "group": "tokyo23",
-      "population_2025": 942000,
       "population_series": [
         949000,
         947400,
@@ -644,7 +646,8 @@
         "tokyo-ota",
         "tokyo-nakano",
         "tokyo-sumida"
-      ]
+      ],
+      "population_latest": 942000
     },
     {
       "code": "13113",
@@ -655,7 +658,6 @@
       "region": "関東",
       "slug": "tokyo-shibuya",
       "group": "tokyo23",
-      "population_2025": 244000,
       "population_series": [
         236900,
         238500,
@@ -695,7 +697,8 @@
         "ibaraki-mito",
         "tokyo-chiyoda",
         "tokyo-chuo"
-      ]
+      ],
+      "population_latest": 244000
     },
     {
       "code": "13114",
@@ -706,7 +709,6 @@
       "region": "関東",
       "slug": "tokyo-nakano",
       "group": "tokyo23",
-      "population_2025": 346000,
       "population_series": [
         338500,
         340200,
@@ -746,7 +748,8 @@
         "tokyo-kita",
         "tokyo-setagaya",
         "tokyo-sumida"
-      ]
+      ],
+      "population_latest": 346000
     },
     {
       "code": "13115",
@@ -757,7 +760,6 @@
       "region": "関東",
       "slug": "tokyo-suginami",
       "group": "tokyo23",
-      "population_2025": 589000,
       "population_series": [
         597800,
         595800,
@@ -797,7 +799,8 @@
         "tokyo-edogawa",
         "tokyo-ota",
         "tokyo-kita"
-      ]
+      ],
+      "population_latest": 589000
     },
     {
       "code": "13116",
@@ -808,7 +811,6 @@
       "region": "関東",
       "slug": "tokyo-toshima",
       "group": "tokyo23",
-      "population_2025": 303000,
       "population_series": [
         293200,
         295400,
@@ -848,7 +850,8 @@
         "tokyo-meguro",
         "tokyo-koto",
         "tokyo-taito"
-      ]
+      ],
+      "population_latest": 303000
     },
     {
       "code": "13117",
@@ -859,7 +862,6 @@
       "region": "関東",
       "slug": "tokyo-kita",
       "group": "tokyo23",
-      "population_2025": 358000,
       "population_series": [
         347700,
         350000,
@@ -899,7 +901,8 @@
         "tokyo-nakano",
         "tokyo-suginami",
         "tokyo-ota"
-      ]
+      ],
+      "population_latest": 358000
     },
     {
       "code": "13118",
@@ -910,7 +913,6 @@
       "region": "関東",
       "slug": "tokyo-arakawa",
       "group": "tokyo23",
-      "population_2025": 221000,
       "population_series": [
         210000,
         212400,
@@ -950,7 +952,8 @@
         "ibaraki-mito",
         "tokyo-musashino",
         "tokyo-ota"
-      ]
+      ],
+      "population_latest": 221000
     },
     {
       "code": "13119",
@@ -961,7 +964,6 @@
       "region": "関東",
       "slug": "tokyo-itabashi",
       "group": "tokyo23",
-      "population_2025": 585000,
       "population_series": [
         574400,
         576700,
@@ -1001,7 +1003,8 @@
         "tokyo-edogawa",
         "tokyo-nerima",
         "osaka-osaka"
-      ]
+      ],
+      "population_latest": 585000
     },
     {
       "code": "13120",
@@ -1012,7 +1015,6 @@
       "region": "関東",
       "slug": "tokyo-nerima",
       "group": "tokyo23",
-      "population_2025": 753000,
       "population_series": [
         750200,
         750900,
@@ -1052,7 +1054,8 @@
         "tokyo-adachi",
         "osaka-osaka",
         "tokyo-itabashi"
-      ]
+      ],
+      "population_latest": 753000
     },
     {
       "code": "13121",
@@ -1063,7 +1066,6 @@
       "region": "関東",
       "slug": "tokyo-adachi",
       "group": "tokyo23",
-      "population_2025": 695000,
       "population_series": [
         687400,
         689100,
@@ -1103,7 +1105,8 @@
         "tokyo-ota",
         "kyoto-kyoto",
         "fukuoka-fukuoka"
-      ]
+      ],
+      "population_latest": 695000
     },
     {
       "code": "13122",
@@ -1114,7 +1117,6 @@
       "region": "関東",
       "slug": "tokyo-katsushika",
       "group": "tokyo23",
-      "population_2025": 456000,
       "population_series": [
         449300,
         450800,
@@ -1154,7 +1156,8 @@
         "tokyo-kita",
         "kanagawa-yokohama",
         "kanagawa-kawasaki"
-      ]
+      ],
+      "population_latest": 456000
     },
     {
       "code": "13123",
@@ -1165,7 +1168,6 @@
       "region": "関東",
       "slug": "tokyo-edogawa",
       "group": "tokyo23",
-      "population_2025": 693000,
       "population_series": [
         700700,
         699000,
@@ -1205,7 +1207,8 @@
         "tokyo-ota",
         "chiba-urayasu",
         "kanagawa-kawasaki"
-      ]
+      ],
+      "population_latest": 693000
     },
     {
       "code": "01100",
@@ -1216,7 +1219,6 @@
       "region": "北海道・東北",
       "slug": "hokkaido-sapporo",
       "group": "seirei",
-      "population_2025": 1968000,
       "population_series": [
         1989900,
         1984900,
@@ -1254,7 +1256,8 @@
         "akita-akita",
         "tokyo-tachikawa",
         "chiba-chiba"
-      ]
+      ],
+      "population_latest": 1968000
     },
     {
       "code": "04100",
@@ -1265,7 +1268,6 @@
       "region": "北海道・東北",
       "slug": "miyagi-sendai",
       "group": "seirei",
-      "population_2025": 1094000,
       "population_series": [
         1102100,
         1100300,
@@ -1303,7 +1305,8 @@
         "iwate-morioka",
         "kanagawa-kamakura",
         "hiroshima-hiroshima"
-      ]
+      ],
+      "population_latest": 1094000
     },
     {
       "code": "11100",
@@ -1314,7 +1317,6 @@
       "region": "関東",
       "slug": "saitama-saitama",
       "group": "seirei",
-      "population_2025": 1351000,
       "population_series": [
         1256000,
         1276800,
@@ -1352,7 +1354,8 @@
         "tokyo-setagaya",
         "aichi-nagoya",
         "hyogo-kobe"
-      ]
+      ],
+      "population_latest": 1351000
     },
     {
       "code": "12100",
@@ -1363,7 +1366,6 @@
       "region": "関東",
       "slug": "chiba-chiba",
       "group": "seirei",
-      "population_2025": 981000,
       "population_series": [
         959600,
         964400,
@@ -1401,7 +1403,8 @@
         "tokyo-ota",
         "kanagawa-chigasaki",
         "osaka-toyonaka"
-      ]
+      ],
+      "population_latest": 981000
     },
     {
       "code": "14100",
@@ -1412,7 +1415,6 @@
       "region": "関東",
       "slug": "kanagawa-yokohama",
       "group": "seirei",
-      "population_2025": 3770000,
       "population_series": [
         3783900,
         3780800,
@@ -1450,7 +1452,8 @@
         "chiba-chiba",
         "tokyo-katsushika",
         "kyoto-kyoto"
-      ]
+      ],
+      "population_latest": 3770000
     },
     {
       "code": "14130",
@@ -1461,7 +1464,6 @@
       "region": "関東",
       "slug": "kanagawa-kawasaki",
       "group": "seirei",
-      "population_2025": 1552000,
       "population_series": [
         1501600,
         1512900,
@@ -1499,7 +1501,8 @@
         "tokyo-setagaya",
         "chiba-urayasu",
         "tokyo-edogawa"
-      ]
+      ],
+      "population_latest": 1552000
     },
     {
       "code": "14150",
@@ -1510,7 +1513,6 @@
       "region": "関東",
       "slug": "kanagawa-sagamihara",
       "group": "seirei",
-      "population_2025": 723000,
       "population_series": [
         733700,
         731300,
@@ -1548,7 +1550,8 @@
         "tokyo-nerima",
         "osaka-sakai",
         "chiba-nagareyama"
-      ]
+      ],
+      "population_latest": 723000
     },
     {
       "code": "15100",
@@ -1559,7 +1562,6 @@
       "region": "中部",
       "slug": "niigata-niigata",
       "group": "seirei",
-      "population_2025": 771000,
       "population_series": [
         839900,
         823800,
@@ -1597,7 +1599,8 @@
         "ishikawa-kanazawa",
         "fukuoka-kitakyushu",
         "shizuoka-atami"
-      ]
+      ],
+      "population_latest": 771000
     },
     {
       "code": "22100",
@@ -1608,7 +1611,6 @@
       "region": "中部",
       "slug": "shizuoka-shizuoka",
       "group": "seirei",
-      "population_2025": 674000,
       "population_series": [
         748200,
         730800,
@@ -1646,7 +1648,8 @@
         "ishikawa-kanazawa",
         "kumamoto-kumamoto",
         "chiba-funabashi"
-      ]
+      ],
+      "population_latest": 674000
     },
     {
       "code": "22130",
@@ -1657,7 +1660,6 @@
       "region": "中部",
       "slug": "shizuoka-hamamatsu",
       "group": "seirei",
-      "population_2025": 776000,
       "population_series": [
         832700,
         819600,
@@ -1695,7 +1697,8 @@
         "ishikawa-kanazawa",
         "tokyo-hachioji",
         "okayama-okayama"
-      ]
+      ],
+      "population_latest": 776000
     },
     {
       "code": "23100",
@@ -1706,7 +1709,6 @@
       "region": "中部",
       "slug": "aichi-nagoya",
       "group": "seirei",
-      "population_2025": 2332000,
       "population_series": [
         2314900,
         2318800,
@@ -1744,7 +1746,8 @@
         "shizuoka-shizuoka",
         "saitama-saitama",
         "fukuoka-fukuoka"
-      ]
+      ],
+      "population_latest": 2332000
     },
     {
       "code": "26100",
@@ -1755,7 +1758,6 @@
       "region": "関西",
       "slug": "kyoto-kyoto",
       "group": "seirei",
-      "population_2025": 1438000,
       "population_series": [
         1537300,
         1514400,
@@ -1793,7 +1795,8 @@
         "osaka-suita",
         "tokyo-adachi",
         "kanagawa-yokohama"
-      ]
+      ],
+      "population_latest": 1438000
     },
     {
       "code": "27100",
@@ -1804,7 +1807,6 @@
       "region": "関西",
       "slug": "osaka-osaka",
       "group": "seirei",
-      "population_2025": 2794000,
       "population_series": [
         2644900,
         2677900,
@@ -1842,7 +1844,8 @@
         "osaka-sakai",
         "tokyo-nerima",
         "tokyo-itabashi"
-      ]
+      ],
+      "population_latest": 2794000
     },
     {
       "code": "27140",
@@ -1853,7 +1856,6 @@
       "region": "関西",
       "slug": "osaka-sakai",
       "group": "seirei",
-      "population_2025": 812000,
       "population_series": [
         864800,
         852600,
@@ -1891,7 +1893,8 @@
         "hyogo-nishinomiya",
         "kanagawa-sagamihara",
         "chiba-nagareyama"
-      ]
+      ],
+      "population_latest": 812000
     },
     {
       "code": "28100",
@@ -1902,7 +1905,6 @@
       "region": "関西",
       "slug": "hyogo-kobe",
       "group": "seirei",
-      "population_2025": 1492000,
       "population_series": [
         1613100,
         1585000,
@@ -1940,7 +1942,8 @@
         "osaka-suita",
         "saitama-kawaguchi",
         "hyogo-ashiya"
-      ]
+      ],
+      "population_latest": 1492000
     },
     {
       "code": "33100",
@@ -1951,7 +1954,6 @@
       "region": "中国・四国",
       "slug": "okayama-okayama",
       "group": "seirei",
-      "population_2025": 713000,
       "population_series": [
         745400,
         738000,
@@ -1989,7 +1991,8 @@
         "hiroshima-hiroshima",
         "tokyo-hachioji",
         "shizuoka-hamamatsu"
-      ]
+      ],
+      "population_latest": 713000
     },
     {
       "code": "34100",
@@ -2000,7 +2003,6 @@
       "region": "中国・四国",
       "slug": "hiroshima-hiroshima",
       "group": "seirei",
-      "population_2025": 1182000,
       "population_series": [
         1244900,
         1230400,
@@ -2038,7 +2040,8 @@
         "kochi-kochi",
         "kanagawa-chigasaki",
         "osaka-toyonaka"
-      ]
+      ],
+      "population_latest": 1182000
     },
     {
       "code": "40100",
@@ -2049,7 +2052,6 @@
       "region": "九州・沖縄",
       "slug": "fukuoka-kitakyushu",
       "group": "seirei",
-      "population_2025": 912000,
       "population_series": [
         1016200,
         991700,
@@ -2088,7 +2090,8 @@
         "miyazaki-miyazaki",
         "niigata-niigata",
         "chiba-kashiwa"
-      ]
+      ],
+      "population_latest": 912000
     },
     {
       "code": "40130",
@@ -2099,7 +2102,6 @@
       "region": "九州・沖縄",
       "slug": "fukuoka-fukuoka",
       "group": "seirei",
-      "population_2025": 1658000,
       "population_series": [
         1492300,
         1528200,
@@ -2137,7 +2139,8 @@
         "okinawa-naha",
         "tokyo-adachi",
         "aichi-nagoya"
-      ]
+      ],
+      "population_latest": 1658000
     },
     {
       "code": "43100",
@@ -2148,7 +2151,6 @@
       "region": "九州・沖縄",
       "slug": "kumamoto-kumamoto",
       "group": "seirei",
-      "population_2025": 736000,
       "population_series": [
         749700,
         746600,
@@ -2186,7 +2188,8 @@
         "miyazaki-miyazaki",
         "chiba-funabashi",
         "tokyo-machida"
-      ]
+      ],
+      "population_latest": 736000
     },
     {
       "code": "01204",
@@ -2197,7 +2200,6 @@
       "region": "北海道・東北",
       "slug": "hokkaido-asahikawa",
       "group": "core_migration",
-      "population_2025": 207800,
       "population_series": [
         218800,
         216300,
@@ -2237,7 +2239,8 @@
         "fukushima-koriyama",
         "yamaguchi-yamaguchi",
         "mie-tsu"
-      ]
+      ],
+      "population_latest": 207800
     },
     {
       "code": "02201",
@@ -2248,7 +2251,6 @@
       "region": "北海道・東北",
       "slug": "aomori-aomori",
       "group": "core_migration",
-      "population_2025": 251300,
       "population_series": [
         294100,
         283900,
@@ -2289,7 +2291,8 @@
         "iwate-morioka",
         "mie-tsu",
         "shimane-matsue"
-      ]
+      ],
+      "population_latest": 251300
     },
     {
       "code": "03201",
@@ -2300,7 +2303,6 @@
       "region": "北海道・東北",
       "slug": "iwate-morioka",
       "group": "core_migration",
-      "population_2025": 299600,
       "population_series": [
         345200,
         334300,
@@ -2341,7 +2343,8 @@
         "fukushima-koriyama",
         "kagawa-takamatsu",
         "nagano-nagano"
-      ]
+      ],
+      "population_latest": 299600
     },
     {
       "code": "05201",
@@ -2352,7 +2355,6 @@
       "region": "北海道・東北",
       "slug": "akita-akita",
       "group": "core_migration",
-      "population_2025": 304400,
       "population_series": [
         316200,
         313500,
@@ -2393,7 +2395,8 @@
         "fukushima-koriyama",
         "yamanashi-kofu",
         "shimane-matsue"
-      ]
+      ],
+      "population_latest": 304400
     },
     {
       "code": "06201",
@@ -2404,7 +2407,6 @@
       "region": "北海道・東北",
       "slug": "yamagata-yamagata",
       "group": "core_migration",
-      "population_2025": 163400,
       "population_series": [
         189000,
         182900,
@@ -2445,7 +2447,8 @@
         "fukushima-koriyama",
         "gifu-gifu",
         "ibaraki-mito"
-      ]
+      ],
+      "population_latest": 163400
     },
     {
       "code": "07201",
@@ -2456,7 +2459,6 @@
       "region": "北海道・東北",
       "slug": "fukushima-fukushima",
       "group": "core_migration",
-      "population_2025": 307300,
       "population_series": [
         318000,
         315600,
@@ -2496,7 +2498,8 @@
         "fukushima-koriyama",
         "nagano-nagano",
         "kagawa-takamatsu"
-      ]
+      ],
+      "population_latest": 307300
     },
     {
       "code": "07203",
@@ -2507,7 +2510,6 @@
       "region": "北海道・東北",
       "slug": "fukushima-koriyama",
       "group": "core_migration",
-      "population_2025": 277400,
       "population_series": [
         291300,
         288100,
@@ -2548,7 +2550,8 @@
         "akita-akita",
         "tokushima-tokushima",
         "gunma-takasaki"
-      ]
+      ],
+      "population_latest": 277400
     },
     {
       "code": "08201",
@@ -2559,7 +2562,6 @@
       "region": "関東",
       "slug": "ibaraki-mito",
       "group": "core_migration",
-      "population_2025": 231700,
       "population_series": [
         239900,
         238100,
@@ -2599,7 +2601,8 @@
         "tokyo-shibuya",
         "wakayama-wakayama",
         "yamagata-yamagata"
-      ]
+      ],
+      "population_latest": 231700
     },
     {
       "code": "08220",
@@ -2610,7 +2613,6 @@
       "region": "関東",
       "slug": "ibaraki-tsukuba",
       "group": "core_migration",
-      "population_2025": 259000,
       "population_series": [
         199000,
         211200,
@@ -2650,7 +2652,8 @@
         "tokyo-tachikawa",
         "nara-nara",
         "shiga-otsu"
-      ]
+      ],
+      "population_latest": 259000
     },
     {
       "code": "09201",
@@ -2661,7 +2664,6 @@
       "region": "関東",
       "slug": "tochigi-utsunomiya",
       "group": "core_migration",
-      "population_2025": 180500,
       "population_series": [
         178500,
         178900,
@@ -2701,7 +2703,8 @@
         "kanagawa-kamakura",
         "oita-oita",
         "ishikawa-kanazawa"
-      ]
+      ],
+      "population_latest": 180500
     },
     {
       "code": "10201",
@@ -2712,7 +2715,6 @@
       "region": "関東",
       "slug": "gunma-maebashi",
       "group": "core_migration",
-      "population_2025": 158600,
       "population_series": [
         168400,
         166100,
@@ -2752,7 +2754,8 @@
         "tochigi-utsunomiya",
         "ibaraki-mito",
         "wakayama-wakayama"
-      ]
+      ],
+      "population_latest": 158600
     },
     {
       "code": "10202",
@@ -2763,7 +2766,6 @@
       "region": "関東",
       "slug": "gunma-takasaki",
       "group": "core_migration",
-      "population_2025": 133600,
       "population_series": [
         141100,
         139400,
@@ -2803,7 +2805,8 @@
         "gunma-maebashi",
         "fukushima-koriyama",
         "tokushima-tokushima"
-      ]
+      ],
+      "population_latest": 133600
     },
     {
       "code": "11203",
@@ -2814,7 +2817,6 @@
       "region": "関東",
       "slug": "saitama-kawaguchi",
       "group": "core_migration",
-      "population_2025": 352700,
       "population_series": [
         338600,
         341800,
@@ -2854,7 +2856,8 @@
         "tokyo-nakano",
         "osaka-suita",
         "hyogo-ashiya"
-      ]
+      ],
+      "population_latest": 352700
     },
     {
       "code": "12204",
@@ -2865,7 +2868,6 @@
       "region": "関東",
       "slug": "chiba-funabashi",
       "group": "core_migration",
-      "population_2025": 258800,
       "population_series": [
         260000,
         259800,
@@ -2905,7 +2907,8 @@
         "tokyo-tachikawa",
         "kumamoto-kumamoto",
         "tokyo-machida"
-      ]
+      ],
+      "population_latest": 258800
     },
     {
       "code": "12217",
@@ -2916,7 +2919,6 @@
       "region": "関東",
       "slug": "chiba-kashiwa",
       "group": "core_migration",
-      "population_2025": 276500,
       "population_series": [
         262400,
         265500,
@@ -2956,7 +2958,8 @@
         "chiba-urayasu",
         "shizuoka-hamamatsu",
         "tokyo-hachioji"
-      ]
+      ],
+      "population_latest": 276500
     },
     {
       "code": "12220",
@@ -2967,7 +2970,6 @@
       "region": "関東",
       "slug": "chiba-nagareyama",
       "group": "core_migration",
-      "population_2025": 214000,
       "population_series": [
         165600,
         175500,
@@ -3007,7 +3009,8 @@
         "ibaraki-mito",
         "kanagawa-kamakura",
         "miyagi-sendai"
-      ]
+      ],
+      "population_latest": 214000
     },
     {
       "code": "12227",
@@ -3018,7 +3021,6 @@
       "region": "関東",
       "slug": "chiba-urayasu",
       "group": "core_migration",
-      "population_2025": 265000,
       "population_series": [
         256900,
         258700,
@@ -3058,7 +3060,8 @@
         "chiba-funabashi",
         "tokyo-edogawa",
         "kanagawa-kawasaki"
-      ]
+      ],
+      "population_latest": 265000
     },
     {
       "code": "13201",
@@ -3069,7 +3072,6 @@
       "region": "関東",
       "slug": "tokyo-hachioji",
       "group": "core_migration",
-      "population_2025": 115900,
       "population_series": [
         113100,
         113700,
@@ -3109,7 +3111,8 @@
         "gunma-maebashi",
         "okayama-okayama",
         "shizuoka-hamamatsu"
-      ]
+      ],
+      "population_latest": 115900
     },
     {
       "code": "13202",
@@ -3120,7 +3123,6 @@
       "region": "関東",
       "slug": "tokyo-tachikawa",
       "group": "core_migration",
-      "population_2025": 252500,
       "population_series": [
         264300,
         261600,
@@ -3160,7 +3162,8 @@
         "tokyo-bunkyo",
         "hokkaido-sapporo",
         "okinawa-naha"
-      ]
+      ],
+      "population_latest": 252500
     },
     {
       "code": "13203",
@@ -3171,7 +3174,6 @@
       "region": "関東",
       "slug": "tokyo-musashino",
       "group": "core_migration",
-      "population_2025": 151000,
       "population_series": [
         146600,
         147600,
@@ -3211,7 +3213,8 @@
         "kanagawa-kamakura",
         "tokyo-ota",
         "tokyo-suginami"
-      ]
+      ],
+      "population_latest": 151000
     },
     {
       "code": "13209",
@@ -3222,7 +3225,6 @@
       "region": "関東",
       "slug": "tokyo-machida",
       "group": "core_migration",
-      "population_2025": 306800,
       "population_series": [
         295900,
         298300,
@@ -3262,7 +3264,8 @@
         "tokyo-meguro",
         "chiba-funabashi",
         "kumamoto-kumamoto"
-      ]
+      ],
+      "population_latest": 306800
     },
     {
       "code": "14204",
@@ -3273,7 +3276,6 @@
       "region": "関東",
       "slug": "kanagawa-kamakura",
       "group": "core_migration",
-      "population_2025": 172000,
       "population_series": [
         173900,
         173500,
@@ -3313,7 +3315,8 @@
         "gunma-maebashi",
         "miyagi-sendai",
         "chiba-nagareyama"
-      ]
+      ],
+      "population_latest": 172000
     },
     {
       "code": "14205",
@@ -3324,7 +3327,6 @@
       "region": "関東",
       "slug": "kanagawa-fujisawa",
       "group": "core_migration",
-      "population_2025": 298400,
       "population_series": [
         303100,
         302100,
@@ -3364,7 +3366,8 @@
         "tokyo-meguro",
         "hyogo-nishinomiya",
         "hyogo-ashiya"
-      ]
+      ],
+      "population_latest": 298400
     },
     {
       "code": "14207",
@@ -3375,7 +3378,6 @@
       "region": "関東",
       "slug": "kanagawa-chigasaki",
       "group": "core_migration",
-      "population_2025": 181600,
       "population_series": [
         171100,
         173400,
@@ -3415,7 +3417,8 @@
         "kanagawa-kamakura",
         "osaka-toyonaka",
         "chiba-chiba"
-      ]
+      ],
+      "population_latest": 181600
     },
     {
       "code": "16201",
@@ -3426,7 +3429,6 @@
       "region": "中部",
       "slug": "toyama-toyama",
       "group": "core_migration",
-      "population_2025": 195100,
       "population_series": [
         200000,
         198900,
@@ -3466,7 +3468,8 @@
         "nagano-matsumoto",
         "saga-saga",
         "tottori-tottori"
-      ]
+      ],
+      "population_latest": 195100
     },
     {
       "code": "17201",
@@ -3477,7 +3480,6 @@
       "region": "中部",
       "slug": "ishikawa-kanazawa",
       "group": "core_migration",
-      "population_2025": 458000,
       "population_series": [
         477000,
         472700,
@@ -3517,7 +3519,8 @@
         "gifu-gifu",
         "tochigi-utsunomiya",
         "oita-oita"
-      ]
+      ],
+      "population_latest": 458000
     },
     {
       "code": "18201",
@@ -3528,7 +3531,6 @@
       "region": "中部",
       "slug": "fukui-fukui",
       "group": "core_migration",
-      "population_2025": 181600,
       "population_series": [
         173900,
         175600,
@@ -3568,7 +3570,8 @@
         "nagano-matsumoto",
         "gunma-maebashi",
         "tottori-tottori"
-      ]
+      ],
+      "population_latest": 181600
     },
     {
       "code": "19201",
@@ -3579,7 +3582,6 @@
       "region": "中部",
       "slug": "yamanashi-kofu",
       "group": "core_migration",
-      "population_2025": 340100,
       "population_series": [
         341200,
         340900,
@@ -3619,7 +3621,8 @@
         "nagano-matsumoto",
         "akita-akita",
         "shimane-matsue"
-      ]
+      ],
+      "population_latest": 340100
     },
     {
       "code": "20201",
@@ -3630,7 +3633,6 @@
       "region": "中部",
       "slug": "nagano-nagano",
       "group": "core_migration",
-      "population_2025": 358900,
       "population_series": [
         358500,
         358600,
@@ -3670,7 +3672,8 @@
         "ishikawa-kanazawa",
         "iwate-morioka",
         "kagawa-takamatsu"
-      ]
+      ],
+      "population_latest": 358900
     },
     {
       "code": "20202",
@@ -3681,7 +3684,6 @@
       "region": "中部",
       "slug": "nagano-matsumoto",
       "group": "core_migration",
-      "population_2025": 239000,
       "population_series": [
         250800,
         248100,
@@ -3721,7 +3723,8 @@
         "fukui-fukui",
         "yamagata-yamagata",
         "gifu-gifu"
-      ]
+      ],
+      "population_latest": 239000
     },
     {
       "code": "20321",
@@ -3732,7 +3735,6 @@
       "region": "中部",
       "slug": "nagano-karuizawa",
       "group": "core_migration",
-      "population_2025": 20500,
       "population_series": [
         17200,
         17900,
@@ -3773,7 +3775,8 @@
         "toyama-toyama",
         "kagoshima-kagoshima",
         "kochi-kochi"
-      ]
+      ],
+      "population_latest": 20500
     },
     {
       "code": "21201",
@@ -3784,7 +3787,6 @@
       "region": "中部",
       "slug": "gifu-gifu",
       "group": "core_migration",
-      "population_2025": 325500,
       "population_series": [
         324300,
         324600,
@@ -3824,7 +3826,8 @@
         "nagano-matsumoto",
         "yamagata-yamagata",
         "ibaraki-mito"
-      ]
+      ],
+      "population_latest": 325500
     },
     {
       "code": "22205",
@@ -3835,7 +3838,6 @@
       "region": "中部",
       "slug": "shizuoka-atami",
       "group": "core_migration",
-      "population_2025": 33200,
       "population_series": [
         37800,
         36700,
@@ -3876,7 +3878,8 @@
         "toyama-toyama",
         "shiga-otsu",
         "ibaraki-tsukuba"
-      ]
+      ],
+      "population_latest": 33200
     },
     {
       "code": "23201",
@@ -3887,7 +3890,6 @@
       "region": "中部",
       "slug": "aichi-toyohashi",
       "group": "core_migration",
-      "population_2025": 227500,
       "population_series": [
         239100,
         236400,
@@ -3927,7 +3929,8 @@
         "fukui-fukui",
         "ishikawa-kanazawa",
         "tochigi-utsunomiya"
-      ]
+      ],
+      "population_latest": 227500
     },
     {
       "code": "24201",
@@ -3938,7 +3941,6 @@
       "region": "関西",
       "slug": "mie-tsu",
       "group": "core_migration",
-      "population_2025": 342200,
       "population_series": [
         367900,
         361900,
@@ -3978,7 +3980,8 @@
         "osaka-toyonaka",
         "aomori-aomori",
         "shimane-matsue"
-      ]
+      ],
+      "population_latest": 342200
     },
     {
       "code": "25201",
@@ -3989,7 +3992,6 @@
       "region": "関西",
       "slug": "shiga-otsu",
       "group": "core_migration",
-      "population_2025": 260900,
       "population_series": [
         284400,
         278900,
@@ -4029,7 +4031,8 @@
         "hyogo-nishinomiya",
         "shizuoka-atami",
         "ibaraki-tsukuba"
-      ]
+      ],
+      "population_latest": 260900
     },
     {
       "code": "27203",
@@ -4040,7 +4043,6 @@
       "region": "関西",
       "slug": "osaka-toyonaka",
       "group": "core_migration",
-      "population_2025": 285900,
       "population_series": [
         285300,
         285500,
@@ -4080,7 +4082,8 @@
         "mie-tsu",
         "kanagawa-chigasaki",
         "chiba-chiba"
-      ]
+      ],
+      "population_latest": 285900
     },
     {
       "code": "27205",
@@ -4091,7 +4094,6 @@
       "region": "関西",
       "slug": "osaka-suita",
       "group": "core_migration",
-      "population_2025": 356800,
       "population_series": [
         332400,
         337700,
@@ -4131,7 +4133,8 @@
         "osaka-toyonaka",
         "saitama-kawaguchi",
         "hyogo-ashiya"
-      ]
+      ],
+      "population_latest": 356800
     },
     {
       "code": "28201",
@@ -4142,7 +4145,6 @@
       "region": "関西",
       "slug": "hyogo-himeji",
       "group": "core_migration",
-      "population_2025": 139900,
       "population_series": [
         143700,
         142800,
@@ -4182,7 +4184,8 @@
         "wakayama-wakayama",
         "nagasaki-nagasaki",
         "fukushima-koriyama"
-      ]
+      ],
+      "population_latest": 139900
     },
     {
       "code": "28204",
@@ -4193,7 +4196,6 @@
       "region": "関西",
       "slug": "hyogo-nishinomiya",
       "group": "core_migration",
-      "population_2025": 337000,
       "population_series": [
         327600,
         329700,
@@ -4233,7 +4235,8 @@
         "osaka-toyonaka",
         "kanagawa-fujisawa",
         "hyogo-ashiya"
-      ]
+      ],
+      "population_latest": 337000
     },
     {
       "code": "28206",
@@ -4244,7 +4247,6 @@
       "region": "関西",
       "slug": "hyogo-ashiya",
       "group": "core_migration",
-      "population_2025": 93500,
       "population_series": [
         95200,
         94800,
@@ -4284,7 +4286,8 @@
         "wakayama-wakayama",
         "kanagawa-fujisawa",
         "saitama-kawaguchi"
-      ]
+      ],
+      "population_latest": 93500
     },
     {
       "code": "29201",
@@ -4295,7 +4298,6 @@
       "region": "関西",
       "slug": "nara-nara",
       "group": "core_migration",
-      "population_2025": 146100,
       "population_series": [
         151900,
         150600,
@@ -4335,7 +4337,8 @@
         "wakayama-wakayama",
         "ibaraki-tsukuba",
         "shiga-otsu"
-      ]
+      ],
+      "population_latest": 146100
     },
     {
       "code": "30201",
@@ -4346,7 +4349,6 @@
       "region": "関西",
       "slug": "wakayama-wakayama",
       "group": "core_migration",
-      "population_2025": 201400,
       "population_series": [
         196300,
         197400,
@@ -4386,7 +4388,8 @@
         "hyogo-himeji",
         "ibaraki-mito",
         "yamagata-yamagata"
-      ]
+      ],
+      "population_latest": 201400
     },
     {
       "code": "31201",
@@ -4397,7 +4400,6 @@
       "region": "中国・四国",
       "slug": "tottori-tottori",
       "group": "core_migration",
-      "population_2025": 107300,
       "population_series": [
         123000,
         119300,
@@ -4437,7 +4439,8 @@
         "ehime-matsuyama",
         "toyama-toyama",
         "saga-saga"
-      ]
+      ],
+      "population_latest": 107300
     },
     {
       "code": "32201",
@@ -4448,7 +4451,6 @@
       "region": "中国・四国",
       "slug": "shimane-matsue",
       "group": "core_migration",
-      "population_2025": 220400,
       "population_series": [
         231600,
         229000,
@@ -4489,7 +4491,8 @@
         "okayama-kurashiki",
         "aomori-aomori",
         "mie-tsu"
-      ]
+      ],
+      "population_latest": 220400
     },
     {
       "code": "33202",
@@ -4500,7 +4503,6 @@
       "region": "中国・四国",
       "slug": "okayama-kurashiki",
       "group": "core_migration",
-      "population_2025": 282200,
       "population_series": [
         315200,
         307400,
@@ -4541,7 +4543,8 @@
         "kagawa-takamatsu",
         "miyazaki-miyazaki",
         "iwate-morioka"
-      ]
+      ],
+      "population_latest": 282200
     },
     {
       "code": "35203",
@@ -4552,7 +4555,6 @@
       "region": "中国・四国",
       "slug": "yamaguchi-yamaguchi",
       "group": "core_migration",
-      "population_2025": 109300,
       "population_series": [
         112600,
         111900,
@@ -4593,7 +4595,8 @@
         "ehime-matsuyama",
         "mie-tsu",
         "aomori-aomori"
-      ]
+      ],
+      "population_latest": 109300
     },
     {
       "code": "36201",
@@ -4604,7 +4607,6 @@
       "region": "中国・四国",
       "slug": "tokushima-tokushima",
       "group": "core_migration",
-      "population_2025": 111200,
       "population_series": [
         114800,
         114000,
@@ -4644,7 +4646,8 @@
         "ehime-matsuyama",
         "fukushima-koriyama",
         "gunma-takasaki"
-      ]
+      ],
+      "population_latest": 111200
     },
     {
       "code": "37201",
@@ -4655,7 +4658,6 @@
       "region": "中国・四国",
       "slug": "kagawa-takamatsu",
       "group": "core_migration",
-      "population_2025": 166300,
       "population_series": [
         172400,
         171000,
@@ -4695,7 +4697,8 @@
         "yamaguchi-yamaguchi",
         "iwate-morioka",
         "nagano-nagano"
-      ]
+      ],
+      "population_latest": 166300
     },
     {
       "code": "38201",
@@ -4706,7 +4709,6 @@
       "region": "中国・四国",
       "slug": "ehime-matsuyama",
       "group": "core_migration",
-      "population_2025": 93800,
       "population_series": [
         96600,
         96000,
@@ -4747,7 +4749,8 @@
         "tokushima-tokushima",
         "gunma-takasaki",
         "fukushima-koriyama"
-      ]
+      ],
+      "population_latest": 93800
     },
     {
       "code": "39201",
@@ -4758,7 +4761,6 @@
       "region": "中国・四国",
       "slug": "kochi-kochi",
       "group": "core_migration",
-      "population_2025": 269700,
       "population_series": [
         298200,
         291500,
@@ -4799,7 +4801,8 @@
         "kagawa-takamatsu",
         "nagano-karuizawa",
         "kagoshima-kagoshima"
-      ]
+      ],
+      "population_latest": 269700
     },
     {
       "code": "41201",
@@ -4810,7 +4813,6 @@
       "region": "九州・沖縄",
       "slug": "saga-saga",
       "group": "core_migration",
-      "population_2025": 173000,
       "population_series": [
         197100,
         191400,
@@ -4851,7 +4853,8 @@
         "oita-oita",
         "toyama-toyama",
         "tottori-tottori"
-      ]
+      ],
+      "population_latest": 173000
     },
     {
       "code": "42201",
@@ -4862,7 +4865,6 @@
       "region": "九州・沖縄",
       "slug": "nagasaki-nagasaki",
       "group": "core_migration",
-      "population_2025": 199100,
       "population_series": [
         215400,
         211600,
@@ -4902,7 +4904,8 @@
         "miyazaki-miyazaki",
         "hyogo-himeji",
         "okayama-kurashiki"
-      ]
+      ],
+      "population_latest": 199100
     },
     {
       "code": "44201",
@@ -4913,7 +4916,6 @@
       "region": "九州・沖縄",
       "slug": "oita-oita",
       "group": "core_migration",
-      "population_2025": 90900,
       "population_series": [
         96300,
         95100,
@@ -4954,7 +4956,8 @@
         "nagasaki-nagasaki",
         "tochigi-utsunomiya",
         "ishikawa-kanazawa"
-      ]
+      ],
+      "population_latest": 90900
     },
     {
       "code": "45201",
@@ -4965,7 +4968,6 @@
       "region": "九州・沖縄",
       "slug": "miyazaki-miyazaki",
       "group": "core_migration",
-      "population_2025": 268700,
       "population_series": [
         308600,
         299100,
@@ -5006,7 +5008,8 @@
         "kagoshima-kagoshima",
         "okayama-kurashiki",
         "iwate-morioka"
-      ]
+      ],
+      "population_latest": 268700
     },
     {
       "code": "46201",
@@ -5017,7 +5020,6 @@
       "region": "九州・沖縄",
       "slug": "kagoshima-kagoshima",
       "group": "core_migration",
-      "population_2025": 188500,
       "population_series": [
         213500,
         207600,
@@ -5058,7 +5060,8 @@
         "miyazaki-miyazaki",
         "nagano-karuizawa",
         "kochi-kochi"
-      ]
+      ],
+      "population_latest": 188500
     },
     {
       "code": "47201",
@@ -5069,7 +5072,6 @@
       "region": "九州・沖縄",
       "slug": "okinawa-naha",
       "group": "core_migration",
-      "population_2025": 314000,
       "population_series": [
         324600,
         322200,
@@ -5109,7 +5111,8 @@
         "kagoshima-kagoshima",
         "hyogo-nishinomiya",
         "kanagawa-fujisawa"
-      ]
+      ],
+      "population_latest": 314000
     }
   ]
 }

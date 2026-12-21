@@ -4,15 +4,24 @@ import CityCompareWidget from '../components/CityCompareWidget.astro';
 import ContextualCta from '../components/ContextualCta.astro';
 import { SITE_CONFIG } from '../config/site';
 import { ALL_CITIES, DATASET_SUMMARY, riskBadgeClass } from '../lib/dataset';
-import { calculateDisposable, formatMan } from '../lib/calc-disposable';
+import { calculateDisposable, formatMan, marketAssumptions } from '../lib/calc-disposable';
+import {
+  DEFAULT_ANNUAL_INCOME_MAN,
+  DEFAULT_ANNUAL_INCOME_YEN,
+  DEFAULT_COMPARE_A,
+  DEFAULT_COMPARE_B,
+  DEFAULT_HOUSEHOLD,
+  DEFAULT_HOUSING_MODE,
+} from '../config/simulator';
 
 const title = `${SITE_CONFIG.fullTitle}｜2自治体比較＆全国主要100自治体の実質可処分所得・空き家診断`;
+const defaultHouseholdLabel = marketAssumptions.household_profiles[DEFAULT_HOUSEHOLD].label;
 const sampleResults = ALL_CITIES.map((city) => ({
   city,
   res: calculateDisposable(city, {
-    annualIncomeYen: 7000000,
-    household: 'couple',
-    housingMode: 'rent',
+    annualIncomeYen: DEFAULT_ANNUAL_INCOME_YEN,
+    household: DEFAULT_HOUSEHOLD,
+    housingMode: DEFAULT_HOUSING_MODE,
   }),
 }));
 
@@ -43,14 +52,14 @@ const structuredData = {
     </p>
   </section>
 
-  <CityCompareWidget defaultA="tokyo-minato" defaultB="fukuoka-fukuoka" />
+  <CityCompareWidget defaultA={DEFAULT_COMPARE_A} defaultB={DEFAULT_COMPARE_B} />
 
   <ContextualCta categories={['moving', 'mortgage']} heading="診断結果を踏まえて住居・移動コストを確認する" />
 
   <section class="grid-2 section-gap">
     <div class="card">
       <h2 class="card-title">
-        <span>実質可処分余力 上位（年収700万・夫婦・賃貸）</span>
+        <span>実質可処分余力 上位（年収{DEFAULT_ANNUAL_INCOME_MAN}万・{defaultHouseholdLabel}・賃貸）</span>
         <a href="/cities/" style="font-size:0.8rem;">100自治体一覧 →</a>
       </h2>
       <div class="table-scroll">
