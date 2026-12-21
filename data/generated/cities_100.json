@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated_at": "2026-12-21T21:52:24Z",
-    "content_hash": "e41bf9d61e8f89e09eaa463a3a03a39f8057f18c89e03e9ba7f18337d69dc6bc",
+    "generated_at": "2026-12-21T22:07:41Z",
+    "content_hash": "7096017e3f9716a9dfcb96e1910394baf36cf438e54e2de92fea674b22fcaad4",
     "fiscal_year_label": "令和8年度概算基準（2026年）",
     "tax_effective_from": "2026-04-01",
-    "data_source_mode": "hybrid_live_and_baseline",
-    "live_override_cities": 80,
+    "data_source_mode": "live_api",
+    "live_override_cities": 100,
     "population_years": [
       2005,
       2010,
@@ -15,11 +15,11 @@
     ],
     "population_latest_year": 2025,
     "price_years": [
+      2020,
       2021,
       2022,
       2023,
-      2024,
-      2025
+      2024
     ],
     "estat_credit": "このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。",
     "mlit_credit": "出典：国土交通省 不動産情報ライブラリ（不動産価格（取引価格・成約価格）情報等）を加工して作成",
@@ -28,12 +28,12 @@
   "summary": {
     "total_cities": 100,
     "median_vacancy_pct": 12.8,
-    "median_cpi_index": 99.9,
-    "median_price_per_sqm_man": 31.2,
+    "median_cpi_index": 100.4,
+    "median_price_per_sqm_man": 31.0,
     "median_rent_yen_per_sqm": 2070,
-    "tokyo23_avg_cpi_index": 105.5,
+    "tokyo23_avg_cpi_index": 102.2,
     "tokyo23_avg_rent_yen_per_sqm": 3833,
-    "tokyo23_avg_price_per_sqm_man": 112.3,
+    "tokyo23_avg_price_per_sqm_man": 103.0,
     "tokyo23_avg_vacancy_pct": 11.3
   },
   "cities": [
@@ -59,25 +59,26 @@
       "elderly_pct": 16.2,
       "vacancy_rate_pct": 11.4,
       "vacancy_change_5y_pt": -0.4,
-      "cpi_regional_index": 108.5,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        130.0,
         130.0,
         135.0,
         140.0,
-        148.0,
-        175.0
+        148.0
       ],
-      "price_per_sqm_man": 175.0,
-      "price_change_5y_pct": 34.6,
+      "price_per_sqm_man": 148.0,
+      "price_change_5y_pct": 13.8,
       "rent_yen_per_sqm": 5200,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 9,
+      "maintenance_risk_score": 10,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-hachioji",
@@ -110,32 +111,33 @@
       "elderly_pct": 15.0,
       "vacancy_rate_pct": 10.6,
       "vacancy_change_5y_pt": -0.7,
-      "cpi_regional_index": 108.2,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        112.5,
         113.3,
         121.8,
         128.6,
-        149.1,
-        176.5
+        149.1
       ],
-      "price_per_sqm_man": 176.5,
-      "price_change_5y_pct": 55.8,
+      "price_per_sqm_man": 149.1,
+      "price_change_5y_pct": 32.5,
       "rent_yen_per_sqm": 4950,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 8,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "kanagawa-chigasaki",
         "tochigi-utsunomiya",
         "kanagawa-kamakura",
-        "tokyo-chiyoda",
-        "tokyo-shibuya"
+        "tokyo-shibuya",
+        "tokyo-chiyoda"
       ],
       "population_latest": 186000
     },
@@ -161,32 +163,33 @@
       "elderly_pct": 16.4,
       "vacancy_rate_pct": 12.1,
       "vacancy_change_5y_pt": -0.5,
-      "cpi_regional_index": 109.0,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        130.8,
         133.3,
         142.9,
         150.0,
-        172.0,
-        200.0
+        172.0
       ],
-      "price_per_sqm_man": 200.0,
-      "price_change_5y_pct": 50.0,
+      "price_per_sqm_man": 172.0,
+      "price_change_5y_pct": 31.5,
       "rent_yen_per_sqm": 5600,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 12,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "chiba-urayasu",
         "chiba-kashiwa",
         "ibaraki-tsukuba",
-        "tokyo-chuo",
-        "tokyo-chiyoda"
+        "tokyo-shibuya",
+        "tokyo-chuo"
       ],
       "population_latest": 268000
     },
@@ -212,32 +215,33 @@
       "elderly_pct": 19.6,
       "vacancy_rate_pct": 11.8,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 106.5,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        108.0,
         108.0,
         111.1,
         115.0,
-        125.0,
-        132.5
+        125.0
       ],
-      "price_per_sqm_man": 132.5,
-      "price_change_5y_pct": 22.7,
+      "price_per_sqm_man": 125.0,
+      "price_change_5y_pct": 15.7,
       "rent_yen_per_sqm": 4250,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 18,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "saitama-kawaguchi",
         "tokyo-kita",
         "tokyo-nakano",
         "tokyo-bunkyo",
-        "tokyo-shinagawa"
+        "tokyo-meguro"
       ],
       "population_latest": 355000
     },
@@ -263,32 +267,33 @@
       "elderly_pct": 18.8,
       "vacancy_rate_pct": 10.1,
       "vacancy_change_5y_pt": -0.2,
-      "cpi_regional_index": 106.0,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        105.0,
         110.0,
         115.0,
         115.4,
-        125.0,
-        133.3
+        125.0
       ],
-      "price_per_sqm_man": 133.3,
-      "price_change_5y_pct": 21.2,
+      "price_per_sqm_man": 125.0,
+      "price_change_5y_pct": 19.0,
       "rent_yen_per_sqm": 4050,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 13,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-shibuya",
         "tokyo-tachikawa",
         "ibaraki-mito",
         "tokyo-shinjuku",
-        "tokyo-shinagawa"
+        "tokyo-meguro"
       ],
       "population_latest": 244000
     },
@@ -314,25 +319,26 @@
       "elderly_pct": 21.3,
       "vacancy_rate_pct": 12.8,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 105.0,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        95.0,
         93.3,
         97.1,
         101.7,
-        110.0,
-        116.7
+        110.0
       ],
-      "price_per_sqm_man": 116.7,
-      "price_change_5y_pct": 25.1,
+      "price_per_sqm_man": 110.0,
+      "price_change_5y_pct": 15.8,
       "rent_yen_per_sqm": 3900,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 14,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-arakawa",
@@ -365,18 +371,19 @@
       "elderly_pct": 20.5,
       "vacancy_rate_pct": 11.3,
       "vacancy_change_5y_pt": 0.1,
-      "cpi_regional_index": 104.2,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        84.9,
         84.3,
         88.0,
         92.0,
-        97.3,
-        102.7
+        97.3
       ],
-      "price_per_sqm_man": 102.7,
-      "price_change_5y_pct": 21.8,
+      "price_per_sqm_man": 97.3,
+      "price_change_5y_pct": 14.6,
       "rent_yen_per_sqm": 3650,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 9,
@@ -389,8 +396,8 @@
         "tokyo-meguro",
         "chiba-kashiwa",
         "kanagawa-fujisawa",
-        "tokyo-setagaya",
-        "tokyo-nakano"
+        "tokyo-koto",
+        "tokyo-setagaya"
       ],
       "population_latest": 285000
     },
@@ -416,32 +423,33 @@
       "elderly_pct": 20.9,
       "vacancy_rate_pct": 9.8,
       "vacancy_change_5y_pt": -0.1,
-      "cpi_regional_index": 104.5,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        81.6,
         84.4,
         90.0,
         95.7,
-        100.0,
-        112.5
+        100.0
       ],
-      "price_per_sqm_man": 112.5,
-      "price_change_5y_pct": 33.3,
+      "price_per_sqm_man": 100.0,
+      "price_change_5y_pct": 22.5,
       "rent_yen_per_sqm": 3750,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 12,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-itabashi",
         "tokyo-suginami",
         "tokyo-katsushika",
-        "tokyo-toshima",
-        "tokyo-taito"
+        "tokyo-setagaya",
+        "tokyo-sumida"
       ],
       "population_latest": 538000
     },
@@ -467,25 +475,26 @@
       "elderly_pct": 18.7,
       "vacancy_rate_pct": 9.9,
       "vacancy_change_5y_pt": -0.1,
-      "cpi_regional_index": 106.2,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        100.0,
         104.8,
         107.9,
         114.0,
-        120.0,
-        130.0
+        120.0
       ],
-      "price_per_sqm_man": 130.0,
-      "price_change_5y_pct": 24.0,
+      "price_per_sqm_man": 120.0,
+      "price_change_5y_pct": 20.0,
       "rent_yen_per_sqm": 4050,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 14,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-katsushika",
@@ -518,32 +527,33 @@
       "elderly_pct": 19.3,
       "vacancy_rate_pct": 10.3,
       "vacancy_change_5y_pt": 0.0,
-      "cpi_regional_index": 107.0,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        100.0,
         108.9,
         116.0,
         121.2,
-        126.5,
-        140.0
+        126.5
       ],
-      "price_per_sqm_man": 140.0,
-      "price_change_5y_pct": 28.6,
+      "price_per_sqm_man": 126.5,
+      "price_change_5y_pct": 26.5,
       "rent_yen_per_sqm": 4350,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 20,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-sumida",
         "kanagawa-fujisawa",
         "chiba-kashiwa",
-        "tokyo-bunkyo",
-        "tokyo-shinjuku"
+        "tokyo-shinjuku",
+        "tokyo-bunkyo"
       ],
       "population_latest": 289000
     },
@@ -569,32 +579,33 @@
       "elderly_pct": 22.8,
       "vacancy_rate_pct": 11.9,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 104.8,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        76.9,
         76.9,
         80.0,
         82.7,
-        85.0,
-        90.0
+        85.0
       ],
-      "price_per_sqm_man": 90.0,
-      "price_change_5y_pct": 17.0,
+      "price_per_sqm_man": 85.0,
+      "price_change_5y_pct": 10.5,
       "rent_yen_per_sqm": 3450,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 26,
+      "maintenance_risk_score": 29,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
-        "高年収前提の都心型"
+        "地域中核・標準型"
       ],
       "compare_peers": [
         "tokyo-nerima",
         "kanagawa-sagamihara",
         "tokyo-adachi",
-        "tokyo-suginami",
-        "tokyo-kita"
+        "tokyo-kita",
+        "tokyo-musashino"
       ],
       "population_latest": 748000
     },
@@ -620,31 +631,32 @@
       "elderly_pct": 20.3,
       "vacancy_rate_pct": 10.5,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 106.6,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        80.0,
         82.7,
         90.0,
         94.7,
-        100.0,
-        101.3
+        100.0
       ],
-      "price_per_sqm_man": 101.3,
-      "price_change_5y_pct": 22.5,
+      "price_per_sqm_man": 100.0,
+      "price_change_5y_pct": 25.0,
       "rent_yen_per_sqm": 3850,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 23,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "地域中核・標準型"
       ],
       "compare_peers": [
         "chiba-chiba",
         "tokyo-nerima",
         "tokyo-ota",
-        "tokyo-nakano",
+        "tokyo-koto",
         "tokyo-sumida"
       ],
       "population_latest": 942000
@@ -671,32 +683,33 @@
       "elderly_pct": 18.1,
       "vacancy_rate_pct": 11.7,
       "vacancy_change_5y_pt": -0.2,
-      "cpi_regional_index": 108.8,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        121.6,
         120.0,
         128.0,
         137.1,
-        150.0,
-        167.5
+        150.0
       ],
-      "price_per_sqm_man": 167.5,
-      "price_change_5y_pct": 39.6,
+      "price_per_sqm_man": 150.0,
+      "price_change_5y_pct": 23.4,
       "rent_yen_per_sqm": 5150,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 20,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-bunkyo",
         "tokyo-tachikawa",
         "ibaraki-mito",
-        "tokyo-chiyoda",
-        "tokyo-chuo"
+        "tokyo-chuo",
+        "tokyo-chiyoda"
       ],
       "population_latest": 244000
     },
@@ -722,31 +735,32 @@
       "elderly_pct": 19.7,
       "vacancy_rate_pct": 11.6,
       "vacancy_change_5y_pt": 0.1,
-      "cpi_regional_index": 105.6,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        80.0,
         82.5,
         87.5,
         90.9,
-        92.0,
-        100.0
+        92.0
       ],
-      "price_per_sqm_man": 100.0,
-      "price_change_5y_pct": 21.2,
+      "price_per_sqm_man": 92.0,
+      "price_change_5y_pct": 15.0,
       "rent_yen_per_sqm": 3800,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 22,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "saitama-kawaguchi",
         "tokyo-shinjuku",
         "tokyo-kita",
-        "tokyo-setagaya",
+        "tokyo-suginami",
         "tokyo-sumida"
       ],
       "population_latest": 346000
@@ -773,31 +787,32 @@
       "elderly_pct": 21.8,
       "vacancy_rate_pct": 10.7,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 105.2,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        73.3,
         75.8,
         81.3,
         83.3,
-        89.5,
-        90.9
+        89.5
       ],
-      "price_per_sqm_man": 90.9,
-      "price_change_5y_pct": 19.9,
+      "price_per_sqm_man": 89.5,
+      "price_change_5y_pct": 22.1,
       "rent_yen_per_sqm": 3550,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 26,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
-        "高年収前提の都心型"
+        "地域中核・標準型"
       ],
       "compare_peers": [
         "tokyo-itabashi",
         "tokyo-koto",
         "tokyo-edogawa",
-        "tokyo-ota",
+        "tokyo-nakano",
         "tokyo-kita"
       ],
       "population_latest": 589000
@@ -824,32 +839,33 @@
       "elderly_pct": 19.2,
       "vacancy_rate_pct": 14.2,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 105.3,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        93.7,
         95.6,
         100.0,
         102.2,
-        106.7,
-        114.3
+        106.7
       ],
-      "price_per_sqm_man": 114.3,
-      "price_change_5y_pct": 19.6,
+      "price_per_sqm_man": 106.7,
+      "price_change_5y_pct": 13.9,
       "rent_yen_per_sqm": 3750,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 25,
+      "maintenance_risk_score": 26,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
-        "高年収前提の都心型"
+        "子育て・流入優位型"
       ],
       "compare_peers": [
         "tokyo-machida",
         "kanagawa-fujisawa",
         "tokyo-meguro",
-        "tokyo-koto",
-        "tokyo-taito"
+        "tokyo-taito",
+        "tokyo-koto"
       ],
       "population_latest": 303000
     },
@@ -875,18 +891,19 @@
       "elderly_pct": 24.6,
       "vacancy_rate_pct": 11.2,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 103.8,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        70.0,
         72.2,
         80.0,
         85.4,
-        85.7,
-        92.0
+        85.7
       ],
-      "price_per_sqm_man": 92.0,
-      "price_change_5y_pct": 27.4,
+      "price_per_sqm_man": 85.7,
+      "price_change_5y_pct": 22.4,
       "rent_yen_per_sqm": 3250,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 25,
@@ -899,8 +916,8 @@
         "tokyo-shinjuku",
         "saitama-kawaguchi",
         "tokyo-nakano",
-        "tokyo-suginami",
-        "tokyo-ota"
+        "tokyo-ota",
+        "tokyo-musashino"
       ],
       "population_latest": 358000
     },
@@ -926,18 +943,19 @@
       "elderly_pct": 22.7,
       "vacancy_rate_pct": 11.4,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 103.6,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        66.7,
         69.2,
         73.3,
         74.3,
-        80.0,
-        84.6
+        80.0
       ],
-      "price_per_sqm_man": 84.6,
-      "price_change_5y_pct": 22.3,
+      "price_per_sqm_man": 80.0,
+      "price_change_5y_pct": 19.9,
       "rent_yen_per_sqm": 3200,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 21,
@@ -977,18 +995,19 @@
       "elderly_pct": 22.9,
       "vacancy_rate_pct": 11.5,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 103.8,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        61.7,
         64.4,
         67.5,
         69.3,
-        73.8,
-        75.0
+        73.8
       ],
-      "price_per_sqm_man": 75.0,
-      "price_change_5y_pct": 16.5,
+      "price_per_sqm_man": 73.8,
+      "price_change_5y_pct": 19.6,
       "rent_yen_per_sqm": 3100,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 25,
@@ -1001,8 +1020,8 @@
         "tokyo-suginami",
         "tokyo-koto",
         "tokyo-edogawa",
-        "tokyo-nerima",
-        "osaka-osaka"
+        "osaka-osaka",
+        "tokyo-nerima"
       ],
       "population_latest": 585000
     },
@@ -1028,18 +1047,19 @@
       "elderly_pct": 23.4,
       "vacancy_rate_pct": 10.1,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 104.0,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        57.3,
         59.3,
         64.0,
         66.7,
-        68.0,
-        69.2
+        68.0
       ],
-      "price_per_sqm_man": 69.2,
-      "price_change_5y_pct": 16.7,
+      "price_per_sqm_man": 68.0,
+      "price_change_5y_pct": 18.7,
       "rent_yen_per_sqm": 3050,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 24,
@@ -1079,18 +1099,19 @@
       "elderly_pct": 25.0,
       "vacancy_rate_pct": 11.1,
       "vacancy_change_5y_pt": 0.5,
-      "cpi_regional_index": 102.9,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        45.0,
         47.1,
         48.5,
         50.0,
-        52.6,
-        55.0
+        52.6
       ],
-      "price_per_sqm_man": 55.0,
-      "price_change_5y_pct": 16.8,
+      "price_per_sqm_man": 52.6,
+      "price_change_5y_pct": 16.9,
       "rent_yen_per_sqm": 2750,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 27,
@@ -1103,8 +1124,8 @@
         "tokyo-edogawa",
         "kanagawa-sagamihara",
         "tokyo-ota",
-        "kyoto-kyoto",
-        "fukuoka-fukuoka"
+        "fukuoka-fukuoka",
+        "aichi-nagoya"
       ],
       "population_latest": 695000
     },
@@ -1130,18 +1151,19 @@
       "elderly_pct": 24.8,
       "vacancy_rate_pct": 12.0,
       "vacancy_change_5y_pt": 0.6,
-      "cpi_regional_index": 102.8,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        45.7,
         47.1,
         50.0,
         52.9,
-        55.5,
-        60.0
+        55.5
       ],
-      "price_per_sqm_man": 60.0,
-      "price_change_5y_pct": 27.4,
+      "price_per_sqm_man": 55.5,
+      "price_change_5y_pct": 21.4,
       "rent_yen_per_sqm": 2700,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 28,
@@ -1154,8 +1176,8 @@
         "tokyo-shinagawa",
         "tokyo-koto",
         "tokyo-kita",
-        "kanagawa-yokohama",
-        "kanagawa-kawasaki"
+        "kyoto-kyoto",
+        "tokyo-edogawa"
       ],
       "population_latest": 456000
     },
@@ -1181,18 +1203,19 @@
       "elderly_pct": 22.1,
       "vacancy_rate_pct": 10.9,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 103.1,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        50.0,
         51.8,
         55.0,
         58.0,
-        57.5,
-        62.9
+        57.5
       ],
-      "price_per_sqm_man": 62.9,
-      "price_change_5y_pct": 21.4,
+      "price_per_sqm_man": 57.5,
+      "price_change_5y_pct": 15.0,
       "rent_yen_per_sqm": 2800,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 26,
@@ -1205,8 +1228,8 @@
         "tokyo-adachi",
         "kanagawa-sagamihara",
         "tokyo-ota",
-        "chiba-urayasu",
-        "kanagawa-kawasaki"
+        "kanagawa-yokohama",
+        "kyoto-kyoto"
       ],
       "population_latest": 693000
     },
@@ -1232,7 +1255,7 @@
       "elderly_pct": 28.4,
       "vacancy_rate_pct": 11.4,
       "vacancy_change_5y_pt": 0.6,
-      "cpi_regional_index": 100.4,
+      "cpi_regional_index": 102.7,
       "price_per_sqm_series_man": [
         32.5,
         33.8,
@@ -1243,7 +1266,9 @@
       "price_per_sqm_man": 38.0,
       "price_change_5y_pct": 17.0,
       "rent_yen_per_sqm": 1950,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 32,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -1254,8 +1279,8 @@
         "miyagi-sendai",
         "fukushima-fukushima",
         "akita-akita",
-        "tokyo-tachikawa",
-        "chiba-chiba"
+        "hyogo-ashiya",
+        "osaka-toyonaka"
       ],
       "population_latest": 1968000
     },
@@ -1281,7 +1306,7 @@
       "elderly_pct": 25.9,
       "vacancy_rate_pct": 11.8,
       "vacancy_change_5y_pt": 0.5,
-      "cpi_regional_index": 100.0,
+      "cpi_regional_index": 100.4,
       "price_per_sqm_series_man": [
         32.0,
         33.0,
@@ -1292,7 +1317,9 @@
       "price_per_sqm_man": 36.0,
       "price_change_5y_pct": 12.5,
       "rent_yen_per_sqm": 1900,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 32,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -1330,7 +1357,7 @@
       "elderly_pct": 24.2,
       "vacancy_rate_pct": 9.6,
       "vacancy_change_5y_pt": 0.1,
-      "cpi_regional_index": 101.8,
+      "cpi_regional_index": 100.7,
       "price_per_sqm_series_man": [
         43.9,
         45.2,
@@ -1341,7 +1368,9 @@
       "price_per_sqm_man": 49.0,
       "price_change_5y_pct": 11.5,
       "rent_yen_per_sqm": 2350,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 19,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
@@ -1353,7 +1382,7 @@
         "chiba-chiba",
         "tokyo-setagaya",
         "aichi-nagoya",
-        "hyogo-kobe"
+        "tokyo-adachi"
       ],
       "population_latest": 1351000
     },
@@ -1379,7 +1408,7 @@
       "elderly_pct": 26.8,
       "vacancy_rate_pct": 11.7,
       "vacancy_change_5y_pt": 0.6,
-      "cpi_regional_index": 100.8,
+      "cpi_regional_index": 100.7,
       "price_per_sqm_series_man": [
         34.1,
         34.8,
@@ -1390,7 +1419,9 @@
       "price_per_sqm_man": 37.0,
       "price_change_5y_pct": 8.4,
       "rent_yen_per_sqm": 1980,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 33,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -1401,8 +1432,8 @@
         "tokyo-setagaya",
         "tokyo-nerima",
         "tokyo-ota",
-        "kanagawa-chigasaki",
-        "osaka-toyonaka"
+        "osaka-toyonaka",
+        "hyogo-ashiya"
       ],
       "population_latest": 981000
     },
@@ -1428,7 +1459,7 @@
       "elderly_pct": 25.6,
       "vacancy_rate_pct": 10.1,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 104.2,
+      "cpi_regional_index": 103.1,
       "price_per_sqm_series_man": [
         52.6,
         53.9,
@@ -1439,7 +1470,9 @@
       "price_per_sqm_man": 58.0,
       "price_change_5y_pct": 10.2,
       "rent_yen_per_sqm": 2650,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 30,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -1450,7 +1483,7 @@
         "kanagawa-kawasaki",
         "saitama-saitama",
         "chiba-chiba",
-        "tokyo-katsushika",
+        "tokyo-edogawa",
         "kyoto-kyoto"
       ],
       "population_latest": 3770000
@@ -1477,7 +1510,7 @@
       "elderly_pct": 21.8,
       "vacancy_rate_pct": 9.9,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 103.4,
+      "cpi_regional_index": 102.3,
       "price_per_sqm_series_man": [
         55.5,
         57.0,
@@ -1488,7 +1521,9 @@
       "price_per_sqm_man": 62.0,
       "price_change_5y_pct": 11.8,
       "rent_yen_per_sqm": 2800,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 21,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
@@ -1500,7 +1535,7 @@
         "chiba-chiba",
         "tokyo-setagaya",
         "chiba-urayasu",
-        "tokyo-edogawa"
+        "kanagawa-yokohama"
       ],
       "population_latest": 1552000
     },
@@ -1526,7 +1561,7 @@
       "elderly_pct": 27.1,
       "vacancy_rate_pct": 11.4,
       "vacancy_change_5y_pt": 0.6,
-      "cpi_regional_index": 101.5,
+      "cpi_regional_index": 102.1,
       "price_per_sqm_series_man": [
         32.5,
         32.9,
@@ -1537,7 +1572,9 @@
       "price_per_sqm_man": 34.0,
       "price_change_5y_pct": 4.5,
       "rent_yen_per_sqm": 1900,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 40,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -1548,8 +1585,8 @@
         "tokyo-ota",
         "tokyo-adachi",
         "tokyo-nerima",
-        "osaka-sakai",
-        "chiba-nagareyama"
+        "chiba-nagareyama",
+        "osaka-sakai"
       ],
       "population_latest": 723000
     },
@@ -1575,7 +1612,7 @@
       "elderly_pct": 30.8,
       "vacancy_rate_pct": 12.9,
       "vacancy_change_5y_pt": 0.9,
-      "cpi_regional_index": 98.4,
+      "cpi_regional_index": 98.6,
       "price_per_sqm_series_man": [
         20.7,
         20.8,
@@ -1586,7 +1623,9 @@
       "price_per_sqm_man": 21.0,
       "price_change_5y_pct": 1.5,
       "rent_yen_per_sqm": 1520,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 56,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
@@ -1598,7 +1637,7 @@
         "shizuoka-shizuoka",
         "ishikawa-kanazawa",
         "fukuoka-kitakyushu",
-        "shizuoka-atami"
+        "chiba-kashiwa"
       ],
       "population_latest": 771000
     },
@@ -1624,7 +1663,7 @@
       "elderly_pct": 31.4,
       "vacancy_rate_pct": 14.3,
       "vacancy_change_5y_pt": 1.1,
-      "cpi_regional_index": 99.6,
+      "cpi_regional_index": 100.0,
       "price_per_sqm_series_man": [
         27.5,
         27.6,
@@ -1635,7 +1674,9 @@
       "price_per_sqm_man": 28.0,
       "price_change_5y_pct": 2.0,
       "rent_yen_per_sqm": 1720,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 60,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
@@ -1646,7 +1687,7 @@
         "niigata-niigata",
         "shizuoka-hamamatsu",
         "ishikawa-kanazawa",
-        "kumamoto-kumamoto",
+        "tokyo-machida",
         "chiba-funabashi"
       ],
       "population_latest": 674000
@@ -1673,7 +1714,7 @@
       "elderly_pct": 28.9,
       "vacancy_rate_pct": 13.4,
       "vacancy_change_5y_pt": 0.9,
-      "cpi_regional_index": 99.2,
+      "cpi_regional_index": 98.7,
       "price_per_sqm_series_man": [
         24.6,
         24.7,
@@ -1684,7 +1725,9 @@
       "price_per_sqm_man": 25.0,
       "price_change_5y_pct": 1.8,
       "rent_yen_per_sqm": 1620,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 53,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -1722,7 +1765,7 @@
       "elderly_pct": 25.8,
       "vacancy_rate_pct": 12.6,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 100.7,
+      "cpi_regional_index": 98.7,
       "price_per_sqm_series_man": [
         45.2,
         46.4,
@@ -1733,7 +1776,9 @@
       "price_per_sqm_man": 50.0,
       "price_change_5y_pct": 10.5,
       "rent_yen_per_sqm": 2250,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 34,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -1745,7 +1790,7 @@
         "niigata-niigata",
         "shizuoka-shizuoka",
         "saitama-saitama",
-        "fukuoka-fukuoka"
+        "tokyo-adachi"
       ],
       "population_latest": 2332000
     },
@@ -1771,7 +1816,7 @@
       "elderly_pct": 28.9,
       "vacancy_rate_pct": 14.5,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 101.3,
+      "cpi_regional_index": 100.8,
       "price_per_sqm_series_man": [
         50.5,
         51.8,
@@ -1782,7 +1827,9 @@
       "price_per_sqm_man": 56.0,
       "price_change_5y_pct": 11.0,
       "rent_yen_per_sqm": 2380,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 47,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -1793,8 +1840,8 @@
         "hyogo-kobe",
         "osaka-sakai",
         "osaka-suita",
-        "tokyo-adachi",
-        "kanagawa-yokohama"
+        "tokyo-katsushika",
+        "tokyo-edogawa"
       ],
       "population_latest": 1438000
     },
@@ -1820,7 +1867,7 @@
       "elderly_pct": 25.6,
       "vacancy_rate_pct": 16.4,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 101.8,
+      "cpi_regional_index": 100.0,
       "price_per_sqm_series_man": [
         56.8,
         59.6,
@@ -1831,7 +1878,9 @@
       "price_per_sqm_man": 69.0,
       "price_change_5y_pct": 21.5,
       "rent_yen_per_sqm": 2720,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 33,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -1869,7 +1918,7 @@
       "elderly_pct": 29.2,
       "vacancy_rate_pct": 13.6,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 100.1,
+      "cpi_regional_index": 99.7,
       "price_per_sqm_series_man": [
         31.4,
         31.8,
@@ -1880,7 +1929,9 @@
       "price_per_sqm_man": 33.0,
       "price_change_5y_pct": 5.2,
       "rent_yen_per_sqm": 1820,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 50,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -1891,8 +1942,8 @@
         "osaka-suita",
         "mie-tsu",
         "hyogo-nishinomiya",
-        "kanagawa-sagamihara",
-        "chiba-nagareyama"
+        "chiba-nagareyama",
+        "kanagawa-sagamihara"
       ],
       "population_latest": 812000
     },
@@ -1918,7 +1969,7 @@
       "elderly_pct": 29.5,
       "vacancy_rate_pct": 13.9,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 101.1,
+      "cpi_regional_index": 99.2,
       "price_per_sqm_series_man": [
         41.5,
         42.3,
@@ -1929,7 +1980,9 @@
       "price_per_sqm_man": 45.0,
       "price_change_5y_pct": 8.5,
       "rent_yen_per_sqm": 2150,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 50,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -1940,8 +1993,8 @@
         "kyoto-kyoto",
         "osaka-sakai",
         "osaka-suita",
-        "saitama-kawaguchi",
-        "hyogo-ashiya"
+        "okinawa-naha",
+        "hyogo-nishinomiya"
       ],
       "population_latest": 1492000
     },
@@ -1967,7 +2020,7 @@
       "elderly_pct": 27.6,
       "vacancy_rate_pct": 13.8,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 98.8,
+      "cpi_regional_index": 98.3,
       "price_per_sqm_series_man": [
         24.6,
         24.8,
@@ -1978,7 +2031,9 @@
       "price_per_sqm_man": 25.5,
       "price_change_5y_pct": 3.8,
       "rent_yen_per_sqm": 1680,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 48,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -1989,8 +2044,8 @@
         "okayama-kurashiki",
         "kochi-kochi",
         "hiroshima-hiroshima",
-        "tokyo-hachioji",
-        "shizuoka-hamamatsu"
+        "shizuoka-hamamatsu",
+        "tokyo-hachioji"
       ],
       "population_latest": 713000
     },
@@ -2016,7 +2071,7 @@
       "elderly_pct": 26.8,
       "vacancy_rate_pct": 13.3,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 99.6,
+      "cpi_regional_index": 99.5,
       "price_per_sqm_series_man": [
         34.4,
         34.9,
@@ -2027,7 +2082,9 @@
       "price_per_sqm_man": 36.5,
       "price_change_5y_pct": 6.2,
       "rent_yen_per_sqm": 1980,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 46,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
@@ -2038,8 +2095,8 @@
         "okayama-okayama",
         "okayama-kurashiki",
         "kochi-kochi",
-        "kanagawa-chigasaki",
-        "osaka-toyonaka"
+        "kanagawa-kamakura",
+        "miyagi-sendai"
       ],
       "population_latest": 1182000
     },
@@ -2065,7 +2122,7 @@
       "elderly_pct": 31.6,
       "vacancy_rate_pct": 15.8,
       "vacancy_change_5y_pt": 1.1,
-      "cpi_regional_index": 97.6,
+      "cpi_regional_index": 99.5,
       "price_per_sqm_series_man": [
         21.0,
         21.1,
@@ -2076,7 +2133,9 @@
       "price_per_sqm_man": 21.5,
       "price_change_5y_pct": 2.5,
       "rent_yen_per_sqm": 1480,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 63,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
@@ -2115,7 +2174,7 @@
       "elderly_pct": 22.8,
       "vacancy_rate_pct": 11.6,
       "vacancy_change_5y_pt": -0.3,
-      "cpi_regional_index": 98.9,
+      "cpi_regional_index": 99.5,
       "price_per_sqm_series_man": [
         43.4,
         45.7,
@@ -2126,7 +2185,9 @@
       "price_per_sqm_man": 53.0,
       "price_change_5y_pct": 22.0,
       "rent_yen_per_sqm": 2320,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 16,
       "maintenance_risk_rank": "S",
       "maintenance_risk_label": "流動性・資産耐性が極めて高い",
@@ -2138,7 +2199,7 @@
         "kumamoto-kumamoto",
         "okinawa-naha",
         "tokyo-adachi",
-        "aichi-nagoya"
+        "tokyo-katsushika"
       ],
       "population_latest": 1658000
     },
@@ -2164,7 +2225,7 @@
       "elderly_pct": 27.2,
       "vacancy_rate_pct": 12.9,
       "vacancy_change_5y_pt": 0.5,
-      "cpi_regional_index": 98.2,
+      "cpi_regional_index": 100.5,
       "price_per_sqm_series_man": [
         25.9,
         26.6,
@@ -2175,7 +2236,9 @@
       "price_per_sqm_man": 29.0,
       "price_change_5y_pct": 12.0,
       "rent_yen_per_sqm": 1720,
-      "live_sources": [],
+      "live_sources": [
+        "estat_cpi_regional"
+      ],
       "maintenance_risk_score": 37,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
@@ -2213,21 +2276,22 @@
       "elderly_pct": 32.7,
       "vacancy_rate_pct": 14.4,
       "vacancy_change_5y_pt": 1.3,
-      "cpi_regional_index": 98.4,
+      "cpi_regional_index": 103.2,
       "price_per_sqm_series_man": [
+        2.5,
         2.8,
-        3.0,
         3.0,
         3.0,
         3.0
       ],
       "price_per_sqm_man": 3.0,
-      "price_change_5y_pct": 7.1,
+      "price_change_5y_pct": 20.0,
       "rent_yen_per_sqm": 1680,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 52,
+      "maintenance_risk_score": 46,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
@@ -2237,8 +2301,8 @@
         "aomori-aomori",
         "yamagata-yamagata",
         "fukushima-koriyama",
-        "yamaguchi-yamaguchi",
-        "mie-tsu"
+        "mie-tsu",
+        "yamaguchi-yamaguchi"
       ],
       "population_latest": 207800
     },
@@ -2264,21 +2328,22 @@
       "elderly_pct": 30.0,
       "vacancy_rate_pct": 18.2,
       "vacancy_change_5y_pt": 1.0,
-      "cpi_regional_index": 97.4,
+      "cpi_regional_index": 97.6,
       "price_per_sqm_series_man": [
+        4.0,
         4.4,
         4.6,
         5.1,
-        5.0,
         5.0
       ],
       "price_per_sqm_man": 5.0,
-      "price_change_5y_pct": 13.6,
+      "price_change_5y_pct": 25.0,
       "rent_yen_per_sqm": 1300,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 62,
+      "maintenance_risk_score": 61,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
@@ -2289,8 +2354,8 @@
         "fukushima-koriyama",
         "hokkaido-asahikawa",
         "iwate-morioka",
-        "mie-tsu",
-        "shimane-matsue"
+        "yamaguchi-yamaguchi",
+        "mie-tsu"
       ],
       "population_latest": 251300
     },
@@ -2316,21 +2381,22 @@
       "elderly_pct": 31.4,
       "vacancy_rate_pct": 18.1,
       "vacancy_change_5y_pt": 1.5,
-      "cpi_regional_index": 98.7,
+      "cpi_regional_index": 100.2,
       "price_per_sqm_series_man": [
+        7.1,
         8.2,
         9.1,
         8.1,
-        9.2,
-        8.6
+        9.2
       ],
-      "price_per_sqm_man": 8.6,
-      "price_change_5y_pct": 4.9,
+      "price_per_sqm_man": 9.2,
+      "price_change_5y_pct": 29.6,
       "rent_yen_per_sqm": 1640,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 69,
+      "maintenance_risk_score": 61,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
@@ -2342,7 +2408,7 @@
         "fukushima-fukushima",
         "fukushima-koriyama",
         "kagawa-takamatsu",
-        "nagano-nagano"
+        "okayama-kurashiki"
       ],
       "population_latest": 299600
     },
@@ -2368,23 +2434,24 @@
       "elderly_pct": 30.5,
       "vacancy_rate_pct": 15.5,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 98.6,
+      "cpi_regional_index": 99.1,
       "price_per_sqm_series_man": [
+        5.7,
         4.8,
         5.2,
         5.8,
-        5.4,
-        5.7
+        5.4
       ],
-      "price_per_sqm_man": 5.7,
-      "price_change_5y_pct": 18.8,
+      "price_per_sqm_man": 5.4,
+      "price_change_5y_pct": -5.3,
       "rent_yen_per_sqm": 1350,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 45,
-      "maintenance_risk_rank": "B",
-      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "maintenance_risk_score": 61,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
         "空き家・維持費注意型",
         "高齢化進行・医療重要型"
@@ -2420,21 +2487,22 @@
       "elderly_pct": 30.1,
       "vacancy_rate_pct": 15.4,
       "vacancy_change_5y_pt": 0.9,
-      "cpi_regional_index": 98.0,
+      "cpi_regional_index": 100.8,
       "price_per_sqm_series_man": [
+        6.7,
         7.3,
         7.7,
         7.7,
-        8.4,
-        7.5
+        8.4
       ],
-      "price_per_sqm_man": 7.5,
-      "price_change_5y_pct": 2.7,
+      "price_per_sqm_man": 8.4,
+      "price_change_5y_pct": 25.4,
       "rent_yen_per_sqm": 1660,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 65,
+      "maintenance_risk_score": 55,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
@@ -2445,8 +2513,8 @@
         "hokkaido-asahikawa",
         "aomori-aomori",
         "fukushima-koriyama",
-        "gifu-gifu",
-        "ibaraki-mito"
+        "tokushima-tokushima",
+        "nagano-nagano"
       ],
       "population_latest": 163400
     },
@@ -2472,21 +2540,22 @@
       "elderly_pct": 29.4,
       "vacancy_rate_pct": 15.7,
       "vacancy_change_5y_pt": 1.3,
-      "cpi_regional_index": 97.0,
+      "cpi_regional_index": 100.7,
       "price_per_sqm_series_man": [
+        7.6,
         8.3,
         7.8,
         7.4,
-        7.7,
-        8.2
+        7.7
       ],
-      "price_per_sqm_man": 8.2,
-      "price_change_5y_pct": -1.2,
+      "price_per_sqm_man": 7.7,
+      "price_change_5y_pct": 1.3,
       "rent_yen_per_sqm": 1330,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 57,
+      "maintenance_risk_score": 55,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
@@ -2496,8 +2565,8 @@
         "akita-akita",
         "iwate-morioka",
         "fukushima-koriyama",
-        "nagano-nagano",
-        "kagawa-takamatsu"
+        "gunma-takasaki",
+        "gifu-gifu"
       ],
       "population_latest": 307300
     },
@@ -2523,18 +2592,19 @@
       "elderly_pct": 30.6,
       "vacancy_rate_pct": 15.7,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 98.3,
+      "cpi_regional_index": 99.6,
       "price_per_sqm_series_man": [
+        8.6,
         8.5,
         9.4,
         10.0,
-        10.6,
-        10.5
+        10.6
       ],
-      "price_per_sqm_man": 10.5,
-      "price_change_5y_pct": 23.5,
+      "price_per_sqm_man": 10.6,
+      "price_change_5y_pct": 23.3,
       "rent_yen_per_sqm": 1210,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 46,
@@ -2548,8 +2618,8 @@
         "iwate-morioka",
         "aomori-aomori",
         "akita-akita",
-        "tokushima-tokushima",
-        "gunma-takasaki"
+        "aichi-toyohashi",
+        "ehime-matsuyama"
       ],
       "population_latest": 277400
     },
@@ -2575,23 +2645,24 @@
       "elderly_pct": 27.0,
       "vacancy_rate_pct": 14.4,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 100.1,
+      "cpi_regional_index": 98.9,
       "price_per_sqm_series_man": [
+        5.7,
         6.1,
         6.5,
         7.9,
-        6.2,
-        7.4
+        6.2
       ],
-      "price_per_sqm_man": 7.4,
-      "price_change_5y_pct": 21.3,
+      "price_per_sqm_man": 6.2,
+      "price_change_5y_pct": 8.8,
       "rent_yen_per_sqm": 1750,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 39,
-      "maintenance_risk_rank": "A",
-      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "maintenance_risk_score": 44,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -2599,8 +2670,8 @@
         "tokyo-arakawa",
         "tokyo-bunkyo",
         "tokyo-shibuya",
-        "wakayama-wakayama",
-        "yamagata-yamagata"
+        "saga-saga",
+        "gunma-maebashi"
       ],
       "population_latest": 231700
     },
@@ -2626,18 +2697,19 @@
       "elderly_pct": 19.8,
       "vacancy_rate_pct": 9.7,
       "vacancy_change_5y_pt": -0.6,
-      "cpi_regional_index": 99.3,
+      "cpi_regional_index": 98.0,
       "price_per_sqm_series_man": [
+        8.0,
         12.0,
         11.3,
         12.4,
-        14.9,
-        15.4
+        14.9
       ],
-      "price_per_sqm_man": 15.4,
-      "price_change_5y_pct": 28.3,
+      "price_per_sqm_man": 14.9,
+      "price_change_5y_pct": 86.2,
       "rent_yen_per_sqm": 1820,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 8,
@@ -2650,8 +2722,8 @@
         "chiba-funabashi",
         "chiba-urayasu",
         "tokyo-tachikawa",
-        "nara-nara",
-        "shiga-otsu"
+        "nagano-karuizawa",
+        "nara-nara"
       ],
       "population_latest": 259000
     },
@@ -2677,18 +2749,19 @@
       "elderly_pct": 27.1,
       "vacancy_rate_pct": 13.6,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 98.7,
+      "cpi_regional_index": 98.5,
       "price_per_sqm_series_man": [
+        7.8,
         10.0,
         9.6,
         10.3,
-        11.6,
-        11.7
+        11.6
       ],
-      "price_per_sqm_man": 11.7,
-      "price_change_5y_pct": 17.0,
+      "price_per_sqm_man": 11.6,
+      "price_change_5y_pct": 48.7,
       "rent_yen_per_sqm": 1750,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 33,
@@ -2701,8 +2774,8 @@
         "kanagawa-chigasaki",
         "tokyo-chuo",
         "kanagawa-kamakura",
-        "oita-oita",
-        "ishikawa-kanazawa"
+        "kochi-kochi",
+        "oita-oita"
       ],
       "population_latest": 180500
     },
@@ -2728,21 +2801,22 @@
       "elderly_pct": 28.4,
       "vacancy_rate_pct": 14.1,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 100.3,
+      "cpi_regional_index": 96.9,
       "price_per_sqm_series_man": [
+        6.7,
         6.4,
         6.5,
         5.5,
-        6.8,
-        7.3
+        6.8
       ],
-      "price_per_sqm_man": 7.3,
-      "price_change_5y_pct": 14.1,
+      "price_per_sqm_man": 6.8,
+      "price_change_5y_pct": 1.5,
       "rent_yen_per_sqm": 2220,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 42,
+      "maintenance_risk_score": 53,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
@@ -2752,8 +2826,8 @@
         "tokyo-musashino",
         "kanagawa-kamakura",
         "tochigi-utsunomiya",
-        "ibaraki-mito",
-        "wakayama-wakayama"
+        "tottori-tottori",
+        "toyama-toyama"
       ],
       "population_latest": 158600
     },
@@ -2779,23 +2853,24 @@
       "elderly_pct": 29.4,
       "vacancy_rate_pct": 11.4,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 99.2,
+      "cpi_regional_index": 96.7,
       "price_per_sqm_series_man": [
+        7.2,
         7.7,
         8.3,
         8.1,
-        8.0,
-        10.6
+        8.0
       ],
-      "price_per_sqm_man": 10.6,
-      "price_change_5y_pct": 37.7,
+      "price_per_sqm_man": 8.0,
+      "price_change_5y_pct": 11.1,
       "rent_yen_per_sqm": 1920,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 38,
-      "maintenance_risk_rank": "A",
-      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "maintenance_risk_score": 40,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -2803,8 +2878,8 @@
         "tokyo-musashino",
         "tokyo-hachioji",
         "gunma-maebashi",
-        "fukushima-koriyama",
-        "tokushima-tokushima"
+        "gifu-gifu",
+        "nagano-nagano"
       ],
       "population_latest": 133600
     },
@@ -2830,18 +2905,19 @@
       "elderly_pct": 28.5,
       "vacancy_rate_pct": 14.5,
       "vacancy_change_5y_pt": 0.1,
-      "cpi_regional_index": 99.3,
+      "cpi_regional_index": 100.0,
       "price_per_sqm_series_man": [
+        32.7,
         36.2,
         40.0,
         41.5,
-        40.0,
-        42.5
+        40.0
       ],
-      "price_per_sqm_man": 42.5,
-      "price_change_5y_pct": 17.4,
+      "price_per_sqm_man": 40.0,
+      "price_change_5y_pct": 22.3,
       "rent_yen_per_sqm": 2170,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 33,
@@ -2854,8 +2930,8 @@
         "tokyo-shinjuku",
         "tokyo-kita",
         "tokyo-nakano",
-        "osaka-suita",
-        "hyogo-ashiya"
+        "tokyo-tachikawa",
+        "kanagawa-fujisawa"
       ],
       "population_latest": 352700
     },
@@ -2881,18 +2957,19 @@
       "elderly_pct": 26.9,
       "vacancy_rate_pct": 13.4,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 100.0,
+      "cpi_regional_index": 100.4,
       "price_per_sqm_series_man": [
+        22.4,
         24.3,
         27.7,
         28.9,
-        28.6,
-        29.1
+        28.6
       ],
-      "price_per_sqm_man": 29.1,
-      "price_change_5y_pct": 19.8,
+      "price_per_sqm_man": 28.6,
+      "price_change_5y_pct": 27.7,
       "rent_yen_per_sqm": 1970,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 34,
@@ -2905,8 +2982,8 @@
         "ibaraki-tsukuba",
         "chiba-urayasu",
         "tokyo-tachikawa",
-        "kumamoto-kumamoto",
-        "tokyo-machida"
+        "tokyo-machida",
+        "kumamoto-kumamoto"
       ],
       "population_latest": 258800
     },
@@ -2932,18 +3009,19 @@
       "elderly_pct": 26.0,
       "vacancy_rate_pct": 12.8,
       "vacancy_change_5y_pt": 1.1,
-      "cpi_regional_index": 100.0,
+      "cpi_regional_index": 100.4,
       "price_per_sqm_series_man": [
+        17.9,
         20.0,
         20.7,
         23.1,
-        23.1,
-        24.3
+        23.1
       ],
-      "price_per_sqm_man": 24.3,
-      "price_change_5y_pct": 21.5,
+      "price_per_sqm_man": 23.1,
+      "price_change_5y_pct": 29.1,
       "rent_yen_per_sqm": 2290,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 27,
@@ -2956,8 +3034,8 @@
         "tokyo-minato",
         "tokyo-sumida",
         "chiba-urayasu",
-        "shizuoka-hamamatsu",
-        "tokyo-hachioji"
+        "tokyo-hachioji",
+        "fukuoka-kitakyushu"
       ],
       "population_latest": 276500
     },
@@ -2983,18 +3061,19 @@
       "elderly_pct": 21.6,
       "vacancy_rate_pct": 8.4,
       "vacancy_change_5y_pt": -0.8,
-      "cpi_regional_index": 100.9,
+      "cpi_regional_index": 100.4,
       "price_per_sqm_series_man": [
+        23.2,
         25.9,
         28.4,
         32.4,
-        33.3,
-        35.0
+        33.3
       ],
-      "price_per_sqm_man": 35.0,
-      "price_change_5y_pct": 35.1,
+      "price_per_sqm_man": 33.3,
+      "price_change_5y_pct": 43.5,
       "rent_yen_per_sqm": 2180,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 8,
@@ -3007,8 +3086,8 @@
         "tokyo-taito",
         "tokyo-arakawa",
         "ibaraki-mito",
-        "kanagawa-kamakura",
-        "miyagi-sendai"
+        "osaka-sakai",
+        "kanagawa-sagamihara"
       ],
       "population_latest": 214000
     },
@@ -3034,18 +3113,19 @@
       "elderly_pct": 27.7,
       "vacancy_rate_pct": 15.2,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 99.2,
+      "cpi_regional_index": 100.4,
       "price_per_sqm_series_man": [
+        50.0,
         52.9,
         54.5,
         57.0,
-        61.0,
-        62.5
+        61.0
       ],
-      "price_per_sqm_man": 62.5,
-      "price_change_5y_pct": 18.1,
+      "price_per_sqm_man": 61.0,
+      "price_change_5y_pct": 22.0,
       "rent_yen_per_sqm": 2030,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 35,
@@ -3058,8 +3138,8 @@
         "tokyo-minato",
         "ibaraki-tsukuba",
         "chiba-funabashi",
-        "tokyo-edogawa",
-        "kanagawa-kawasaki"
+        "kanagawa-kawasaki",
+        "kanagawa-yokohama"
       ],
       "population_latest": 265000
     },
@@ -3085,21 +3165,22 @@
       "elderly_pct": 26.4,
       "vacancy_rate_pct": 15.2,
       "vacancy_change_5y_pt": 0.5,
-      "cpi_regional_index": 100.3,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        21.4,
         23.1,
         24.7,
         26.0,
-        24.6,
-        25.4
+        24.6
       ],
-      "price_per_sqm_man": 25.4,
-      "price_change_5y_pct": 10.0,
+      "price_per_sqm_man": 24.6,
+      "price_change_5y_pct": 15.0,
       "rent_yen_per_sqm": 2420,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 38,
+      "maintenance_risk_score": 34,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
@@ -3109,8 +3190,8 @@
         "gunma-takasaki",
         "tokyo-musashino",
         "gunma-maebashi",
-        "okayama-okayama",
-        "shizuoka-hamamatsu"
+        "shizuoka-hamamatsu",
+        "okayama-okayama"
       ],
       "population_latest": 115900
     },
@@ -3136,18 +3217,19 @@
       "elderly_pct": 25.3,
       "vacancy_rate_pct": 11.7,
       "vacancy_change_5y_pt": 0.1,
-      "cpi_regional_index": 100.2,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        31.4,
         33.0,
         39.2,
         40.0,
-        40.0,
-        38.7
+        40.0
       ],
-      "price_per_sqm_man": 38.7,
-      "price_change_5y_pct": 17.3,
+      "price_per_sqm_man": 40.0,
+      "price_change_5y_pct": 27.4,
       "rent_yen_per_sqm": 1900,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 34,
@@ -3160,8 +3242,8 @@
         "chiba-funabashi",
         "ibaraki-tsukuba",
         "tokyo-bunkyo",
-        "hokkaido-sapporo",
-        "okinawa-naha"
+        "saitama-kawaguchi",
+        "kanagawa-fujisawa"
       ],
       "population_latest": 252500
     },
@@ -3187,18 +3269,19 @@
       "elderly_pct": 21.7,
       "vacancy_rate_pct": 9.5,
       "vacancy_change_5y_pt": -0.2,
-      "cpi_regional_index": 105.4,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        62.1,
         68.0,
         76.7,
         77.5,
-        82.5,
-        88.0
+        82.5
       ],
-      "price_per_sqm_man": 88.0,
-      "price_change_5y_pct": 29.4,
+      "price_per_sqm_man": 82.5,
+      "price_change_5y_pct": 32.9,
       "rent_yen_per_sqm": 3650,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 19,
@@ -3212,7 +3295,7 @@
         "gunma-takasaki",
         "kanagawa-kamakura",
         "tokyo-ota",
-        "tokyo-suginami"
+        "tokyo-arakawa"
       ],
       "population_latest": 151000
     },
@@ -3238,21 +3321,22 @@
       "elderly_pct": 25.3,
       "vacancy_rate_pct": 14.2,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 99.8,
+      "cpi_regional_index": 102.2,
       "price_per_sqm_series_man": [
+        24.4,
         26.7,
         27.6,
         28.5,
-        28.5,
-        29.4
+        28.5
       ],
-      "price_per_sqm_man": 29.4,
-      "price_change_5y_pct": 10.1,
+      "price_per_sqm_man": 28.5,
+      "price_change_5y_pct": 16.8,
       "rent_yen_per_sqm": 2270,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 34,
+      "maintenance_risk_score": 30,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
@@ -3263,7 +3347,7 @@
         "kanagawa-fujisawa",
         "tokyo-meguro",
         "chiba-funabashi",
-        "kumamoto-kumamoto"
+        "shizuoka-shizuoka"
       ],
       "population_latest": 306800
     },
@@ -3289,18 +3373,19 @@
       "elderly_pct": 31.4,
       "vacancy_rate_pct": 12.8,
       "vacancy_change_5y_pt": 0.5,
-      "cpi_regional_index": 103.5,
+      "cpi_regional_index": 102.7,
       "price_per_sqm_series_man": [
+        26.1,
         30.3,
         33.8,
         36.0,
-        36.3,
-        35.6
+        36.3
       ],
-      "price_per_sqm_man": 35.6,
-      "price_change_5y_pct": 17.5,
+      "price_per_sqm_man": 36.3,
+      "price_change_5y_pct": 39.1,
       "rent_yen_per_sqm": 2780,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 38,
@@ -3313,8 +3398,8 @@
         "tochigi-utsunomiya",
         "kanagawa-chigasaki",
         "gunma-maebashi",
-        "miyagi-sendai",
-        "chiba-nagareyama"
+        "hiroshima-hiroshima",
+        "miyagi-sendai"
       ],
       "population_latest": 172000
     },
@@ -3340,18 +3425,19 @@
       "elderly_pct": 26.2,
       "vacancy_rate_pct": 10.9,
       "vacancy_change_5y_pt": 0.9,
-      "cpi_regional_index": 98.3,
+      "cpi_regional_index": 102.7,
       "price_per_sqm_series_man": [
+        30.0,
         32.8,
         38.5,
         40.8,
-        40.0,
-        41.2
+        40.0
       ],
-      "price_per_sqm_man": 41.2,
-      "price_change_5y_pct": 25.6,
+      "price_per_sqm_man": 40.0,
+      "price_change_5y_pct": 33.3,
       "rent_yen_per_sqm": 2200,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 30,
@@ -3364,8 +3450,8 @@
         "tokyo-toshima",
         "tokyo-machida",
         "tokyo-meguro",
-        "hyogo-nishinomiya",
-        "hyogo-ashiya"
+        "saitama-kawaguchi",
+        "tokyo-tachikawa"
       ],
       "population_latest": 298400
     },
@@ -3391,18 +3477,19 @@
       "elderly_pct": 27.8,
       "vacancy_rate_pct": 14.6,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 99.3,
+      "cpi_regional_index": 102.7,
       "price_per_sqm_series_man": [
+        27.0,
         30.4,
         33.3,
         36.5,
-        35.0,
-        36.8
+        35.0
       ],
-      "price_per_sqm_man": 36.8,
-      "price_change_5y_pct": 21.1,
+      "price_per_sqm_man": 35.0,
+      "price_change_5y_pct": 29.6,
       "rent_yen_per_sqm": 2280,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 31,
@@ -3415,8 +3502,8 @@
         "tochigi-utsunomiya",
         "tokyo-chuo",
         "kanagawa-kamakura",
-        "osaka-toyonaka",
-        "chiba-chiba"
+        "miyagi-sendai",
+        "kanagawa-sagamihara"
       ],
       "population_latest": 181600
     },
@@ -3442,23 +3529,24 @@
       "elderly_pct": 25.7,
       "vacancy_rate_pct": 12.1,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 100.5,
+      "cpi_regional_index": 99.2,
       "price_per_sqm_series_man": [
+        4.3,
         6.3,
         5.9,
         6.4,
-        7.0,
-        6.5
+        7.0
       ],
-      "price_per_sqm_man": 6.5,
-      "price_change_5y_pct": 3.2,
+      "price_per_sqm_man": 7.0,
+      "price_change_5y_pct": 62.8,
       "rent_yen_per_sqm": 1750,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 42,
-      "maintenance_risk_rank": "B",
-      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "maintenance_risk_score": 33,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -3466,7 +3554,7 @@
         "fukui-fukui",
         "aichi-toyohashi",
         "nagano-matsumoto",
-        "saga-saga",
+        "wakayama-wakayama",
         "tottori-tottori"
       ],
       "population_latest": 195100
@@ -3493,23 +3581,24 @@
       "elderly_pct": 27.6,
       "vacancy_rate_pct": 13.5,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 99.2,
+      "cpi_regional_index": 100.2,
       "price_per_sqm_series_man": [
+        9.0,
         10.5,
         10.6,
         11.3,
-        11.3,
-        11.6
+        11.3
       ],
-      "price_per_sqm_man": 11.6,
-      "price_change_5y_pct": 10.5,
+      "price_per_sqm_man": 11.3,
+      "price_change_5y_pct": 25.6,
       "rent_yen_per_sqm": 1800,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 42,
-      "maintenance_risk_rank": "B",
-      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "maintenance_risk_score": 39,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -3517,7 +3606,7 @@
         "nagano-nagano",
         "yamanashi-kofu",
         "gifu-gifu",
-        "tochigi-utsunomiya",
+        "kochi-kochi",
         "oita-oita"
       ],
       "population_latest": 458000
@@ -3544,18 +3633,19 @@
       "elderly_pct": 26.6,
       "vacancy_rate_pct": 12.3,
       "vacancy_change_5y_pt": 1.0,
-      "cpi_regional_index": 99.6,
+      "cpi_regional_index": 99.4,
       "price_per_sqm_series_man": [
+        5.2,
         5.9,
         6.2,
         6.9,
-        7.1,
-        7.0
+        7.1
       ],
-      "price_per_sqm_man": 7.0,
-      "price_change_5y_pct": 18.6,
+      "price_per_sqm_man": 7.1,
+      "price_change_5y_pct": 36.5,
       "rent_yen_per_sqm": 1770,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 27,
@@ -3568,7 +3658,7 @@
         "toyama-toyama",
         "aichi-toyohashi",
         "nagano-matsumoto",
-        "gunma-maebashi",
+        "wakayama-wakayama",
         "tottori-tottori"
       ],
       "population_latest": 181600
@@ -3595,23 +3685,24 @@
       "elderly_pct": 28.2,
       "vacancy_rate_pct": 12.3,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 99.0,
+      "cpi_regional_index": 99.5,
       "price_per_sqm_series_man": [
+        5.2,
         5.0,
         5.0,
         5.3,
-        5.5,
-        5.7
+        5.5
       ],
-      "price_per_sqm_man": 5.7,
-      "price_change_5y_pct": 14.0,
+      "price_per_sqm_man": 5.5,
+      "price_change_5y_pct": 5.8,
       "rent_yen_per_sqm": 1760,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 33,
-      "maintenance_risk_rank": "A",
-      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "maintenance_risk_score": 40,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -3646,18 +3737,19 @@
       "elderly_pct": 26.9,
       "vacancy_rate_pct": 11.8,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 99.0,
+      "cpi_regional_index": 98.0,
       "price_per_sqm_series_man": [
+        6.5,
         7.2,
         7.8,
         7.8,
-        8.2,
-        8.4
+        8.2
       ],
-      "price_per_sqm_man": 8.4,
-      "price_change_5y_pct": 16.7,
+      "price_per_sqm_man": 8.2,
+      "price_change_5y_pct": 26.2,
       "rent_yen_per_sqm": 2180,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 31,
@@ -3670,8 +3762,8 @@
         "yamanashi-kofu",
         "gifu-gifu",
         "ishikawa-kanazawa",
-        "iwate-morioka",
-        "kagawa-takamatsu"
+        "tokushima-tokushima",
+        "gunma-takasaki"
       ],
       "population_latest": 358900
     },
@@ -3697,21 +3789,22 @@
       "elderly_pct": 29.6,
       "vacancy_rate_pct": 14.2,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 98.7,
+      "cpi_regional_index": 97.5,
       "price_per_sqm_series_man": [
+        6.5,
         6.7,
         6.2,
         6.8,
-        7.3,
-        7.7
+        7.3
       ],
-      "price_per_sqm_man": 7.7,
-      "price_change_5y_pct": 14.9,
+      "price_per_sqm_man": 7.3,
+      "price_change_5y_pct": 12.3,
       "rent_yen_per_sqm": 1620,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 43,
+      "maintenance_risk_score": 44,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
@@ -3721,8 +3814,8 @@
         "aichi-toyohashi",
         "toyama-toyama",
         "fukui-fukui",
-        "yamagata-yamagata",
-        "gifu-gifu"
+        "wakayama-wakayama",
+        "tottori-tottori"
       ],
       "population_latest": 239000
     },
@@ -3748,18 +3841,19 @@
       "elderly_pct": 33.4,
       "vacancy_rate_pct": 28.5,
       "vacancy_change_5y_pt": 0.4,
-      "cpi_regional_index": 101.8,
+      "cpi_regional_index": 97.5,
       "price_per_sqm_series_man": [
+        3.6,
         5.9,
         7.0,
         14.2,
-        14.8,
-        13.0
+        14.8
       ],
-      "price_per_sqm_man": 13.0,
-      "price_change_5y_pct": 120.3,
+      "price_per_sqm_man": 14.8,
+      "price_change_5y_pct": 311.1,
       "rent_yen_per_sqm": 2700,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 52,
@@ -3773,8 +3867,8 @@
         "shizuoka-atami",
         "fukui-fukui",
         "toyama-toyama",
-        "kagoshima-kagoshima",
-        "kochi-kochi"
+        "ibaraki-tsukuba",
+        "kagoshima-kagoshima"
       ],
       "population_latest": 20500
     },
@@ -3802,21 +3896,22 @@
       "vacancy_change_5y_pt": 0.7,
       "cpi_regional_index": 98.5,
       "price_per_sqm_series_man": [
+        6.5,
         7.7,
         7.4,
         8.2,
-        8.0,
-        7.5
+        8.0
       ],
-      "price_per_sqm_man": 7.5,
-      "price_change_5y_pct": -2.6,
+      "price_per_sqm_man": 8.0,
+      "price_change_5y_pct": 23.1,
       "rent_yen_per_sqm": 1970,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 50,
-      "maintenance_risk_rank": "B",
-      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "maintenance_risk_score": 36,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -3824,8 +3919,8 @@
         "yamanashi-kofu",
         "nagano-nagano",
         "nagano-matsumoto",
-        "yamagata-yamagata",
-        "ibaraki-mito"
+        "gunma-takasaki",
+        "fukushima-fukushima"
       ],
       "population_latest": 325500
     },
@@ -3851,18 +3946,19 @@
       "elderly_pct": 46.2,
       "vacancy_rate_pct": 39.2,
       "vacancy_change_5y_pt": 2.1,
-      "cpi_regional_index": 100.2,
+      "cpi_regional_index": 98.7,
       "price_per_sqm_series_man": [
+        3.3,
         16.9,
         18.6,
         18.5,
-        18.4,
-        18.1
+        18.4
       ],
-      "price_per_sqm_man": 18.1,
-      "price_change_5y_pct": 7.1,
+      "price_per_sqm_man": 18.4,
+      "price_change_5y_pct": 457.6,
       "rent_yen_per_sqm": 2050,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 95,
@@ -3877,7 +3973,7 @@
         "fukui-fukui",
         "toyama-toyama",
         "shiga-otsu",
-        "ibaraki-tsukuba"
+        "niigata-niigata"
       ],
       "population_latest": 33200
     },
@@ -3903,21 +3999,22 @@
       "elderly_pct": 26.3,
       "vacancy_rate_pct": 14.1,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 98.5,
+      "cpi_regional_index": 98.4,
       "price_per_sqm_series_man": [
+        10.0,
         10.6,
         11.0,
         10.9,
-        10.8,
-        11.3
+        10.8
       ],
-      "price_per_sqm_man": 11.3,
-      "price_change_5y_pct": 6.6,
+      "price_per_sqm_man": 10.8,
+      "price_change_5y_pct": 8.0,
       "rent_yen_per_sqm": 1990,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 46,
+      "maintenance_risk_score": 45,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
@@ -3927,8 +4024,8 @@
         "nagano-matsumoto",
         "toyama-toyama",
         "fukui-fukui",
-        "ishikawa-kanazawa",
-        "tochigi-utsunomiya"
+        "ehime-matsuyama",
+        "nagasaki-nagasaki"
       ],
       "population_latest": 227500
     },
@@ -3954,18 +4051,19 @@
       "elderly_pct": 29.3,
       "vacancy_rate_pct": 11.2,
       "vacancy_change_5y_pt": 1.1,
-      "cpi_regional_index": 100.4,
+      "cpi_regional_index": 98.2,
       "price_per_sqm_series_man": [
+        3.6,
         4.1,
         5.0,
         5.0,
-        4.9,
-        4.8
+        4.9
       ],
-      "price_per_sqm_man": 4.8,
-      "price_change_5y_pct": 17.1,
+      "price_per_sqm_man": 4.9,
+      "price_change_5y_pct": 36.1,
       "rent_yen_per_sqm": 2010,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 39,
@@ -3979,7 +4077,7 @@
         "osaka-suita",
         "osaka-toyonaka",
         "aomori-aomori",
-        "shimane-matsue"
+        "yamaguchi-yamaguchi"
       ],
       "population_latest": 342200
     },
@@ -4005,18 +4103,19 @@
       "elderly_pct": 29.3,
       "vacancy_rate_pct": 12.3,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 98.2,
+      "cpi_regional_index": 98.4,
       "price_per_sqm_series_man": [
+        11.0,
         14.6,
         15.2,
         15.4,
-        15.9,
-        16.8
+        15.9
       ],
-      "price_per_sqm_man": 16.8,
-      "price_change_5y_pct": 15.1,
+      "price_per_sqm_man": 15.9,
+      "price_change_5y_pct": 44.5,
       "rent_yen_per_sqm": 2170,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 42,
@@ -4029,7 +4128,7 @@
         "osaka-toyonaka",
         "wakayama-wakayama",
         "hyogo-nishinomiya",
-        "shizuoka-atami",
+        "nara-nara",
         "ibaraki-tsukuba"
       ],
       "population_latest": 260900
@@ -4056,21 +4155,22 @@
       "elderly_pct": 27.1,
       "vacancy_rate_pct": 13.9,
       "vacancy_change_5y_pt": 0.5,
-      "cpi_regional_index": 98.9,
+      "cpi_regional_index": 99.8,
       "price_per_sqm_series_man": [
+        30.0,
         33.9,
         35.8,
         35.8,
-        37.1,
-        36.8
+        37.1
       ],
-      "price_per_sqm_man": 36.8,
-      "price_change_5y_pct": 8.6,
+      "price_per_sqm_man": 37.1,
+      "price_change_5y_pct": 23.7,
       "rent_yen_per_sqm": 2320,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 39,
+      "maintenance_risk_score": 35,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
@@ -4080,8 +4180,8 @@
         "shiga-otsu",
         "hyogo-nishinomiya",
         "mie-tsu",
-        "kanagawa-chigasaki",
-        "chiba-chiba"
+        "chiba-chiba",
+        "hyogo-ashiya"
       ],
       "population_latest": 285900
     },
@@ -4107,18 +4207,19 @@
       "elderly_pct": 27.8,
       "vacancy_rate_pct": 12.8,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 98.5,
+      "cpi_regional_index": 99.8,
       "price_per_sqm_series_man": [
+        35.0,
         36.0,
         38.7,
         39.1,
-        41.2,
-        43.1
+        41.2
       ],
-      "price_per_sqm_man": 43.1,
-      "price_change_5y_pct": 19.7,
+      "price_per_sqm_man": 41.2,
+      "price_change_5y_pct": 17.7,
       "rent_yen_per_sqm": 2250,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 26,
@@ -4131,8 +4232,8 @@
         "mie-tsu",
         "hyogo-nishinomiya",
         "osaka-toyonaka",
-        "saitama-kawaguchi",
-        "hyogo-ashiya"
+        "okinawa-naha",
+        "saitama-kawaguchi"
       ],
       "population_latest": 356800
     },
@@ -4158,23 +4259,24 @@
       "elderly_pct": 26.6,
       "vacancy_rate_pct": 10.9,
       "vacancy_change_5y_pt": 0.9,
-      "cpi_regional_index": 99.0,
+      "cpi_regional_index": 99.6,
       "price_per_sqm_series_man": [
+        8.0,
         10.4,
         10.9,
         11.0,
-        10.0,
         10.0
       ],
       "price_per_sqm_man": 10.0,
-      "price_change_5y_pct": -3.8,
+      "price_change_5y_pct": 25.0,
       "rent_yen_per_sqm": 1900,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 47,
-      "maintenance_risk_rank": "B",
-      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "maintenance_risk_score": 31,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -4182,7 +4284,7 @@
         "nara-nara",
         "hyogo-ashiya",
         "wakayama-wakayama",
-        "nagasaki-nagasaki",
+        "miyazaki-miyazaki",
         "fukushima-koriyama"
       ],
       "population_latest": 139900
@@ -4209,21 +4311,22 @@
       "elderly_pct": 27.3,
       "vacancy_rate_pct": 12.4,
       "vacancy_change_5y_pt": 0.8,
-      "cpi_regional_index": 99.8,
+      "cpi_regional_index": 99.6,
       "price_per_sqm_series_man": [
+        35.9,
         37.9,
         40.0,
         41.7,
-        41.2,
-        40.9
+        41.2
       ],
-      "price_per_sqm_man": 40.9,
-      "price_change_5y_pct": 7.9,
+      "price_per_sqm_man": 41.2,
+      "price_change_5y_pct": 14.8,
       "rent_yen_per_sqm": 2400,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 34,
+      "maintenance_risk_score": 29,
       "maintenance_risk_rank": "A",
       "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
@@ -4233,8 +4336,8 @@
         "mie-tsu",
         "osaka-suita",
         "osaka-toyonaka",
-        "kanagawa-fujisawa",
-        "hyogo-ashiya"
+        "okinawa-naha",
+        "saitama-kawaguchi"
       ],
       "population_latest": 337000
     },
@@ -4260,23 +4363,24 @@
       "elderly_pct": 29.8,
       "vacancy_rate_pct": 12.1,
       "vacancy_change_5y_pt": 0.3,
-      "cpi_regional_index": 103.2,
+      "cpi_regional_index": 99.6,
       "price_per_sqm_series_man": [
+        37.6,
         36.4,
         40.0,
         40.7,
-        37.3,
-        41.8
+        37.3
       ],
-      "price_per_sqm_man": 41.8,
-      "price_change_5y_pct": 14.8,
+      "price_per_sqm_man": 37.3,
+      "price_change_5y_pct": -0.8,
       "rent_yen_per_sqm": 3250,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 36,
-      "maintenance_risk_rank": "A",
-      "maintenance_risk_label": "需給バランス良好・安定圏",
+      "maintenance_risk_score": 48,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -4284,8 +4388,8 @@
         "hyogo-himeji",
         "nara-nara",
         "wakayama-wakayama",
-        "kanagawa-fujisawa",
-        "saitama-kawaguchi"
+        "osaka-toyonaka",
+        "chiba-chiba"
       ],
       "population_latest": 93500
     },
@@ -4311,23 +4415,24 @@
       "elderly_pct": 26.2,
       "vacancy_rate_pct": 14.1,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 100.7,
+      "cpi_regional_index": 98.3,
       "price_per_sqm_series_man": [
+        12.5,
         14.0,
         14.7,
         15.9,
-        15.3,
-        15.0
+        15.3
       ],
-      "price_per_sqm_man": 15.0,
-      "price_change_5y_pct": 7.1,
+      "price_per_sqm_man": 15.3,
+      "price_change_5y_pct": 22.4,
       "rent_yen_per_sqm": 1960,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 45,
-      "maintenance_risk_rank": "B",
-      "maintenance_risk_label": "標準圏（立地選別が重要）",
+      "maintenance_risk_score": 39,
+      "maintenance_risk_rank": "A",
+      "maintenance_risk_label": "需給バランス良好・安定圏",
       "structure_tags": [
         "地域中核・標準型"
       ],
@@ -4336,7 +4441,7 @@
         "hyogo-ashiya",
         "wakayama-wakayama",
         "ibaraki-tsukuba",
-        "shiga-otsu"
+        "nagano-karuizawa"
       ],
       "population_latest": 146100
     },
@@ -4362,21 +4467,22 @@
       "elderly_pct": 27.1,
       "vacancy_rate_pct": 11.6,
       "vacancy_change_5y_pt": 0.7,
-      "cpi_regional_index": 99.5,
+      "cpi_regional_index": 98.7,
       "price_per_sqm_series_man": [
+        7.0,
         8.9,
         9.8,
         8.3,
-        7.0,
-        7.4
+        7.0
       ],
-      "price_per_sqm_man": 7.4,
-      "price_change_5y_pct": -16.9,
+      "price_per_sqm_man": 7.0,
+      "price_change_5y_pct": 0.0,
       "rent_yen_per_sqm": 2090,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 54,
+      "maintenance_risk_score": 40,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
@@ -4386,8 +4492,8 @@
         "nara-nara",
         "shiga-otsu",
         "hyogo-himeji",
-        "ibaraki-mito",
-        "yamagata-yamagata"
+        "toyama-toyama",
+        "fukui-fukui"
       ],
       "population_latest": 201400
     },
@@ -4413,18 +4519,19 @@
       "elderly_pct": 32.0,
       "vacancy_rate_pct": 14.3,
       "vacancy_change_5y_pt": 1.3,
-      "cpi_regional_index": 98.1,
+      "cpi_regional_index": 99.3,
       "price_per_sqm_series_man": [
+        4.7,
         5.4,
         5.6,
         5.8,
-        6.9,
-        6.7
+        6.9
       ],
-      "price_per_sqm_man": 6.7,
-      "price_change_5y_pct": 24.1,
+      "price_per_sqm_man": 6.9,
+      "price_change_5y_pct": 46.8,
       "rent_yen_per_sqm": 1380,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 54,
@@ -4438,7 +4545,7 @@
         "tokushima-tokushima",
         "ehime-matsuyama",
         "toyama-toyama",
-        "saga-saga"
+        "wakayama-wakayama"
       ],
       "population_latest": 107300
     },
@@ -4464,23 +4571,24 @@
       "elderly_pct": 30.3,
       "vacancy_rate_pct": 16.2,
       "vacancy_change_5y_pt": 1.4,
-      "cpi_regional_index": 97.1,
+      "cpi_regional_index": 100.8,
       "price_per_sqm_series_man": [
+        4.8,
         5.2,
         4.8,
         5.2,
-        5.3,
-        5.2
+        5.3
       ],
-      "price_per_sqm_man": 5.2,
-      "price_change_5y_pct": 0.0,
+      "price_per_sqm_man": 5.3,
+      "price_change_5y_pct": 10.4,
       "rent_yen_per_sqm": 1240,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 59,
-      "maintenance_risk_rank": "C",
-      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "maintenance_risk_score": 50,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "空き家・維持費注意型",
         "高齢化進行・医療重要型"
@@ -4489,8 +4597,8 @@
         "kochi-kochi",
         "kagawa-takamatsu",
         "okayama-kurashiki",
-        "aomori-aomori",
-        "mie-tsu"
+        "akita-akita",
+        "yamanashi-kofu"
       ],
       "population_latest": 220400
     },
@@ -4516,21 +4624,22 @@
       "elderly_pct": 31.9,
       "vacancy_rate_pct": 17.5,
       "vacancy_change_5y_pt": 1.4,
-      "cpi_regional_index": 97.7,
+      "cpi_regional_index": 98.3,
       "price_per_sqm_series_man": [
+        6.9,
         8.4,
         8.4,
         8.2,
-        8.8,
-        9.1
+        8.8
       ],
-      "price_per_sqm_man": 9.1,
-      "price_change_5y_pct": 8.3,
+      "price_per_sqm_man": 8.8,
+      "price_change_5y_pct": 27.5,
       "rent_yen_per_sqm": 1360,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 62,
+      "maintenance_risk_score": 57,
       "maintenance_risk_rank": "C",
       "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
@@ -4541,8 +4650,8 @@
         "kochi-kochi",
         "shimane-matsue",
         "kagawa-takamatsu",
-        "miyazaki-miyazaki",
-        "iwate-morioka"
+        "iwate-morioka",
+        "yamagata-yamagata"
       ],
       "population_latest": 282200
     },
@@ -4568,23 +4677,24 @@
       "elderly_pct": 30.4,
       "vacancy_rate_pct": 16.2,
       "vacancy_change_5y_pt": 1.0,
-      "cpi_regional_index": 96.5,
+      "cpi_regional_index": 100.6,
       "price_per_sqm_series_man": [
+        3.8,
         4.7,
         4.2,
         4.4,
-        5.0,
-        4.3
+        5.0
       ],
-      "price_per_sqm_man": 4.3,
-      "price_change_5y_pct": -8.5,
+      "price_per_sqm_man": 5.0,
+      "price_change_5y_pct": 31.6,
       "rent_yen_per_sqm": 1770,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 64,
-      "maintenance_risk_rank": "C",
-      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "maintenance_risk_score": 45,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "空き家・維持費注意型",
         "高齢化進行・医療重要型"
@@ -4593,8 +4703,8 @@
         "tokushima-tokushima",
         "tottori-tottori",
         "ehime-matsuyama",
-        "mie-tsu",
-        "aomori-aomori"
+        "aomori-aomori",
+        "mie-tsu"
       ],
       "population_latest": 109300
     },
@@ -4620,18 +4730,19 @@
       "elderly_pct": 29.8,
       "vacancy_rate_pct": 16.8,
       "vacancy_change_5y_pt": 1.7,
-      "cpi_regional_index": 98.5,
+      "cpi_regional_index": 99.8,
       "price_per_sqm_series_man": [
+        6.6,
         7.0,
         9.2,
         8.5,
-        8.3,
-        10.5
+        8.3
       ],
-      "price_per_sqm_man": 10.5,
-      "price_change_5y_pct": 50.0,
+      "price_per_sqm_man": 8.3,
+      "price_change_5y_pct": 25.8,
       "rent_yen_per_sqm": 1360,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 46,
@@ -4644,8 +4755,8 @@
         "yamaguchi-yamaguchi",
         "tottori-tottori",
         "ehime-matsuyama",
-        "fukushima-koriyama",
-        "gunma-takasaki"
+        "yamagata-yamagata",
+        "nagano-nagano"
       ],
       "population_latest": 111200
     },
@@ -4671,21 +4782,22 @@
       "elderly_pct": 29.6,
       "vacancy_rate_pct": 17.6,
       "vacancy_change_5y_pt": 1.2,
-      "cpi_regional_index": 97.1,
+      "cpi_regional_index": 100.1,
       "price_per_sqm_series_man": [
+        7.1,
         7.9,
         8.8,
         8.9,
-        8.9,
-        8.6
+        8.9
       ],
-      "price_per_sqm_man": 8.6,
-      "price_change_5y_pct": 8.9,
+      "price_per_sqm_man": 8.9,
+      "price_change_5y_pct": 25.4,
       "rent_yen_per_sqm": 1300,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 52,
+      "maintenance_risk_score": 48,
       "maintenance_risk_rank": "B",
       "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
@@ -4695,8 +4807,8 @@
         "shimane-matsue",
         "tokushima-tokushima",
         "yamaguchi-yamaguchi",
-        "iwate-morioka",
-        "nagano-nagano"
+        "okayama-kurashiki",
+        "iwate-morioka"
       ],
       "population_latest": 166300
     },
@@ -4722,23 +4834,24 @@
       "elderly_pct": 30.2,
       "vacancy_rate_pct": 16.3,
       "vacancy_change_5y_pt": 1.2,
-      "cpi_regional_index": 97.5,
+      "cpi_regional_index": 100.1,
       "price_per_sqm_series_man": [
+        9.4,
         10.4,
         10.5,
         10.8,
-        10.9,
-        10.7
+        10.9
       ],
-      "price_per_sqm_man": 10.7,
-      "price_change_5y_pct": 2.9,
+      "price_per_sqm_man": 10.9,
+      "price_change_5y_pct": 16.0,
       "rent_yen_per_sqm": 1500,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 55,
-      "maintenance_risk_rank": "C",
-      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "maintenance_risk_score": 45,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "空き家・維持費注意型",
         "高齢化進行・医療重要型"
@@ -4747,8 +4860,8 @@
         "tottori-tottori",
         "yamaguchi-yamaguchi",
         "tokushima-tokushima",
-        "gunma-takasaki",
-        "fukushima-koriyama"
+        "nagasaki-nagasaki",
+        "aichi-toyohashi"
       ],
       "population_latest": 93800
     },
@@ -4774,18 +4887,19 @@
       "elderly_pct": 32.5,
       "vacancy_rate_pct": 16.2,
       "vacancy_change_5y_pt": 1.0,
-      "cpi_regional_index": 98.3,
+      "cpi_regional_index": 100.9,
       "price_per_sqm_series_man": [
+        8.2,
         10.4,
         12.5,
         13.1,
-        11.5,
-        12.5
+        11.5
       ],
-      "price_per_sqm_man": 12.5,
-      "price_change_5y_pct": 20.2,
+      "price_per_sqm_man": 11.5,
+      "price_change_5y_pct": 40.2,
       "rent_yen_per_sqm": 1640,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 54,
@@ -4799,8 +4913,8 @@
         "okayama-kurashiki",
         "shimane-matsue",
         "kagawa-takamatsu",
-        "nagano-karuizawa",
-        "kagoshima-kagoshima"
+        "oita-oita",
+        "tochigi-utsunomiya"
       ],
       "population_latest": 269700
     },
@@ -4826,18 +4940,19 @@
       "elderly_pct": 32.4,
       "vacancy_rate_pct": 17.4,
       "vacancy_change_5y_pt": 1.5,
-      "cpi_regional_index": 96.3,
+      "cpi_regional_index": 99.2,
       "price_per_sqm_series_man": [
+        4.4,
         5.2,
         6.1,
         6.0,
-        5.9,
-        6.5
+        5.9
       ],
-      "price_per_sqm_man": 6.5,
-      "price_change_5y_pct": 25.0,
+      "price_per_sqm_man": 5.9,
+      "price_change_5y_pct": 34.1,
       "rent_yen_per_sqm": 1720,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 59,
@@ -4851,8 +4966,8 @@
         "kagoshima-kagoshima",
         "nagasaki-nagasaki",
         "oita-oita",
-        "toyama-toyama",
-        "tottori-tottori"
+        "ibaraki-mito",
+        "yamanashi-kofu"
       ],
       "population_latest": 173000
     },
@@ -4878,23 +4993,24 @@
       "elderly_pct": 32.5,
       "vacancy_rate_pct": 14.6,
       "vacancy_change_5y_pt": 1.4,
-      "cpi_regional_index": 97.1,
+      "cpi_regional_index": 100.6,
       "price_per_sqm_series_man": [
+        8.8,
         10.4,
         11.3,
         10.3,
-        10.9,
-        9.6
+        10.9
       ],
-      "price_per_sqm_man": 9.6,
-      "price_change_5y_pct": -7.7,
+      "price_per_sqm_man": 10.9,
+      "price_change_5y_pct": 23.9,
       "rent_yen_per_sqm": 1760,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 67,
-      "maintenance_risk_rank": "C",
-      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "maintenance_risk_score": 49,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "高齢化進行・医療重要型"
       ],
@@ -4902,8 +5018,8 @@
         "kagoshima-kagoshima",
         "saga-saga",
         "miyazaki-miyazaki",
-        "hyogo-himeji",
-        "okayama-kurashiki"
+        "ehime-matsuyama",
+        "aichi-toyohashi"
       ],
       "population_latest": 199100
     },
@@ -4929,23 +5045,24 @@
       "elderly_pct": 31.0,
       "vacancy_rate_pct": 16.3,
       "vacancy_change_5y_pt": 1.1,
-      "cpi_regional_index": 98.7,
+      "cpi_regional_index": 99.1,
       "price_per_sqm_series_man": [
+        7.3,
         11.9,
         12.4,
         12.3,
-        11.5,
-        11.7
+        11.5
       ],
-      "price_per_sqm_man": 11.7,
-      "price_change_5y_pct": -1.7,
+      "price_per_sqm_man": 11.5,
+      "price_change_5y_pct": 57.5,
       "rent_yen_per_sqm": 1280,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 62,
-      "maintenance_risk_rank": "C",
-      "maintenance_risk_label": "空き家・人口減リスクに注意",
+      "maintenance_risk_score": 49,
+      "maintenance_risk_rank": "B",
+      "maintenance_risk_label": "標準圏（立地選別が重要）",
       "structure_tags": [
         "空き家・維持費注意型",
         "高齢化進行・医療重要型"
@@ -4954,8 +5071,8 @@
         "saga-saga",
         "kagoshima-kagoshima",
         "nagasaki-nagasaki",
-        "tochigi-utsunomiya",
-        "ishikawa-kanazawa"
+        "kochi-kochi",
+        "tochigi-utsunomiya"
       ],
       "population_latest": 90900
     },
@@ -4981,18 +5098,19 @@
       "elderly_pct": 30.1,
       "vacancy_rate_pct": 17.1,
       "vacancy_change_5y_pt": 1.2,
-      "cpi_regional_index": 97.3,
+      "cpi_regional_index": 99.6,
       "price_per_sqm_series_man": [
+        6.0,
         7.2,
         8.6,
         9.0,
-        10.0,
-        9.2
+        10.0
       ],
-      "price_per_sqm_man": 9.2,
-      "price_change_5y_pct": 27.8,
+      "price_per_sqm_man": 10.0,
+      "price_change_5y_pct": 66.7,
       "rent_yen_per_sqm": 1720,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 58,
@@ -5006,8 +5124,8 @@
         "okinawa-naha",
         "nagasaki-nagasaki",
         "kagoshima-kagoshima",
-        "okayama-kurashiki",
-        "iwate-morioka"
+        "hyogo-himeji",
+        "fukushima-koriyama"
       ],
       "population_latest": 268700
     },
@@ -5033,23 +5151,24 @@
       "elderly_pct": 32.1,
       "vacancy_rate_pct": 18.3,
       "vacancy_change_5y_pt": 1.6,
-      "cpi_regional_index": 96.5,
+      "cpi_regional_index": 97.1,
       "price_per_sqm_series_man": [
+        11.2,
         13.0,
         12.2,
         13.8,
-        14.4,
-        13.1
+        14.4
       ],
-      "price_per_sqm_man": 13.1,
-      "price_change_5y_pct": 0.8,
+      "price_per_sqm_man": 14.4,
+      "price_change_5y_pct": 28.6,
       "rent_yen_per_sqm": 1390,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
-      "maintenance_risk_score": 71,
-      "maintenance_risk_rank": "D",
-      "maintenance_risk_label": "将来維持・流動性リスクが高い",
+      "maintenance_risk_score": 60,
+      "maintenance_risk_rank": "C",
+      "maintenance_risk_label": "空き家・人口減リスクに注意",
       "structure_tags": [
         "空き家・維持費注意型",
         "高齢化進行・医療重要型"
@@ -5059,7 +5178,7 @@
         "saga-saga",
         "miyazaki-miyazaki",
         "nagano-karuizawa",
-        "kochi-kochi"
+        "ibaraki-tsukuba"
       ],
       "population_latest": 188500
     },
@@ -5085,18 +5204,19 @@
       "elderly_pct": 22.7,
       "vacancy_rate_pct": 11.2,
       "vacancy_change_5y_pt": 0.2,
-      "cpi_regional_index": 99.6,
+      "cpi_regional_index": 101.8,
       "price_per_sqm_series_man": [
+        28.6,
         33.9,
         36.0,
         38.7,
-        41.7,
-        40.0
+        41.7
       ],
-      "price_per_sqm_man": 40.0,
-      "price_change_5y_pct": 18.0,
+      "price_per_sqm_man": 41.7,
+      "price_change_5y_pct": 45.8,
       "rent_yen_per_sqm": 2180,
       "live_sources": [
+        "estat_cpi_regional",
         "mlit_xit001"
       ],
       "maintenance_risk_score": 29,
@@ -5109,8 +5229,8 @@
         "miyazaki-miyazaki",
         "nagasaki-nagasaki",
         "kagoshima-kagoshima",
-        "hyogo-nishinomiya",
-        "kanagawa-fujisawa"
+        "osaka-suita",
+        "hyogo-nishinomiya"
       ],
       "population_latest": 314000
     }
