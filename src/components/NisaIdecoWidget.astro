@@ -13,6 +13,7 @@ import {
   classifyVixStatus,
   compareIdecoContributionTiers,
   calculateIdecoNetTaxBenefit,
+  buildObjectiveSummary,
   DEFAULT_IDECO_ANNUAL_FEE_YEN,
   taxRules,
   formatMan,
@@ -80,6 +81,17 @@ const initStress = simulateGeopoliticalStress({
   baseAssetsYen: def.nisaCurrentYen + def.idecoCurrentYen,
   allocation: initAlloc,
   scenario: 'severe',
+});
+const initObjectiveSummary = buildObjectiveSummary({
+  costRatePct: def.trustFeePct,
+  pdfSummary: null,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  annualIncomeMan: def.annualIncomeYen / 10000,
+  netTaxBenefit: initNetBenefit,
+  currentTierSummary: initIdecoTiers.currentSummary,
+  allocation: initAlloc,
+  stressSevere: initStress,
+  exitComparison: initExit,
 });
 const mkt = marketIndicators.indicators;
 const vixBadgeInfo = classifyVixStatus(mkt.vix.value);
@@ -1027,6 +1039,38 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   </div>
 </section>
 
+<!-- あなたの試算から見えた客観的まとめ（4軸の結論カード） -->
+<section class="card section-gap" id="ni-objective-summary" aria-label="あなたの試算から見えた客観的まとめ">
+  <h2 class="card-title">
+    <span>あなたの試算から見えた客観的まとめ</span>
+    <span class="badge badge-tag">4軸チェック</span>
+  </h2>
+
+  <div
+    id="ni-summary-priority"
+    class={`summary-priority-box ${initObjectiveSummary.priorityAction.hasChecks ? 'has-checks' : 'is-balanced'}`}
+  >
+    {initObjectiveSummary.priorityAction.text}
+  </div>
+
+  <div id="ni-summary-grid" class="objective-summary-grid">
+    {initObjectiveSummary.axes.map((item) => (
+      <article class={`objective-card is-${item.status}`}>
+        <div class="objective-card-head">
+          <span class="objective-card-title">{item.title}</span>
+          <span class={`summary-badge-${item.status}`}>{item.badge}</span>
+        </div>
+        <div class="objective-card-headline">{item.headline}</div>
+        <div class="objective-card-detail">{item.detail}</div>
+      </article>
+    ))}
+  </div>
+
+  <p style="margin:12px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.6;">
+    ※本まとめは入力値に基づく試算上の客観的な整理であり、特定商品の推奨や投資・税務の助言ではありません。
+  </p>
+</section>
+
 <script>
   import {
     NISA_IDECO_DEFAULTS,
@@ -1040,6 +1084,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     simulateGeopoliticalStress,
     compareIdecoContributionTiers,
     calculateIdecoNetTaxBenefit,
+    buildObjectiveSummary,
     DEFAULT_IDECO_ANNUAL_FEE_YEN,
     taxRules,
     formatMan,
@@ -1155,8 +1200,9 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       });
     }
 
-    // 資産配分ビジョン・地政学ストレステスト状態
+    // 資産配分ビジョン・地政学ストレステスト・PDFサマリー状態
     let activeStressScenario = 'severe';
+    let latestPdfSummary: ReturnType<typeof summarizePortfolioCosts> | null = null;
 
     function renderAllocationAndStress(acc: { totalNominalYen: number }) {
       const rawAlloc = {
@@ -1277,6 +1323,16 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       $('ni-stress-defense').textContent = `債券・現金クッションで 約${formatMan(stress.cushionDefenseYen)} 下落を抑制`;
       const fmtPt = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}pt`;
       $('ni-stress-drift').textContent = `ショック後の比率ズレ目安：株式 ${fmtPt(stress.allocationDriftPt.equity)} ／ 債券 ${fmtPt(stress.allocationDriftPt.bond)} ／ REIT ${fmtPt(stress.allocationDriftPt.reit)} ／ 現金 ${fmtPt(stress.allocationDriftPt.cash)}`;
+
+      const stressSevere =
+        activeStressScenario === 'severe'
+          ? stress
+          : simulateGeopoliticalStress({
+              baseAssetsYen: baseYen,
+              allocation: norm,
+              scenario: 'severe',
+            });
+      return { norm, stressSevere };
     }
 
     function update() {
@@ -1511,8 +1567,63 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       $('ni-cf-nisa-end').textContent = cf.nisaDepletionAge ? `${cf.nisaDepletionAge}歳枯渇` : formatMan(cf.finalNisaBalanceYen);
       $('ni-cf-nisa-sub').textContent = cf.nisaDepletionAge ? '取り崩し月額の見直し推奨' : '95歳時点でも残高維持';
       renderCashflowSvg(cf.points);
-      renderAllocationAndStress(acc);
-      renderIdecoTierAndNetBenefit(acc, best);
+      const { norm, stressSevere } = renderAllocationAndStress(acc);
+      const { tierRes, net } = renderIdecoTierAndNetBenefit(acc, best);
+      renderObjectiveSummary({
+        costRatePct: num('ni-fee-pct', NISA_IDECO_DEFAULTS.trustFeePct),
+        pdfSummary: latestPdfSummary,
+        idecoMonthlyYen: num('ni-ideco-mo-yen', 23000),
+        annualIncomeMan: num('ni-income-man', 700),
+        netTaxBenefit: net,
+        currentTierSummary: tierRes.currentSummary,
+        allocation: norm,
+        stressSevere,
+        exitComparison: exitRes,
+      });
+    }
+
+    function renderObjectiveSummary(params: Parameters<typeof buildObjectiveSummary>[0]) {
+      const summary = buildObjectiveSummary(params);
+      const priorityEl = document.getElementById('ni-summary-priority');
+      if (priorityEl) {
+        priorityEl.className = `summary-priority-box ${summary.priorityAction.hasChecks ? 'has-checks' : 'is-balanced'}`;
+        priorityEl.textContent = summary.priorityAction.text;
+      }
+
+      const grid = document.getElementById('ni-summary-grid');
+      if (!grid) return;
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+      summary.axes.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = `objective-card is-${item.status}`;
+
+        const head = document.createElement('div');
+        head.className = 'objective-card-head';
+
+        const title = document.createElement('span');
+        title.className = 'objective-card-title';
+        title.textContent = item.title;
+        head.appendChild(title);
+
+        const badge = document.createElement('span');
+        badge.className = `summary-badge-${item.status}`;
+        badge.textContent = item.badge;
+        head.appendChild(badge);
+
+        const headline = document.createElement('div');
+        headline.className = 'objective-card-headline';
+        headline.textContent = item.headline;
+
+        const detail = document.createElement('div');
+        detail.className = 'objective-card-detail';
+        detail.textContent = item.detail;
+
+        card.appendChild(head);
+        card.appendChild(headline);
+        card.appendChild(detail);
+        grid.appendChild(card);
+      });
     }
 
     function renderIdecoTierAndNetBenefit(
@@ -1647,6 +1758,8 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         net.netTaxBenefitYen >= 0
           ? `+${formatMan(net.netTaxBenefitYen)}`
           : `-${formatMan(Math.abs(net.netTaxBenefitYen))}`;
+
+      return { tierRes, net };
     }
 
     document.querySelectorAll<HTMLButtonElement>('.ideco-tier-btn').forEach((btn) => {
@@ -1848,6 +1961,9 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
           impactSub.textContent = `元本${formatMan(imp.principalYen)}・年率5%・20年複利で年0.10%水準と比較`;
         }
       }
+
+      latestPdfSummary = pdfFunds.length > 0 ? summary : null;
+      update();
     }
 
     function updateSingleRowCostCell(row: PdfFundRow, tr: HTMLTableRowElement, costTd: HTMLTableCellElement) {

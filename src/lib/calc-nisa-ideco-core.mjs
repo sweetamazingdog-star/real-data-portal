@@ -1212,3 +1212,204 @@ export function calculateIdecoNetTaxBenefit(params) {
     netTaxBenefitYen,
   };
 }
+
+/**
+ * 試算結果の4軸客観的まとめ＋優先確認ポイント（特定商品推奨・売買指示なし）
+ * @param {{
+ *   costRatePct?: number,
+ *   pdfSummary?: { averageCostPct?: number | null, highCostCount?: number, compoundImpact20y?: { diffPct?: number | null } | null, impact20yDragPct?: number | null } | null,
+ *   idecoMonthlyYen?: number,
+ *   annualIncomeMan?: number,
+ *   netTaxBenefit?: { netTaxBenefitYen?: number } | null,
+ *   currentTierSummary?: { effectiveMonthlyBurdenYen?: number, effectiveDiscountPct?: number } | null,
+ *   allocation?: { equity?: number, bond?: number, reit?: number, cash?: number } | null,
+ *   stressSevere?: { portfolioLossYen?: number, portfolioDrawdownPct?: number, cushionDefenseYen?: number } | null,
+ *   exitComparison?: { bestStrategyId?: string, maxSavingsVsWorstYen?: number, strategies?: Array<{ id: string, title: string, idecoNetYen: number }>, overlapInfo?: { type?: string, label?: string } } | null,
+ * }} params
+ */
+export function buildObjectiveSummary(params = {}) {
+  const pdfSummary = params.pdfSummary ?? null;
+  const hasPdfCost = pdfSummary !== null && Number.isFinite(pdfSummary?.averageCostPct);
+  const effectiveCostPct = hasPdfCost
+    ? Math.max(0, Number(pdfSummary.averageCostPct))
+    : Math.max(0, Number(params.costRatePct ?? 0) || 0);
+  const costSourceLabel = hasPdfCost ? 'PDF読取平均' : '設定コスト';
+
+  const base20 = Math.pow(1 + 0.05 - 0.001, 20);
+  const curr20 = Math.pow(1 + 0.05 - effectiveCostPct / 100, 20);
+  const computedDragPct = Math.round(((base20 - curr20) / base20) * 1000) / 10;
+  const dragPct = Number.isFinite(pdfSummary?.compoundImpact20y?.diffPct)
+    ? Math.round(Number(pdfSummary.compoundImpact20y.diffPct) * 10) / 10
+    : Number.isFinite(pdfSummary?.impact20yDragPct)
+      ? Math.round(Number(pdfSummary.impact20yDragPct) * 10) / 10
+      : computedDragPct;
+  const dragLabel =
+    dragPct > 0
+      ? `年0.10%水準比で20年複利の理論差 -${dragPct.toFixed(1)}%`
+      : dragPct < 0
+        ? `年0.10%水準比で20年複利の理論差 +${Math.abs(dragPct).toFixed(1)}%`
+        : '年0.10%水準と同等（20年理論差 0.0%）';
+
+  const pdfHighCount = Number(pdfSummary?.highCostCount ?? 0) || 0;
+  let costAxis;
+  if (effectiveCostPct < 0.5) {
+    costAxis = {
+      axis: 'cost',
+      title: 'コスト水準',
+      status: 'good',
+      badge: '低コスト帯',
+      headline: `${costSourceLabel} ${effectiveCostPct.toFixed(3)}%（低コスト水準）`,
+      detail: `${dragLabel}。長期複利の負荷が低く抑えられた条件です。${pdfHighCount > 0 ? `（読取PDF内に年1.0%以上が ${pdfHighCount}本 含まれます）` : ''}`,
+      checkSummary: '',
+    };
+  } else if (effectiveCostPct < 1.0) {
+    costAxis = {
+      axis: 'cost',
+      title: 'コスト水準',
+      status: 'check',
+      badge: '確認ポイント',
+      headline: `${costSourceLabel} ${effectiveCostPct.toFixed(3)}%（中コスト帯）`,
+      detail: `${dragLabel}。長期保有では年率0.10%水準とのコスト差が複利で積み上がるため、運用方針と費用の釣り合い確認が目安となります。`,
+      checkSummary: `コスト水準（${effectiveCostPct.toFixed(3)}%・20年差${dragPct > 0 ? `-${dragPct.toFixed(1)}%` : `${dragPct.toFixed(1)}%`}）`,
+    };
+  } else {
+    costAxis = {
+      axis: 'cost',
+      title: 'コスト水準',
+      status: 'check',
+      badge: '高コスト帯',
+      headline: `${costSourceLabel} ${effectiveCostPct.toFixed(3)}%（高コスト帯）`,
+      detail: `${dragLabel}。年1.0%以上のコスト帯であり長期複利への影響が大きい水準です。アクティブ運用方針等との整合性確認が目安となります。`,
+      checkSummary: `高コスト帯（${effectiveCostPct.toFixed(3)}%・長期複利への影響確認）`,
+    };
+  }
+
+  // 2. iDeCo 節税・枠活用
+  const idecoMonthlyYen = Math.max(0, Math.round(Number(params.idecoMonthlyYen ?? 0) || 0));
+  const annualIncomeMan = Math.max(0, Number(params.annualIncomeMan ?? 0) || 0);
+  const netBenefitYen = Math.round(Number(params.netTaxBenefit?.netTaxBenefitYen ?? 0) || 0);
+  const burdenYen = Math.max(
+    0,
+    Math.round(Number(params.currentTierSummary?.effectiveMonthlyBurdenYen ?? idecoMonthlyYen) || 0)
+  );
+  const discountPct = Number(params.currentTierSummary?.effectiveDiscountPct ?? 0) || 0;
+
+  let taxAxis;
+  if (idecoMonthlyYen > 0 && netBenefitYen > 0) {
+    taxAxis = {
+      axis: 'tax',
+      title: 'iDeCo 節税・枠活用',
+      status: 'good',
+      badge: '節税メリットあり',
+      headline: `正味トータル税制メリット +${formatMan(netBenefitYen)}`,
+      detail: `月 ${formatYen(idecoMonthlyYen)} 拠出時の実質月額負担は ${formatYen(burdenYen)}（約${discountPct.toFixed(1)}%オフ目安）。入口・運用中・出口・手数料の通算でプラス試算です。`,
+      checkSummary: '',
+    };
+  } else if (idecoMonthlyYen === 0 && annualIncomeMan >= 300) {
+    taxAxis = {
+      axis: 'tax',
+      title: 'iDeCo 節税・枠活用',
+      status: 'check',
+      badge: '活用余地あり',
+      headline: `掛金0円（年収 ${Math.round(annualIncomeMan)}万円水準）`,
+      detail: '現在の年収水準は課税所得が生じる前提のため、iDeCoの掛金所得控除による税負担軽減を試算比較する余地があります。',
+      checkSummary: 'iDeCo所得控除の活用余地（掛金0円→試算比較）',
+    };
+  } else {
+    taxAxis = {
+      axis: 'tax',
+      title: 'iDeCo 節税・枠活用',
+      status: 'info',
+      badge: 'NISA優先検討',
+      headline:
+        idecoMonthlyYen > 0
+          ? `正味メリット ${netBenefitYen === 0 ? '±0.0万円' : `-${formatMan(Math.abs(netBenefitYen))}`}`
+          : '所得控除メリットが限定的な水準',
+      detail: '入口の所得控除メリットが限定的な条件です。資金の引き出し自由度が高いNISAとのバランス比較が検討材料になります。',
+      checkSummary: '',
+    };
+  }
+
+  // 3. 暴落耐性・配分バランス
+  const norm = normalizeAllocation(params.allocation);
+  const severe =
+    params.stressSevere ??
+    simulateGeopoliticalStress({ baseAssetsYen: 0, allocation: norm, scenario: 'severe' });
+  const cushionRatioPct = Math.round((norm.bond + norm.cash) * 10) / 10;
+  const lossYen = Math.max(0, Math.round(Number(severe.portfolioLossYen ?? 0) || 0));
+  const defenseYen = Math.max(0, Math.round(Number(severe.cushionDefenseYen ?? 0) || 0));
+  const hasCushion = cushionRatioPct >= 20 && norm.cash >= 5;
+
+  const resilienceAxis = hasCushion
+    ? {
+        axis: 'resilience',
+        title: '暴落耐性・配分バランス',
+        status: 'good',
+        badge: 'クッション機能',
+        headline: `大規模ショック時 -${formatMan(lossYen)}（株式100%比 ${formatMan(defenseYen)}抑制）`,
+        detail: `債券＋現金比率 ${cushionRatioPct.toFixed(1)}%（うち現金 ${norm.cash.toFixed(1)}%）。過去の急落水準を当てはめた試算で変動幅を和らげる構造です。`,
+        checkSummary: '',
+      }
+    : {
+        axis: 'resilience',
+        title: '暴落耐性・配分バランス',
+        status: 'check',
+        badge: '変動幅に注意',
+        headline: `大規模ショック時 -${formatMan(lossYen)}（株式100%比 ${formatMan(defenseYen)}抑制）`,
+        detail: `債券＋現金比率 ${cushionRatioPct.toFixed(1)}%（現金 ${norm.cash.toFixed(1)}%）。株式への偏りまたは現金0%のため、現金5%〜や債券を加えた耐性比較が目安となります。`,
+        checkSummary: `配分の変動幅（現金${norm.cash.toFixed(1)}%・債券+現金${cushionRatioPct.toFixed(1)}%）`,
+      };
+
+  // 4. 出口（受取方法）の試算結果
+  const exitComp = params.exitComparison ?? null;
+  const strategies = Array.isArray(exitComp?.strategies) ? exitComp.strategies : [];
+  const bestStrategy =
+    strategies.find((s) => s.id === exitComp?.bestStrategyId) ?? strategies[0] ?? null;
+  const bestNetYen = Math.round(Number(bestStrategy?.idecoNetYen ?? 0) || 0);
+  const bestTitle = bestStrategy?.title ?? '算出中';
+  const savingsYen = Math.max(0, Math.round(Number(exitComp?.maxSavingsVsWorstYen ?? 0) || 0));
+  const overlapType = String(exitComp?.overlapInfo?.type ?? 'no_corp');
+  const hasOverlapImpact =
+    overlapType === 'overlap_10y' || overlapType === 'overlap_20y' || overlapType === 'same_year';
+  const exitNeedsCheck = hasOverlapImpact || savingsYen >= 300000;
+
+  const exitAxis = {
+    axis: 'exit',
+    title: '出口（受取方法）の試算結果',
+    status: exitNeedsCheck ? 'check' : 'good',
+    badge: exitNeedsCheck ? '受取設計が重要' : '最適パターン算出済',
+    headline: `${bestTitle}：手取り ${formatMan(bestNetYen)}`,
+    detail: `最不利パターン比で +${formatMan(savingsYen)} の差。${hasOverlapImpact ? `${exitComp?.overlapInfo?.label ?? '重複調整'}の影響が生じる条件です。受取年齢や併用割合の比較確認が有用です。` : '企業退職金との重複調整による大きな減額は見込まれない試算です。'}`,
+    checkSummary: exitNeedsCheck
+      ? `出口の受取設計（最不利比 +${formatMan(savingsYen)}${hasOverlapImpact ? '・重複調整あり' : ''}）`
+      : '',
+  };
+
+  const axes = [costAxis, taxAxis, resilienceAxis, exitAxis];
+  const checkItems = axes.filter((a) => a.status === 'check').map((a) => a.checkSummary).filter(Boolean);
+  const priorityAction =
+    checkItems.length > 0
+      ? {
+          hasChecks: true,
+          count: checkItems.length,
+          items: checkItems.slice(0, 2),
+          text: `優先確認ポイント：${checkItems.slice(0, 2).join(' ／ ')}${checkItems.length > 2 ? `（ほか${checkItems.length - 2}件）` : ''}`,
+        }
+      : {
+          hasChecks: false,
+          count: 0,
+          items: [],
+          text: 'コスト・節税・配分耐性・出口設計の4軸すべてでバランスの取れた試算条件です。',
+        };
+
+  return {
+    axes,
+    byAxis: {
+      cost: costAxis,
+      tax: taxAxis,
+      resilience: resilienceAxis,
+      exit: exitAxis,
+    },
+    priorityAction,
+  };
+}

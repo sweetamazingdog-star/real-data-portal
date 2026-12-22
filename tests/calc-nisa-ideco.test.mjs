@@ -20,6 +20,7 @@ import {
   DEFAULT_IDECO_ANNUAL_FEE_YEN,
   compareIdecoContributionTiers,
   calculateIdecoNetTaxBenefit,
+  buildObjectiveSummary,
   taxRules,
 } from '../src/lib/calc-nisa-ideco-core.mjs';
 
@@ -381,4 +382,96 @@ test('calculateIdecoNetTaxBenefit calculates entry + growth - exit - fees and cl
   });
   assert.equal(negGain.growthTaxSavingYen, 0);
   assert.equal(negGain.netTaxBenefitYen, 100000 - 200000 - 20520);
+});
+
+test('buildObjectiveSummary returns balanced 4-axis good status for low-cost balanced profile', () => {
+  const alloc = LIFECYCLE_ALLOCATION_PRESETS.age40;
+  const stressSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 4500000,
+    allocation: alloc,
+    scenario: 'severe',
+  });
+  const exitComparison = {
+    bestStrategyId: 'lump_sum',
+    maxSavingsVsWorstYen: 120000,
+    overlapInfo: { type: 'no_corp', label: '企業退職金なし' },
+    strategies: [{ id: 'lump_sum', title: 'パターン1：全額一時金受取', idecoNetYen: 12000000 }],
+  };
+
+  const summary = buildObjectiveSummary({
+    costRatePct: 0.1,
+    pdfSummary: null,
+    idecoMonthlyYen: 23000,
+    annualIncomeMan: 700,
+    netTaxBenefit: { netTaxBenefitYen: 1800000 },
+    currentTierSummary: { effectiveMonthlyBurdenYen: 16500, effectiveDiscountPct: 28.3 },
+    allocation: alloc,
+    stressSevere,
+    exitComparison,
+  });
+
+  assert.equal(summary.axes.length, 4);
+  assert.equal(summary.byAxis.cost.status, 'good');
+  assert.equal(summary.byAxis.tax.status, 'good');
+  assert.equal(summary.byAxis.resilience.status, 'good');
+  assert.equal(summary.byAxis.exit.status, 'good');
+  assert.equal(summary.priorityAction.hasChecks, false);
+  assert.match(summary.priorityAction.text, /バランスの取れた試算条件/);
+});
+
+test('buildObjectiveSummary flags check statuses and builds priorityAction for high-cost equity-heavy zero-iDeCo profile', () => {
+  const alloc = { equity: 100, bond: 0, reit: 0, cash: 0 };
+  const stressSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 10000000,
+    allocation: alloc,
+    scenario: 'severe',
+  });
+  const exitComparison = {
+    bestStrategyId: 'hybrid',
+    maxSavingsVsWorstYen: 450000,
+    overlapInfo: { type: 'overlap_10y', label: '令和7年度改正 10年ルール重複調整' },
+    strategies: [{ id: 'hybrid', title: 'パターン3：併用', idecoNetYen: 15000000 }],
+  };
+
+  const summary = buildObjectiveSummary({
+    costRatePct: 1.2,
+    pdfSummary: null,
+    idecoMonthlyYen: 0,
+    annualIncomeMan: 700,
+    netTaxBenefit: { netTaxBenefitYen: 0 },
+    currentTierSummary: { effectiveMonthlyBurdenYen: 0, effectiveDiscountPct: 0 },
+    allocation: alloc,
+    stressSevere,
+    exitComparison,
+  });
+
+  assert.equal(summary.byAxis.cost.status, 'check');
+  assert.equal(summary.byAxis.cost.badge, '高コスト帯');
+  assert.equal(summary.byAxis.tax.status, 'check');
+  assert.equal(summary.byAxis.resilience.status, 'check');
+  assert.equal(summary.byAxis.exit.status, 'check');
+  assert.equal(summary.priorityAction.hasChecks, true);
+  assert.equal(summary.priorityAction.count, 4);
+  assert.equal(summary.priorityAction.items.length, 2);
+});
+
+test('buildObjectiveSummary marks tax axis as info when income is low or net benefit is non-positive', () => {
+  const summary = buildObjectiveSummary({
+    costRatePct: 0.6,
+    idecoMonthlyYen: 0,
+    annualIncomeMan: 200,
+    netTaxBenefit: { netTaxBenefitYen: 0 },
+    allocation: LIFECYCLE_ALLOCATION_PRESETS.age40,
+    exitComparison: {
+      bestStrategyId: 'lump_sum',
+      maxSavingsVsWorstYen: 0,
+      overlapInfo: { type: 'no_corp', label: '単独控除' },
+      strategies: [{ id: 'lump_sum', title: '全額一時金受取', idecoNetYen: 3000000 }],
+    },
+  });
+
+  assert.equal(summary.byAxis.cost.status, 'check');
+  assert.equal(summary.byAxis.cost.badge, '確認ポイント');
+  assert.equal(summary.byAxis.tax.status, 'info');
+  assert.equal(summary.byAxis.tax.badge, 'NISA優先検討');
 });
