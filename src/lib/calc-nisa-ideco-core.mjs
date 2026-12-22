@@ -1216,8 +1216,11 @@ export function calculateIdecoNetTaxBenefit(params) {
 /**
  * 試算結果の4軸客観的まとめ＋優先確認ポイント（特定商品推奨・売買指示なし）
  * @param {{
+ *   accountMode?: 'nisa' | 'ideco' | 'both',
  *   costRatePct?: number,
  *   pdfSummary?: { averageCostPct?: number | null, highCostCount?: number, compoundImpact20y?: { diffPct?: number | null } | null, impact20yDragPct?: number | null } | null,
+ *   nisaGainYen?: number,
+ *   cashflow?: { nisaDepletionAge?: number | null, finalNisaBalanceYen?: number, avgMonthlyCashflowAge65to84Yen?: number } | null,
  *   idecoMonthlyYen?: number,
  *   annualIncomeMan?: number,
  *   netTaxBenefit?: { netTaxBenefitYen?: number } | null,
@@ -1228,6 +1231,8 @@ export function calculateIdecoNetTaxBenefit(params) {
  * }} params
  */
 export function buildObjectiveSummary(params = {}) {
+  const accountMode =
+    params.accountMode === 'nisa' || params.accountMode === 'ideco' ? params.accountMode : 'both';
   const pdfSummary = params.pdfSummary ?? null;
   const hasPdfCost = pdfSummary !== null && Number.isFinite(pdfSummary?.averageCostPct);
   const effectiveCostPct = hasPdfCost
@@ -1284,50 +1289,76 @@ export function buildObjectiveSummary(params = {}) {
     };
   }
 
-  // 2. iDeCo 節税・枠活用
-  const idecoMonthlyYen = Math.max(0, Math.round(Number(params.idecoMonthlyYen ?? 0) || 0));
-  const annualIncomeMan = Math.max(0, Number(params.annualIncomeMan ?? 0) || 0);
-  const netBenefitYen = Math.round(Number(params.netTaxBenefit?.netTaxBenefitYen ?? 0) || 0);
-  const burdenYen = Math.max(
-    0,
-    Math.round(Number(params.currentTierSummary?.effectiveMonthlyBurdenYen ?? idecoMonthlyYen) || 0)
-  );
-  const discountPct = Number(params.currentTierSummary?.effectiveDiscountPct ?? 0) || 0;
-
+  // 2. 税制メリット（NISAのみ時は運用益非課税メリット / iDeCo・両方はiDeCo節税・枠活用）
   let taxAxis;
-  if (idecoMonthlyYen > 0 && netBenefitYen > 0) {
-    taxAxis = {
-      axis: 'tax',
-      title: 'iDeCo 節税・枠活用',
-      status: 'good',
-      badge: '節税メリットあり',
-      headline: `正味トータル税制メリット +${formatMan(netBenefitYen)}`,
-      detail: `月 ${formatYen(idecoMonthlyYen)} 拠出時の実質月額負担は ${formatYen(burdenYen)}（約${discountPct.toFixed(1)}%オフ目安）。入口・運用中・出口・手数料の通算でプラス試算です。`,
-      checkSummary: '',
-    };
-  } else if (idecoMonthlyYen === 0 && annualIncomeMan >= 300) {
-    taxAxis = {
-      axis: 'tax',
-      title: 'iDeCo 節税・枠活用',
-      status: 'check',
-      badge: '活用余地あり',
-      headline: `掛金0円（年収 ${Math.round(annualIncomeMan)}万円水準）`,
-      detail: '現在の年収水準は課税所得が生じる前提のため、iDeCoの掛金所得控除による税負担軽減を試算比較する余地があります。',
-      checkSummary: 'iDeCo所得控除の活用余地（掛金0円→試算比較）',
-    };
+  if (accountMode === 'nisa') {
+    const nisaGainYen = Math.max(0, Math.round(Number(params.nisaGainYen ?? 0) || 0));
+    const nisaTaxSavedYen = Math.round(nisaGainYen * taxRules.nisa.capital_gains_tax_rate);
+    if (nisaTaxSavedYen > 0) {
+      taxAxis = {
+        axis: 'tax',
+        title: 'NISA 非課税メリット',
+        status: 'good',
+        badge: '非課税メリット',
+        headline: `運用益の非課税メリット +${formatMan(nisaTaxSavedYen)}`,
+        detail: `想定運用益 ${formatMan(nisaGainYen)} に対する課税口座比（${(taxRules.nisa.capital_gains_tax_rate * 100).toFixed(3)}%）の軽減目安です。売却益・分配金を非課税で活用できる設計です。`,
+        checkSummary: '',
+      };
+    } else {
+      taxAxis = {
+        axis: 'tax',
+        title: 'NISA 非課税メリット',
+        status: 'info',
+        badge: '積立設定を確認',
+        headline: '運用益の試算額 0.0万円',
+        detail: '現在の入力条件では運用益が発生していない試算です。残高・積立額・運用期間・想定リターンの条件をご確認ください。',
+        checkSummary: '',
+      };
+    }
   } else {
-    taxAxis = {
-      axis: 'tax',
-      title: 'iDeCo 節税・枠活用',
-      status: 'info',
-      badge: 'NISA優先検討',
-      headline:
-        idecoMonthlyYen > 0
-          ? `正味メリット ${netBenefitYen === 0 ? '±0.0万円' : `-${formatMan(Math.abs(netBenefitYen))}`}`
-          : '所得控除メリットが限定的な水準',
-      detail: '入口の所得控除メリットが限定的な条件です。資金の引き出し自由度が高いNISAとのバランス比較が検討材料になります。',
-      checkSummary: '',
-    };
+    const idecoMonthlyYen = Math.max(0, Math.round(Number(params.idecoMonthlyYen ?? 0) || 0));
+    const annualIncomeMan = Math.max(0, Number(params.annualIncomeMan ?? 0) || 0);
+    const netBenefitYen = Math.round(Number(params.netTaxBenefit?.netTaxBenefitYen ?? 0) || 0);
+    const burdenYen = Math.max(
+      0,
+      Math.round(Number(params.currentTierSummary?.effectiveMonthlyBurdenYen ?? idecoMonthlyYen) || 0)
+    );
+    const discountPct = Number(params.currentTierSummary?.effectiveDiscountPct ?? 0) || 0;
+
+    if (idecoMonthlyYen > 0 && netBenefitYen > 0) {
+      taxAxis = {
+        axis: 'tax',
+        title: 'iDeCo 節税・枠活用',
+        status: 'good',
+        badge: '節税メリットあり',
+        headline: `正味トータル税制メリット +${formatMan(netBenefitYen)}`,
+        detail: `月 ${formatYen(idecoMonthlyYen)} 拠出時の実質月額負担は ${formatYen(burdenYen)}（約${discountPct.toFixed(1)}%オフ目安）。入口・運用中・出口・手数料の通算でプラス試算です。`,
+        checkSummary: '',
+      };
+    } else if (idecoMonthlyYen === 0 && annualIncomeMan >= 300) {
+      taxAxis = {
+        axis: 'tax',
+        title: 'iDeCo 節税・枠活用',
+        status: 'check',
+        badge: '活用余地あり',
+        headline: `掛金0円（年収 ${Math.round(annualIncomeMan)}万円水準）`,
+        detail: '現在の年収水準は課税所得が生じる前提のため、iDeCoの掛金所得控除による税負担軽減を試算比較する余地があります。',
+        checkSummary: 'iDeCo所得控除の活用余地（掛金0円→試算比較）',
+      };
+    } else {
+      taxAxis = {
+        axis: 'tax',
+        title: 'iDeCo 節税・枠活用',
+        status: 'info',
+        badge: 'NISA優先検討',
+        headline:
+          idecoMonthlyYen > 0
+            ? `正味メリット ${netBenefitYen === 0 ? '±0.0万円' : `-${formatMan(Math.abs(netBenefitYen))}`}`
+            : '所得控除メリットが限定的な水準',
+        detail: '入口の所得控除メリットが限定的な条件です。資金の引き出し自由度が高いNISAとのバランス比較が検討材料になります。',
+        checkSummary: '',
+      };
+    }
   }
 
   // 3. 暴落耐性・配分バランス
@@ -1360,33 +1391,67 @@ export function buildObjectiveSummary(params = {}) {
         checkSummary: `配分の変動幅（現金${norm.cash.toFixed(1)}%・債券+現金${cushionRatioPct.toFixed(1)}%）`,
       };
 
-  // 4. 出口（受取方法）の試算結果
-  const exitComp = params.exitComparison ?? null;
-  const strategies = Array.isArray(exitComp?.strategies) ? exitComp.strategies : [];
-  const bestStrategy =
-    strategies.find((s) => s.id === exitComp?.bestStrategyId) ?? strategies[0] ?? null;
-  const bestNetYen = Math.round(Number(bestStrategy?.idecoNetYen ?? 0) || 0);
-  const bestTitle = bestStrategy?.title ?? '算出中';
-  const savingsYen = Math.max(0, Math.round(Number(exitComp?.maxSavingsVsWorstYen ?? 0) || 0));
-  const overlapType = String(exitComp?.overlapInfo?.type ?? 'no_corp');
-  const hasOverlapImpact =
-    overlapType === 'overlap_10y' || overlapType === 'overlap_20y' || overlapType === 'same_year';
-  const exitNeedsCheck = hasOverlapImpact || savingsYen >= 300000;
+  // 4. 出口（NISAのみ時は取り崩し持続性 / iDeCo・両方はiDeCo受取方法比較）
+  let exitAxis;
+  if (accountMode === 'nisa') {
+    const cf = params.cashflow ?? null;
+    const depletionAge = Number.isFinite(cf?.nisaDepletionAge) ? Number(cf.nisaDepletionAge) : null;
+    const finalBalYen = Math.max(0, Math.round(Number(cf?.finalNisaBalanceYen ?? 0) || 0));
+    const avgMonthlyYen = Math.max(0, Math.round(Number(cf?.avgMonthlyCashflowAge65to84Yen ?? 0) || 0));
 
-  const exitAxis = {
-    axis: 'exit',
-    title: '出口（受取方法）の試算結果',
-    status: exitNeedsCheck ? 'check' : 'good',
-    badge: exitNeedsCheck ? '受取設計が重要' : '最適パターン算出済',
-    headline: `${bestTitle}：手取り ${formatMan(bestNetYen)}`,
-    detail: `最不利パターン比で +${formatMan(savingsYen)} の差。${hasOverlapImpact ? `${exitComp?.overlapInfo?.label ?? '重複調整'}の影響が生じる条件です。受取年齢や併用割合の比較確認が有用です。` : '企業退職金との重複調整による大きな減額は見込まれない試算です。'}`,
-    checkSummary: exitNeedsCheck
-      ? `出口の受取設計（最不利比 +${formatMan(savingsYen)}${hasOverlapImpact ? '・重複調整あり' : ''}）`
-      : '',
-  };
+    if (depletionAge !== null) {
+      exitAxis = {
+        axis: 'exit',
+        title: '取り崩し持続性（老後キャッシュフロー）',
+        status: 'check',
+        badge: '枯渇年齢に注意',
+        headline: `${depletionAge}歳時点でNISA残高が枯渇見込`,
+        detail: `65〜84歳の平均月次キャッシュフローは ${formatMan(avgMonthlyYen)}。取り崩し月額・定率設定・老後運用利回りの比較確認が目安となります。`,
+        checkSummary: `NISA取り崩し持続性（${depletionAge}歳枯渇見込）`,
+      };
+    } else {
+      exitAxis = {
+        axis: 'exit',
+        title: '取り崩し持続性（老後キャッシュフロー）',
+        status: 'good',
+        badge: '95歳まで維持',
+        headline: `95歳時点のNISA残高 ${formatMan(finalBalYen)} 維持`,
+        detail: `65〜84歳の平均月次キャッシュフローは ${formatMan(avgMonthlyYen)}（公的年金＋NISA非課税取り崩し）。想定期間を通じて残高を維持する試算です。`,
+        checkSummary: '',
+      };
+    }
+  } else {
+    const exitComp = params.exitComparison ?? null;
+    const strategies = Array.isArray(exitComp?.strategies) ? exitComp.strategies : [];
+    const bestStrategy =
+      strategies.find((s) => s.id === exitComp?.bestStrategyId) ?? strategies[0] ?? null;
+    const bestNetYen = Math.round(Number(bestStrategy?.idecoNetYen ?? 0) || 0);
+    const bestTitle = bestStrategy?.title ?? '算出中';
+    const savingsYen = Math.max(0, Math.round(Number(exitComp?.maxSavingsVsWorstYen ?? 0) || 0));
+    const overlapType = String(exitComp?.overlapInfo?.type ?? 'no_corp');
+    const hasOverlapImpact =
+      overlapType === 'overlap_10y' || overlapType === 'overlap_20y' || overlapType === 'same_year';
+    const exitNeedsCheck = hasOverlapImpact || savingsYen >= 300000;
+
+    exitAxis = {
+      axis: 'exit',
+      title: '出口（受取方法）の試算結果',
+      status: exitNeedsCheck ? 'check' : 'good',
+      badge: exitNeedsCheck ? '受取設計が重要' : '最適パターン算出済',
+      headline: `${bestTitle}：手取り ${formatMan(bestNetYen)}`,
+      detail: `最不利パターン比で +${formatMan(savingsYen)} の差。${hasOverlapImpact ? `${exitComp?.overlapInfo?.label ?? '重複調整'}の影響が生じる条件です。受取年齢や併用割合の比較確認が有用です。` : '企業退職金との重複調整による大きな減額は見込まれない試算です。'}`,
+      checkSummary: exitNeedsCheck
+        ? `出口の受取設計（最不利比 +${formatMan(savingsYen)}${hasOverlapImpact ? '・重複調整あり' : ''}）`
+        : '',
+    };
+  }
 
   const axes = [costAxis, taxAxis, resilienceAxis, exitAxis];
   const checkItems = axes.filter((a) => a.status === 'check').map((a) => a.checkSummary).filter(Boolean);
+  const balancedText =
+    accountMode === 'nisa'
+      ? 'コスト・非課税メリット・配分耐性・取り崩し持続性の4軸すべてでバランスの取れた試算条件です。'
+      : 'コスト・節税・配分耐性・出口設計の4軸すべてでバランスの取れた試算条件です。';
   const priorityAction =
     checkItems.length > 0
       ? {
@@ -1399,10 +1464,11 @@ export function buildObjectiveSummary(params = {}) {
           hasChecks: false,
           count: 0,
           items: [],
-          text: 'コスト・節税・配分耐性・出口設計の4軸すべてでバランスの取れた試算条件です。',
+          text: balancedText,
         };
 
   return {
+    accountMode,
     axes,
     byAxis: {
       cost: costAxis,

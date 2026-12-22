@@ -29,6 +29,7 @@ import {
   formatYen,
 } from './calc-nisa-ideco-core.mjs';
 
+export type AccountMode = 'nisa' | 'ideco' | 'both';
 export type LifecyclePresetId = 'age20_30' | 'age40' | 'age50' | 'age60' | 'custom';
 export type StressScenarioId = 'mild' | 'severe' | 'stagflation';
 

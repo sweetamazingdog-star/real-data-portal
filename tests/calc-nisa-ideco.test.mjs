@@ -475,3 +475,83 @@ test('buildObjectiveSummary marks tax axis as info when income is low or net ben
   assert.equal(summary.byAxis.tax.status, 'info');
   assert.equal(summary.byAxis.tax.badge, 'NISA優先検討');
 });
+
+test('buildObjectiveSummary supports accountMode=nisa with tax-free gain and cashflow sustainability axes', () => {
+  const alloc = LIFECYCLE_ALLOCATION_PRESETS.age40;
+  const stressSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 5000000,
+    allocation: alloc,
+    scenario: 'severe',
+  });
+
+  const healthy = buildObjectiveSummary({
+    accountMode: 'nisa',
+    costRatePct: 0.1,
+    nisaGainYen: 6000000,
+    cashflow: {
+      nisaDepletionAge: null,
+      finalNisaBalanceYen: 8500000,
+      avgMonthlyCashflowAge65to84Yen: 210000,
+    },
+    allocation: alloc,
+    stressSevere,
+  });
+
+  assert.equal(healthy.accountMode, 'nisa');
+  assert.equal(healthy.axes.length, 4);
+  assert.equal(healthy.byAxis.cost.status, 'good');
+  assert.equal(healthy.byAxis.tax.title, 'NISA 非課税メリット');
+  assert.equal(healthy.byAxis.tax.status, 'good');
+  assert.equal(healthy.byAxis.resilience.status, 'good');
+  assert.equal(healthy.byAxis.exit.title, '取り崩し持続性（老後キャッシュフロー）');
+  assert.equal(healthy.byAxis.exit.status, 'good');
+  assert.equal(healthy.byAxis.exit.badge, '95歳まで維持');
+  assert.equal(healthy.priorityAction.hasChecks, false);
+  for (const ax of healthy.axes) {
+    assert.ok(!ax.title.includes('iDeCo'));
+    assert.ok(!ax.headline.includes('iDeCo'));
+    assert.ok(!ax.detail.includes('iDeCo'));
+  }
+
+  const depleted = buildObjectiveSummary({
+    accountMode: 'nisa',
+    costRatePct: 0.1,
+    nisaGainYen: 0,
+    cashflow: {
+      nisaDepletionAge: 81,
+      finalNisaBalanceYen: 0,
+      avgMonthlyCashflowAge65to84Yen: 180000,
+    },
+    allocation: alloc,
+    stressSevere,
+  });
+  assert.equal(depleted.byAxis.tax.status, 'info');
+  assert.equal(depleted.byAxis.exit.status, 'check');
+  assert.equal(depleted.byAxis.exit.badge, '枯渇年齢に注意');
+  assert.equal(depleted.priorityAction.hasChecks, true);
+  assert.match(depleted.priorityAction.text, /81歳枯渇見込/);
+});
+
+test('buildObjectiveSummary supports accountMode=ideco cleanly', () => {
+  const summary = buildObjectiveSummary({
+    accountMode: 'ideco',
+    costRatePct: 0.15,
+    idecoMonthlyYen: 23000,
+    annualIncomeMan: 700,
+    netTaxBenefit: { netTaxBenefitYen: 1200000 },
+    currentTierSummary: { effectiveMonthlyBurdenYen: 16500, effectiveDiscountPct: 28.3 },
+    allocation: LIFECYCLE_ALLOCATION_PRESETS.age50,
+    exitComparison: {
+      bestStrategyId: 'lump_sum',
+      maxSavingsVsWorstYen: 150000,
+      overlapInfo: { type: 'no_corp', label: '企業退職金なし' },
+      strategies: [{ id: 'lump_sum', title: 'パターン1：全額一時金受取', idecoNetYen: 9000000 }],
+    },
+  });
+
+  assert.equal(summary.accountMode, 'ideco');
+  assert.equal(summary.byAxis.tax.title, 'iDeCo 節税・枠活用');
+  assert.equal(summary.byAxis.tax.status, 'good');
+  assert.equal(summary.byAxis.exit.title, '出口（受取方法）の試算結果');
+  assert.equal(summary.byAxis.exit.status, 'good');
+});
