@@ -592,8 +592,8 @@ tr:hover td {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
-  margin-bottom: 16px;
+  margin-top: 14px;
+  margin-bottom: 14px;
 }
 
 .tab-btn {
@@ -752,6 +752,11 @@ tr:hover td {
 }
 
 /* Prospectus PDF Reader Panel */
+.prospectus-panel {
+  margin-top: 16px;
+  padding: 14px 18px;
+}
+
 .prospectus-panel summary {
   cursor: pointer;
   list-style: none;
@@ -795,7 +800,7 @@ tr:hover td {
   border: 2px dashed var(--rdl-border-strong);
   border-radius: var(--rdl-radius-sm);
   background: var(--rdl-surface-sub);
-  padding: 20px 16px;
+  padding: 14px 16px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -898,8 +903,8 @@ tr:hover td {
 }
 
 .pdf-step:first-of-type {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
 }
 
 .pdf-step-head {
