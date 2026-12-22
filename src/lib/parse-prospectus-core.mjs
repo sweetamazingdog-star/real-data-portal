@@ -1,5 +1,18 @@
+export const MEDIUM_COST_THRESHOLD_PCT = 0.5;
 export const HIGH_COST_THRESHOLD_PCT = 1.0;
 export const BENCHMARK_LOW_COST_PCT = 0.1;
+
+/**
+ * 採用コスト（年率%）から3段階コスト帯を分類
+ * @param {number|null|undefined} rate
+ * @returns {'unknown'|'low'|'medium'|'high'}
+ */
+export function classifyCostTier(rate) {
+  if (rate === null || rate === undefined || !Number.isFinite(rate)) return 'unknown';
+  if (rate < MEDIUM_COST_THRESHOLD_PCT) return 'low';
+  if (rate < HIGH_COST_THRESHOLD_PCT) return 'medium';
+  return 'high';
+}
 export const ASSET_CLASSES = [
   '国内株式',
   '海外株式',
@@ -243,8 +256,8 @@ export function parseProspectusText(rawText, fallbackFileName = '') {
       : trustFeePct !== null
         ? '信託報酬'
         : '未検出';
-  const isHighCost =
-    effectiveCostRate !== null && effectiveCostRate >= HIGH_COST_THRESHOLD_PCT;
+  const costTier = classifyCostTier(effectiveCostRate);
+  const isHighCost = costTier === 'high';
 
   let status = 'partial';
   let statusLabel = '一部要確認';
@@ -264,6 +277,7 @@ export function parseProspectusText(rawText, fallbackFileName = '') {
     totalExpenseRatioPct,
     effectiveCostRate,
     costBasis,
+    costTier,
     isHighCost,
     status,
     statusLabel,
@@ -312,6 +326,8 @@ export function summarizePortfolioCosts(funds, options = {}) {
   let weightedCostSum = 0;
   let simpleCount = 0;
   let simpleCostSum = 0;
+  let lowCostCount = 0;
+  let mediumCostCount = 0;
   let highCostCount = 0;
   const assetClassTotals = {};
 
@@ -339,7 +355,12 @@ export function summarizePortfolioCosts(funds, options = {}) {
         weightedBalSum += bal;
         weightedCostSum += rawCost * bal;
       }
-      if (rawCost >= HIGH_COST_THRESHOLD_PCT) {
+      const tier = classifyCostTier(rawCost);
+      if (tier === 'low') {
+        lowCostCount += 1;
+      } else if (tier === 'medium') {
+        mediumCostCount += 1;
+      } else if (tier === 'high') {
         highCostCount += 1;
       }
     }
@@ -365,9 +386,12 @@ export function summarizePortfolioCosts(funds, options = {}) {
   return {
     fundCount: list.length,
     costKnownCount: simpleCount,
+    lowCostCount,
+    mediumCostCount,
     highCostCount,
     totalBalanceYen: Math.round(totalBalanceYen),
     averageCostPct,
+    averageCostTier: classifyCostTier(averageCostPct),
     averageMethod,
     assetClassTotals,
     compoundImpact20y,

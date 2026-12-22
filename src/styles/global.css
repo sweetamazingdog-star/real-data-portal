@@ -807,6 +807,48 @@ tr:hover td {
   background: var(--rdl-secondary-soft);
 }
 
+.cost-low-val {
+  color: #15803d;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-low-cost {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.cost-medium-row td {
+  background: var(--rdl-amber-soft);
+}
+
+.cost-medium-val {
+  color: #b45309;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-medium-cost {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
 .cost-high-row td {
   background: var(--rdl-danger-soft);
 }

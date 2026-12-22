@@ -219,9 +219,9 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       <div class="kpi-sub" id="ni-pdf-avg-sub">読み込みファンドなし</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">高コスト帯（年1.0%以上）件数</div>
-      <div class="kpi-value" id="ni-pdf-high-cnt">0件</div>
-      <div class="kpi-sub" id="ni-pdf-total-bal">合計入力残高 0.0万円</div>
+      <div class="kpi-label">コスト帯の内訳</div>
+      <div class="kpi-value" id="ni-pdf-high-cnt" style="font-size:1.08rem;">年0.50%以上: 0本（うち年1.0%以上: 0本）</div>
+      <div class="kpi-sub" id="ni-pdf-total-bal">低コスト帯 0本 ／ 合計入力残高 0.0万円</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">年0.10%水準比・20年複利の理論コスト影響</div>
@@ -248,7 +248,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   </div>
 
   <p class="notice-box" id="ni-pdf-high-note" style="margin-top:12px;">
-    ※アクティブファンド等は運用方針により年1.0%以上となる場合があります。本表示は一般的なコスト水準の目安であり、個別商品の評価・売買推奨ではありません。
+    ※アクティブファンド等は運用方針により年0.50%〜1.0%以上となる場合があります。本表示は一般的なコスト水準の目安であり、個別商品の評価・売買推奨ではありません。
   </p>
 </details>
 
@@ -641,7 +641,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   } from '../lib/calc-nisa-ideco-core.mjs';
   import {
     ASSET_CLASSES,
-    HIGH_COST_THRESHOLD_PCT,
+    classifyCostTier,
     parseProspectusText,
     summarizePortfolioCosts,
     mapAssetTotalsToRebalanceSlots,
@@ -1039,7 +1039,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     const btnApplyFee = document.getElementById('ni-pdf-apply-fee') as HTMLButtonElement | null;
     const btnApplyReb = document.getElementById('ni-pdf-apply-reb') as HTMLButtonElement | null;
 
-    function getEffectiveRate(row: PdfFundRow): { value: number | null; basis: string; isHigh: boolean } {
+    function getEffectiveRate(row: PdfFundRow): { value: number | null; basis: string; tier: 'unknown' | 'low' | 'medium' | 'high' } {
       const value =
         row.totalExpenseRatioPct !== null && Number.isFinite(row.totalExpenseRatioPct)
           ? row.totalExpenseRatioPct
@@ -1052,8 +1052,14 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
           : row.trustFeePct !== null && Number.isFinite(row.trustFeePct)
             ? '信託報酬'
             : '未検出';
-      const isHigh = value !== null && value >= HIGH_COST_THRESHOLD_PCT;
-      return { value, basis, isHigh };
+      const tier = classifyCostTier(value);
+      return { value, basis, tier };
+    }
+
+    function applyTierTextClass(el: HTMLElement, tier: 'unknown' | 'low' | 'medium' | 'high') {
+      el.classList.toggle('cost-low-val', tier === 'low');
+      el.classList.toggle('cost-medium-val', tier === 'medium');
+      el.classList.toggle('cost-high-val', tier === 'high');
     }
 
     function setPdfMsg(text: string, isError = false) {
@@ -1089,26 +1095,28 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       if (avgLabel) avgLabel.textContent = `平均実効コスト（${summary.averageMethod}）`;
       if (avgVal) {
         avgVal.textContent = summary.averageCostPct === null ? '—' : `${summary.averageCostPct.toFixed(3)}%`;
-        avgVal.classList.toggle('cost-high-val', summary.averageCostPct !== null && summary.averageCostPct >= HIGH_COST_THRESHOLD_PCT);
+        applyTierTextClass(avgVal, summary.averageCostTier);
       }
       if (avgSub) avgSub.textContent = `登録 ${summary.fundCount}件（コスト判明 ${summary.costKnownCount}件）`;
+      const over05Count = summary.mediumCostCount + summary.highCostCount;
       if (highCnt) {
-        highCnt.textContent = `${summary.highCostCount}件`;
-        highCnt.classList.toggle('cost-high-val', summary.highCostCount > 0);
+        highCnt.textContent = `年0.50%以上: ${over05Count}本（うち年1.0%以上: ${summary.highCostCount}本）`;
+        applyTierTextClass(highCnt, summary.highCostCount > 0 ? 'high' : summary.mediumCostCount > 0 ? 'medium' : 'unknown');
       }
-      if (totalBal) totalBal.textContent = `合計入力残高 ${formatMan(summary.totalBalanceYen)}`;
+      if (totalBal) totalBal.textContent = `低コスト帯 ${summary.lowCostCount}本 ／ 合計入力残高 ${formatMan(summary.totalBalanceYen)}`;
 
       if (impactVal && impactSub) {
         const imp = summary.compoundImpact20y;
         if (!imp) {
           impactVal.textContent = '—';
+          applyTierTextClass(impactVal, 'unknown');
           impactSub.textContent = 'コスト入力後に20年試算を表示';
         } else {
           const sign = imp.diffYen >= 0 ? '-' : '+';
           const absYen = Math.abs(imp.diffYen);
           const absPct = Math.abs(imp.diffPct);
           impactVal.textContent = `${sign}${absPct.toFixed(1)}%（${formatMan(absYen)}）`;
-          impactVal.classList.toggle('cost-high-val', imp.avgCostPct >= HIGH_COST_THRESHOLD_PCT);
+          applyTierTextClass(impactVal, classifyCostTier(imp.avgCostPct));
           impactSub.textContent = `元本${formatMan(imp.principalYen)}・年率5%・20年複利で年0.10%水準と比較`;
         }
       }
@@ -1116,11 +1124,19 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
     function updateSingleRowCostCell(row: PdfFundRow, tr: HTMLTableRowElement, costTd: HTMLTableCellElement) {
       const eff = getEffectiveRate(row);
-      tr.classList.toggle('cost-high-row', eff.isHigh);
+      tr.classList.toggle('cost-medium-row', eff.tier === 'medium');
+      tr.classList.toggle('cost-high-row', eff.tier === 'high');
       while (costTd.firstChild) costTd.removeChild(costTd.firstChild);
 
       const valSpan = document.createElement('span');
-      valSpan.className = eff.isHigh ? 'cost-high-val' : 'tabular';
+      valSpan.className =
+        eff.tier === 'high'
+          ? 'cost-high-val'
+          : eff.tier === 'medium'
+            ? 'cost-medium-val'
+            : eff.tier === 'low'
+              ? 'cost-low-val'
+              : 'tabular';
       valSpan.textContent = eff.value === null ? '未検出' : `${eff.value.toFixed(3)}%`;
       costTd.appendChild(valSpan);
 
@@ -1129,7 +1145,19 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       basisSpan.textContent = eff.basis;
       costTd.appendChild(basisSpan);
 
-      if (eff.isHigh) {
+      if (eff.tier === 'low') {
+        const badge = document.createElement('span');
+        badge.className = 'badge-low-cost';
+        badge.style.marginTop = '3px';
+        badge.textContent = '低コスト帯（0.50%未満）';
+        costTd.appendChild(badge);
+      } else if (eff.tier === 'medium') {
+        const badge = document.createElement('span');
+        badge.className = 'badge-medium-cost';
+        badge.style.marginTop = '3px';
+        badge.textContent = '中コスト帯（年0.50%以上）';
+        costTd.appendChild(badge);
+      } else if (eff.tier === 'high') {
         const badge = document.createElement('span');
         badge.className = 'badge-high-cost';
         badge.style.marginTop = '3px';

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  classifyCostTier,
   parseProspectusText,
   summarizePortfolioCosts,
   mapAssetTotalsToRebalanceSlots,
@@ -28,6 +29,7 @@ eMAXIS Slim 全世界株式（オール・カントリー）
   assert.equal(res.totalExpenseRatioPct, 0.07);
   assert.equal(res.effectiveCostRate, 0.07);
   assert.equal(res.costBasis, '総経費率');
+  assert.equal(res.costTier, 'low');
   assert.equal(res.isHighCost, false);
   assert.equal(res.status, 'complete');
 });
@@ -45,6 +47,7 @@ test('parses Nissay domestic equity and J-REIT prospectuses accurately', () => {
   assert.equal(stock.trustFeePct, 0.143);
   assert.equal(stock.totalExpenseRatioPct, 0.14);
   assert.equal(stock.effectiveCostRate, 0.14);
+  assert.equal(stock.costTier, 'low');
   assert.equal(stock.isHighCost, false);
   assert.equal(stock.status, 'complete');
 
@@ -61,6 +64,7 @@ test('parses Nissay domestic equity and J-REIT prospectuses accurately', () => {
   assert.equal(reit.trustFeePct, 0.275);
   assert.equal(reit.totalExpenseRatioPct, 0.28);
   assert.equal(reit.effectiveCostRate, 0.28);
+  assert.equal(reit.costTier, 'low');
   assert.equal(reit.isHighCost, false);
 });
 
@@ -79,11 +83,18 @@ test('parses Sumitomo Mitsui DS style range trust fee and overseas REIT', () => 
   assert.equal(res.trustFeePct, 0.297);
   assert.equal(res.totalExpenseRatioPct, 0.33);
   assert.equal(res.effectiveCostRate, 0.33);
+  assert.equal(res.costTier, 'low');
   assert.equal(res.isHighCost, false);
   assert.equal(res.status, 'complete');
 });
 
-test('detects high-cost band at exact 1.00% boundary and above', () => {
+test('classifies 3-tier cost bands accurately at exact boundaries (0.49 / 0.50 / 0.99 / 1.00 / null)', () => {
+  assert.equal(classifyCostTier(null), 'unknown');
+  assert.equal(classifyCostTier(0.49), 'low');
+  assert.equal(classifyCostTier(0.5), 'medium');
+  assert.equal(classifyCostTier(0.99), 'medium');
+  assert.equal(classifyCostTier(1.0), 'high');
+
   const high = parseProspectusText(
     `サンプルアクティブ投信\n商品分類：追加型投信／海外／株式\n信託報酬 年1.54%（税込）\n総経費率 1.65%`,
     'high.pdf'
@@ -91,7 +102,22 @@ test('detects high-cost band at exact 1.00% boundary and above', () => {
   assert.equal(high.trustFeePct, 1.54);
   assert.equal(high.totalExpenseRatioPct, 1.65);
   assert.equal(high.effectiveCostRate, 1.65);
+  assert.equal(high.costTier, 'high');
   assert.equal(high.isHighCost, true);
+
+  const b049 = parseProspectusText(
+    `境界テスト049\n商品分類：追加型投信／国内／債券\n信託報酬 年0.49%（税込）`,
+    'b049.pdf'
+  );
+  assert.equal(b049.costTier, 'low');
+  assert.equal(b049.isHighCost, false);
+
+  const b050 = parseProspectusText(
+    `境界テスト050\n商品分類：追加型投信／国内／債券\n信託報酬 年0.50%（税込）`,
+    'b050.pdf'
+  );
+  assert.equal(b050.costTier, 'medium');
+  assert.equal(b050.isHighCost, false);
 
   const below = parseProspectusText(
     `境界テスト099\n商品分類：追加型投信／国内／債券\n信託報酬 年0.99%（税込）`,
@@ -99,6 +125,7 @@ test('detects high-cost band at exact 1.00% boundary and above', () => {
   );
   assert.equal(below.effectiveCostRate, 0.99);
   assert.equal(below.costBasis, '信託報酬');
+  assert.equal(below.costTier, 'medium');
   assert.equal(below.isHighCost, false);
 
   const exact = parseProspectusText(
@@ -106,6 +133,7 @@ test('detects high-cost band at exact 1.00% boundary and above', () => {
     'b100.pdf'
   );
   assert.equal(exact.effectiveCostRate, 1.0);
+  assert.equal(exact.costTier, 'high');
   assert.equal(exact.isHighCost, true);
 });
 
@@ -116,6 +144,7 @@ test('safely falls back for empty or scanned-PDF text', () => {
   assert.equal(empty.totalExpenseRatioPct, null);
   assert.equal(empty.effectiveCostRate, null);
   assert.equal(empty.costBasis, '未検出');
+  assert.equal(empty.costTier, 'unknown');
   assert.equal(empty.isHighCost, false);
   assert.equal(empty.status, 'unreadable');
 });
@@ -129,6 +158,9 @@ test('summarizePortfolioCosts computes weighted average, simple average, asset t
   // (0.07*3 + 1.3*1 + 0.1*1) / 5 = 1.61 / 5 = 0.322
   assert.equal(weighted.averageMethod, '残高加重平均');
   assert.equal(weighted.averageCostPct, 0.322);
+  assert.equal(weighted.averageCostTier, 'low');
+  assert.equal(weighted.lowCostCount, 2);
+  assert.equal(weighted.mediumCostCount, 0);
   assert.equal(weighted.highCostCount, 1);
   assert.equal(weighted.totalBalanceYen, 5000000);
   assert.equal(weighted.assetClassTotals['海外株式'], 4000000);
@@ -138,10 +170,14 @@ test('summarizePortfolioCosts computes weighted average, simple average, asset t
 
   const simple = summarizePortfolioCosts([
     { assetClass: '海外株式', trustFeePct: 0.1, totalExpenseRatioPct: null, balanceYen: 0 },
+    { assetClass: 'バランス・その他', trustFeePct: 0.65, totalExpenseRatioPct: null, balanceYen: 0 },
     { assetClass: '国内債券', trustFeePct: 1.5, totalExpenseRatioPct: null, balanceYen: 0 },
   ]);
   assert.equal(simple.averageMethod, '単純平均');
-  assert.equal(simple.averageCostPct, 0.8);
+  assert.equal(simple.averageCostPct, 0.75);
+  assert.equal(simple.averageCostTier, 'medium');
+  assert.equal(simple.lowCostCount, 1);
+  assert.equal(simple.mediumCostCount, 1);
   assert.equal(simple.highCostCount, 1);
 
   assert.equal(calcCompoundCostImpact(null), null);
