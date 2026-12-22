@@ -1042,10 +1042,60 @@ tr:hover td {
   background: var(--rdl-surface-sub);
 }
 
-.alloc-seg-equity { background: #1d4ed8; }
-.alloc-seg-bond { background: #0f766e; }
+.alloc-seg-equity { background: #0f766e; }
+.alloc-seg-bond { background: #2563eb; }
 .alloc-seg-reit { background: #d97706; }
 .alloc-seg-cash { background: #64748b; }
+
+.alloc-donut-layout {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.donut-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-svg-wrap svg {
+  width: 180px;
+  height: 180px;
+  max-width: 100%;
+  display: block;
+}
+
+.chart-panel {
+  margin-top: 14px;
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 12px 14px;
+}
+
+.chart-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.chart-panel-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--rdl-ink);
+}
+
+.svg-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
 .stress-compare {
   display: grid;
@@ -1943,7 +1993,8 @@ tr:hover td {
   .account-cards-grid,
   .account-mode-bar,
   .account-card-fields,
-  .alloc-monthly-strip {
+  .alloc-monthly-strip,
+  .alloc-donut-layout {
     grid-template-columns: 1fr;
   }
   .pr-bar-text {

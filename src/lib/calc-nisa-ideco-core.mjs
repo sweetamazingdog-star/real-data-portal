@@ -1802,3 +1802,120 @@ export function buildObjectiveSummary(params = {}) {
     },
   };
 }
+
+/**
+ * 課税口座（運用益20.315%課税）vs NISA・iDeCo（非課税＋iDeCo所得控除節税累計込み）の年次比較系列
+ * @param {{
+ *   accountMode?: 'nisa' | 'ideco' | 'both',
+ *   currentAge?: number,
+ *   receiveAge?: number,
+ *   annualIncomeYen?: number,
+ *   nisaCurrentYen?: number,
+ *   nisaMonthlyYen?: number,
+ *   idecoCurrentYen?: number,
+ *   idecoMonthlyYen?: number,
+ *   expectedReturnPct?: number,
+ *   trustFeePct?: number,
+ * }} input
+ */
+export function buildTaxAdvantageSeries(input = {}) {
+  const accountMode =
+    input.accountMode === 'nisa' || input.accountMode === 'ideco' ? input.accountMode : 'both';
+  const idecoRule = taxRules.ideco;
+  const nisaRule = taxRules.nisa;
+  const taxRate = nisaRule.capital_gains_tax_rate;
+
+  const currentAge = clamp(Math.round(Number(input.currentAge ?? NISA_IDECO_DEFAULTS.currentAge)), 18, 74);
+  const minRecAge = Math.max(idecoRule.min_receive_age, currentAge + 1);
+  const receiveAge = clamp(
+    Math.round(Number(input.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge)),
+    minRecAge,
+    idecoRule.max_receive_age
+  );
+  const annualIncomeYen = Math.max(0, Math.round(Number(input.annualIncomeYen ?? NISA_IDECO_DEFAULTS.annualIncomeYen)));
+
+  let nisaBalance = accountMode === 'ideco' ? 0 : Math.max(0, Number(input.nisaCurrentYen ?? 0));
+  let idecoBalance = accountMode === 'nisa' ? 0 : Math.max(0, Number(input.idecoCurrentYen ?? 0));
+  const nisaMonthlyInput = accountMode === 'ideco' ? 0 : Math.max(0, Number(input.nisaMonthlyYen ?? 0));
+  const idecoMonthlyInput = accountMode === 'nisa' ? 0 : Math.max(0, Number(input.idecoMonthlyYen ?? 0));
+
+  let nisaBookUsed = clamp(Math.min(nisaBalance, nisaRule.lifetime_limit_yen), 0, nisaRule.lifetime_limit_yen);
+  const nisaMonthlyCap = nisaRule.annual_limit_yen / 12;
+  let principalYen = nisaBalance + idecoBalance;
+
+  const expectedReturnPct = Number(input.expectedReturnPct ?? NISA_IDECO_DEFAULTS.expectedReturnPct);
+  const trustFeePct = Math.max(0, Number(input.trustFeePct ?? NISA_IDECO_DEFAULTS.trustFeePct));
+  const netAnnualReturn = Math.max(-0.99, (expectedReturnPct - trustFeePct) / 100);
+  const monthlyRate = Math.pow(1 + netAnnualReturn, 1 / 12) - 1;
+
+  const yearsToReceive = receiveAge - currentAge;
+  const totalMonths = yearsToReceive * 12;
+  const contribStopAge = Math.min(receiveAge, idecoRule.contribution_max_age);
+  const annualSavingInfo = calcIdecoAnnualTaxSaving(annualIncomeYen, idecoMonthlyInput * 12);
+  let cumIdecoTaxSavingYen = 0;
+
+  const makePoint = (age) => {
+    const gross = Math.max(0, Math.round(nisaBalance + idecoBalance));
+    const prin = Math.max(0, Math.round(principalYen));
+    const gain = Math.max(0, gross - prin);
+    const taxableAccountYen = Math.max(0, Math.round(prin + gain * (1 - taxRate)));
+    const cumSaving = Math.max(0, Math.round(cumIdecoTaxSavingYen));
+    const advantagedTotalYen = gross + cumSaving;
+    const advantageDiffYen = advantagedTotalYen - taxableAccountYen;
+    return {
+      age,
+      principalYen: prin,
+      grossPortfolioYen: gross,
+      taxableAccountYen,
+      cumIdecoTaxSavingYen: cumSaving,
+      advantagedTotalYen,
+      advantageDiffYen,
+    };
+  };
+
+  const points = [makePoint(currentAge)];
+
+  for (let m = 1; m <= totalMonths; m++) {
+    const ageAtStart = currentAge + (m - 1) / 12;
+
+    nisaBalance *= 1 + monthlyRate;
+    idecoBalance *= 1 + monthlyRate;
+
+    const remainingLifetime = Math.max(0, nisaRule.lifetime_limit_yen - nisaBookUsed);
+    const nisaContrib = Math.min(nisaMonthlyInput, nisaMonthlyCap, remainingLifetime);
+    if (nisaContrib > 0) {
+      nisaBalance += nisaContrib;
+      nisaBookUsed += nisaContrib;
+      principalYen += nisaContrib;
+    }
+
+    if (ageAtStart < contribStopAge && idecoMonthlyInput > 0) {
+      idecoBalance += idecoMonthlyInput;
+      principalYen += idecoMonthlyInput;
+      cumIdecoTaxSavingYen += annualSavingInfo.annualSavingYen / 12;
+    }
+
+    if (m % 12 === 0) {
+      points.push(makePoint(currentAge + m / 12));
+    }
+  }
+
+  const finalPoint = points[points.length - 1];
+  const advantagedLabel =
+    accountMode === 'nisa'
+      ? 'NISA（運用益非課税）'
+      : accountMode === 'ideco'
+        ? 'iDeCo（非課税＋所得控除節税）'
+        : 'NISA・iDeCo（非課税＋節税込み）';
+
+  return {
+    accountMode,
+    advantagedLabel,
+    currentAge,
+    receiveAge,
+    yearsToReceive,
+    points,
+    finalPoint,
+    finalAdvantageYen: finalPoint.advantageDiffYen,
+  };
+}

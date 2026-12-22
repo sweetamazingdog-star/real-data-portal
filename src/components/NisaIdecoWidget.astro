@@ -15,6 +15,7 @@ import {
   calculateIdecoNetTaxBenefit,
   estimatePastBenefit,
   buildObjectiveSummary,
+  buildTaxAdvantageSeries,
   formatMonthsAsYearsMonths,
   calcIdecoContributionDuration,
   DEFAULT_IDECO_ANNUAL_FEE_YEN,
@@ -146,6 +147,36 @@ const initObjectiveSummary = buildObjectiveSummary({
   stressSevere: initStress,
   exitComparison: initExit,
 });
+
+const initGrowthSeries = buildTaxAdvantageSeries({
+  accountMode: 'both',
+  currentAge: def.currentAge,
+  receiveAge: def.receiveAge,
+  annualIncomeYen: def.annualIncomeYen,
+  nisaCurrentYen: def.nisaCurrentYen,
+  nisaMonthlyYen: def.nisaMonthlyYen,
+  idecoCurrentYen: def.idecoCurrentYen,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  expectedReturnPct: def.expectedReturnPct,
+  trustFeePct: def.trustFeePct,
+});
+const initDonutR = 64;
+const initDonutCirc = 2 * Math.PI * initDonutR;
+const initDonutDefs = [
+  { key: 'equity', pct: initAlloc.equity, color: '#0f766e' },
+  { key: 'bond', pct: initAlloc.bond, color: '#2563eb' },
+  { key: 'reit', pct: initAlloc.reit, color: '#d97706' },
+  { key: 'cash', pct: initAlloc.cash, color: '#64748b' },
+];
+let initDonutOffset = 0;
+const initDonutSegments = initDonutDefs
+  .filter((s) => s.pct > 0)
+  .map((s) => {
+    const len = (s.pct / 100) * initDonutCirc;
+    const seg = { ...s, len, offset: -initDonutOffset };
+    initDonutOffset += len;
+    return seg;
+  });
 
 const presets = [
   {
@@ -525,22 +556,50 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       <div id="ni-alloc-seg-cash" class="alloc-seg-cash" style={`width:${initAlloc.cash}%;`}></div>
     </div>
 
-    <div class="alloc-monthly-strip" id="ni-alloc-monthly-strip">
-      <div class="alloc-monthly-item">
-        <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-equity"></span><span id="ni-leg-equity">株式 {initAlloc.equity}%</span></div>
-        <div class="alloc-monthly-item-val" id="ni-mo-amt-equity">{formatYen(initPlan.totalsByAsset.equity)}</div>
+    <div class="alloc-donut-layout">
+      <div class="donut-svg-wrap">
+        <svg id="ni-donut-svg" viewBox="0 0 180 180" role="img" aria-label="4資産配分ドーナツチャート">
+          <circle cx="90" cy="90" r={initDonutR} fill="none" stroke="#e2e8f0" stroke-width="24" />
+          <g transform="rotate(-90 90 90)">
+            {initDonutSegments.map((seg) => (
+              <circle
+                cx="90"
+                cy="90"
+                r={initDonutR}
+                fill="none"
+                stroke={seg.color}
+                stroke-width="24"
+                stroke-dasharray={`${seg.len.toFixed(2)} ${initDonutCirc.toFixed(2)}`}
+                stroke-dashoffset={seg.offset.toFixed(2)}
+              />
+            ))}
+          </g>
+          <text x="90" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">
+            想定年率 {initAllocReturnPct.toFixed(1)}%
+          </text>
+          <text x="90" y="104" text-anchor="middle" font-size="10.5" fill="#64748b">
+            4資産加重平均
+          </text>
+        </svg>
       </div>
-      <div class="alloc-monthly-item">
-        <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-bond"></span><span id="ni-leg-bond">債券 {initAlloc.bond}%</span></div>
-        <div class="alloc-monthly-item-val" id="ni-mo-amt-bond">{formatYen(initPlan.totalsByAsset.bond)}</div>
-      </div>
-      <div class="alloc-monthly-item">
-        <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-reit"></span><span id="ni-leg-reit">REIT {initAlloc.reit}%</span></div>
-        <div class="alloc-monthly-item-val" id="ni-mo-amt-reit">{formatYen(initPlan.totalsByAsset.reit)}</div>
-      </div>
-      <div class="alloc-monthly-item">
-        <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-cash"></span><span id="ni-leg-cash">現金 {initAlloc.cash}%</span></div>
-        <div class="alloc-monthly-item-val" id="ni-mo-amt-cash">{formatYen(initPlan.totalsByAsset.cash)}</div>
+
+      <div class="alloc-monthly-strip" id="ni-alloc-monthly-strip" style="margin-top:0;">
+        <div class="alloc-monthly-item">
+          <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-equity"></span><span id="ni-leg-equity">株式 {initAlloc.equity}%</span></div>
+          <div class="alloc-monthly-item-val" id="ni-mo-amt-equity">{formatYen(initPlan.totalsByAsset.equity)}</div>
+        </div>
+        <div class="alloc-monthly-item">
+          <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-bond"></span><span id="ni-leg-bond">債券 {initAlloc.bond}%</span></div>
+          <div class="alloc-monthly-item-val" id="ni-mo-amt-bond">{formatYen(initPlan.totalsByAsset.bond)}</div>
+        </div>
+        <div class="alloc-monthly-item">
+          <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-reit"></span><span id="ni-leg-reit">REIT {initAlloc.reit}%</span></div>
+          <div class="alloc-monthly-item-val" id="ni-mo-amt-reit">{formatYen(initPlan.totalsByAsset.reit)}</div>
+        </div>
+        <div class="alloc-monthly-item">
+          <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-cash"></span><span id="ni-leg-cash">現金 {initAlloc.cash}%</span></div>
+          <div class="alloc-monthly-item-val" id="ni-mo-amt-cash">{formatYen(initPlan.totalsByAsset.cash)}</div>
+        </div>
       </div>
     </div>
 
@@ -661,6 +720,24 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       </div>
     </div>
   </details>
+
+  <div class="chart-panel">
+    <div class="chart-panel-head">
+      <span class="chart-panel-title">課税口座 vs NISA・iDeCo（節税込み）資産成長・お得差額チャート</span>
+      <span class="badge badge-live" id="ni-growth-diff-badge">
+        課税口座比 {initGrowthSeries.finalAdvantageYen >= 0 ? '+' : '-'}{formatMan(Math.abs(initGrowthSeries.finalAdvantageYen))} お得
+      </span>
+    </div>
+    <div class="svg-legend" style="margin-top:0;margin-bottom:6px;">
+      <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span><span id="ni-growth-adv-leg">{initGrowthSeries.advantagedLabel}</span></span>
+      <span class="svg-legend-item"><span class="svg-swatch" style="background:#64748b;"></span>通常課税口座（運用益20.315%課税後）</span>
+      <span class="svg-legend-item"><span class="svg-swatch" style="background:#94a3b8;"></span>拠出元本累計（破線）</span>
+      <span class="svg-legend-item"><span class="svg-swatch" style="background:rgba(15,118,110,0.22);border:1px solid #0f766e;"></span>お得差額ゾーン</span>
+    </div>
+    <div class="svg-chart-wrap">
+      <svg id="ni-growth-svg" viewBox="0 0 760 290" role="img" aria-label="課税口座とNISA・iDeCoの資産成長比較ラインチャート"></svg>
+    </div>
+  </div>
 
   <div class="table-scroll section-gap">
     <table id="ni-acc-table">
@@ -882,6 +959,16 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   <p id="ni-stress-desc" style="margin:8px 0 0;font-size:0.82rem;color:var(--rdl-ink-muted);">
     {initStress.scenarioDescription}（対象資産：{formatMan(initStress.baseAssetsYen)}）
   </p>
+
+  <div class="chart-panel" style="margin-top:10px;">
+    <div class="chart-panel-head">
+      <span class="chart-panel-title">ショック耐性 比較バー（残高ベース）</span>
+      <span class="badge badge-tag">緑帯＝債券・現金クッション防御分</span>
+    </div>
+    <div class="svg-chart-wrap">
+      <svg id="ni-stress-svg" viewBox="0 0 720 176" role="img" aria-label="地政学ショック耐性の比較バーチャート"></svg>
+    </div>
+  </div>
 
   <div class="stress-compare">
     <div class="stress-card is-portfolio">
@@ -1248,6 +1335,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     calculateIdecoNetTaxBenefit,
     estimatePastBenefit,
     buildObjectiveSummary,
+    buildTaxAdvantageSeries,
     formatMonthsAsYearsMonths,
     calcIdecoContributionDuration,
     DEFAULT_IDECO_ANNUAL_FEE_YEN,
@@ -1510,6 +1598,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       if (amtBd) amtBd.textContent = formatYen(plan.totalsByAsset.bond);
       if (amtRt) amtRt.textContent = formatYen(plan.totalsByAsset.reit);
       if (amtCs) amtCs.textContent = formatYen(plan.totalsByAsset.cash);
+      renderDonutSvg(norm, estRet);
 
       const planTbody = $('ni-plan-tbody');
       while (planTbody.firstChild) planTbody.removeChild(planTbody.firstChild);
@@ -1598,6 +1687,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       $('ni-stress-defense').textContent = `債券・現金クッションで 約${formatMan(stress.cushionDefenseYen)} 下落を抑制`;
       const fmtPt = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}pt`;
       $('ni-stress-drift').textContent = `ショック後の比率ズレ目安：株式 ${fmtPt(stress.allocationDriftPt.equity)} ／ 債券 ${fmtPt(stress.allocationDriftPt.bond)} ／ REIT ${fmtPt(stress.allocationDriftPt.reit)} ／ 現金 ${fmtPt(stress.allocationDriftPt.cash)}`;
+      renderStressBarSvg(stress);
 
       const stressSevere =
         activeStressScenario === 'severe'
@@ -1926,6 +2016,19 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       $('ni-cf-nisa-end').textContent = cf.nisaDepletionAge ? `${cf.nisaDepletionAge}歳枯渇` : formatMan(cf.finalNisaBalanceYen);
       $('ni-cf-nisa-sub').textContent = cf.nisaDepletionAge ? '取り崩し月額の見直し推奨' : '95歳時点でも残高維持';
       renderCashflowSvg(cf.points);
+      const growthSeries = buildTaxAdvantageSeries({
+        accountMode,
+        currentAge: currentAgeVal,
+        receiveAge: receiveAgeVal,
+        annualIncomeYen: num('ni-income-man', 700) * 10000,
+        nisaCurrentYen: effNisaBalYen,
+        nisaMonthlyYen: effNisaMonthlyYen,
+        idecoCurrentYen: effIdecoBalYen,
+        idecoMonthlyYen: effIdecoMonthlyYen,
+        expectedReturnPct: retPctVal,
+        trustFeePct: feePctVal,
+      });
+      renderGrowthAdvantageSvg(growthSeries);
       const { norm, stressSevere } = renderAllocationAndStress(acc, {
         effNisaBalYen,
         effIdecoBalYen,
@@ -2019,6 +2122,291 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
           actionsList.appendChild(li);
         });
       }
+    }
+
+    function renderDonutSvg(
+      norm: { equity: number; bond: number; reit: number; cash: number },
+      estRetPct: number
+    ) {
+      const svg = document.getElementById('ni-donut-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const r = 64;
+      const circ = 2 * Math.PI * r;
+      svg.appendChild(make('circle', { cx: 90, cy: 90, r, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 24 }));
+      const g = make('g', { transform: 'rotate(-90 90 90)' });
+      const segs = [
+        { pct: norm.equity, color: '#0f766e' },
+        { pct: norm.bond, color: '#2563eb' },
+        { pct: norm.reit, color: '#d97706' },
+        { pct: norm.cash, color: '#64748b' },
+      ];
+      let offset = 0;
+      segs.forEach((s) => {
+        if (s.pct <= 0) return;
+        const len = (s.pct / 100) * circ;
+        g.appendChild(
+          make('circle', {
+            cx: 90,
+            cy: 90,
+            r,
+            fill: 'none',
+            stroke: s.color,
+            'stroke-width': 24,
+            'stroke-dasharray': `${len.toFixed(2)} ${circ.toFixed(2)}`,
+            'stroke-dashoffset': (-offset).toFixed(2),
+          })
+        );
+        offset += len;
+      });
+      svg.appendChild(g);
+
+      const t1 = make('text', {
+        x: 90,
+        y: 85,
+        'text-anchor': 'middle',
+        'font-size': 14,
+        'font-weight': 800,
+        fill: '#0f172a',
+      });
+      t1.textContent = `想定年率 ${estRetPct.toFixed(1)}%`;
+      svg.appendChild(t1);
+
+      const t2 = make('text', {
+        x: 90,
+        y: 104,
+        'text-anchor': 'middle',
+        'font-size': 10.5,
+        fill: '#64748b',
+      });
+      t2.textContent = '4資産加重平均';
+      svg.appendChild(t2);
+    }
+
+    function renderGrowthAdvantageSvg(series: ReturnType<typeof buildTaxAdvantageSeries>) {
+      const leg = document.getElementById('ni-growth-adv-leg');
+      if (leg) leg.textContent = series.advantagedLabel;
+      const badge = document.getElementById('ni-growth-diff-badge');
+      const sign = series.finalAdvantageYen >= 0 ? '+' : '-';
+      const diffText = `課税口座比 ${sign}${formatMan(Math.abs(series.finalAdvantageYen))} お得`;
+      if (badge) badge.textContent = series.finalAdvantageYen >= 0 ? diffText : `課税口座比 ${formatMan(series.finalAdvantageYen)}`;
+
+      const svg = document.getElementById('ni-growth-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const svgW = 760;
+      const svgH = 290;
+      const padL = 62;
+      const padR = 24;
+      const padT = 26;
+      const padB = 38;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const pts = series.points;
+      const rawMax = Math.max(
+        1000000,
+        ...pts.map((p) => Math.max(p.advantagedTotalYen, p.taxableAccountYen, p.principalYen))
+      );
+      const yMax = Math.ceil(rawMax / 500000) * 500000;
+      const xAt = (i: number) => padL + (pts.length > 1 ? (i / (pts.length - 1)) * plotW : 0);
+      const yAt = (v: number) => padT + plotH - (Math.max(0, v) / yMax) * plotH;
+
+      for (const r of [0, 0.25, 0.5, 0.75, 1]) {
+        const val = yMax * r;
+        const y = yAt(val);
+        svg.appendChild(make('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: '#e2e8f0', 'stroke-width': 1 }));
+        const t = make('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#64748b' });
+        t.textContent = `${Math.round(val / 10000).toLocaleString('ja-JP')}万`;
+        svg.appendChild(t);
+      }
+
+      const toLine = (getter: (p: (typeof pts)[number]) => number) =>
+        pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(getter(p)).toFixed(1)}`).join(' ');
+
+      // お得差額ゾーン（半透明グリーン塗りつぶし）
+      const upper = pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.advantagedTotalYen).toFixed(1)}`);
+      const lower = [...pts].reverse().map((p, ri) => {
+        const i = pts.length - 1 - ri;
+        return `${xAt(i).toFixed(1)},${yAt(p.taxableAccountYen).toFixed(1)}`;
+      });
+      svg.appendChild(
+        make('polygon', {
+          points: `${upper.join(' ')} ${lower.join(' ')}`,
+          fill: 'rgba(15, 118, 110, 0.16)',
+          stroke: 'none',
+        })
+      );
+
+      // 元本累計（破線）
+      svg.appendChild(
+        make('path', {
+          d: toLine((p) => p.principalYen),
+          fill: 'none',
+          stroke: '#94a3b8',
+          'stroke-width': 2,
+          'stroke-dasharray': '5 4',
+        })
+      );
+
+      // 通常課税口座（実線）
+      svg.appendChild(
+        make('path', {
+          d: toLine((p) => p.taxableAccountYen),
+          fill: 'none',
+          stroke: '#64748b',
+          'stroke-width': 2.5,
+        })
+      );
+
+      // NISA・iDeCo節税込み（ティール太線）
+      svg.appendChild(
+        make('path', {
+          d: toLine((p) => p.advantagedTotalYen),
+          fill: 'none',
+          stroke: '#0f766e',
+          'stroke-width': 3.5,
+        })
+      );
+
+      // X軸ラベル
+      pts.forEach((p, i) => {
+        const isEdge = i === 0 || i === pts.length - 1;
+        const step = pts.length > 25 ? 10 : 5;
+        if (isEdge || p.age % step === 0) {
+          const tx = make('text', {
+            x: xAt(i),
+            y: svgH - 14,
+            'text-anchor': i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle',
+            'font-size': 10.5,
+            fill: '#475569',
+          });
+          tx.textContent = `${p.age}歳`;
+          svg.appendChild(tx);
+        }
+      });
+
+      // 最終年齢地点のマーカー＆コールアウト（右端内に収める）
+      const lastIdx = pts.length - 1;
+      const lastP = pts[lastIdx];
+      const lx = xAt(lastIdx);
+      const lyAdv = yAt(lastP.advantagedTotalYen);
+      const lyTax = yAt(lastP.taxableAccountYen);
+      svg.appendChild(make('circle', { cx: lx, cy: lyAdv, r: 4.5, fill: '#0f766e', stroke: '#ffffff', 'stroke-width': 1.5 }));
+      svg.appendChild(make('circle', { cx: lx, cy: lyTax, r: 4, fill: '#64748b', stroke: '#ffffff', 'stroke-width': 1.5 }));
+
+      const callText = series.finalAdvantageYen >= 0 ? diffText : `差額 ${formatMan(series.finalAdvantageYen)}`;
+      const boxW = Math.min(240, Math.max(156, callText.length * 10 + 18));
+      const boxX = Math.max(padL + 6, lx - boxW - 8);
+      const boxY = Math.max(6, Math.min(padT + plotH - 32, lyAdv - 12));
+      svg.appendChild(
+        make('rect', {
+          x: boxX,
+          y: boxY,
+          width: boxW,
+          height: 24,
+          rx: 6,
+          fill: '#0f766e',
+        })
+      );
+      const ct = make('text', {
+        x: boxX + boxW / 2,
+        y: boxY + 16,
+        'text-anchor': 'middle',
+        'font-size': 11,
+        'font-weight': 700,
+        fill: '#ffffff',
+      });
+      ct.textContent = callText;
+      svg.appendChild(ct);
+    }
+
+    function renderStressBarSvg(stress: ReturnType<typeof simulateGeopoliticalStress>) {
+      const svg = document.getElementById('ni-stress-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const barX = 166;
+      const maxBarW = 410;
+      const base = Math.max(1, stress.baseAssetsYen);
+      const scale = (v: number) => Math.max(0, Math.min(maxBarW, (v / base) * maxBarW));
+      const portW = stress.baseAssetsYen > 0 ? scale(stress.portfolioAfterYen) : 0;
+      const eqW = stress.baseAssetsYen > 0 ? scale(stress.equity100AfterYen) : 0;
+      const baseW = stress.baseAssetsYen > 0 ? maxBarW : 0;
+      const rows = [
+        { label: 'ショック前（100%）', y: 26, val: stress.baseAssetsYen },
+        { label: 'あなたの配分（後）', y: 78, val: stress.portfolioAfterYen },
+        { label: '株式100%（後）', y: 130, val: stress.equity100AfterYen },
+      ];
+
+      rows.forEach((row, idx) => {
+        const lbl = make('text', {
+          x: barX - 10,
+          y: row.y + 18,
+          'text-anchor': 'end',
+          'font-size': 12,
+          'font-weight': 700,
+          fill: '#334155',
+        });
+        lbl.textContent = row.label;
+        svg.appendChild(lbl);
+
+        // 背景トラック
+        svg.appendChild(make('rect', { x: barX, y: row.y, width: maxBarW, height: 26, rx: 6, fill: '#e2e8f0' }));
+
+        if (idx === 0 && baseW > 0) {
+          svg.appendChild(make('rect', { x: barX, y: row.y, width: baseW, height: 26, rx: 6, fill: '#94a3b8' }));
+        } else if (idx === 1 && portW > 0) {
+          const coreW = Math.min(portW, eqW);
+          const cushionW = Math.max(0, portW - coreW);
+          svg.appendChild(make('rect', { x: barX, y: row.y, width: coreW, height: 26, rx: cushionW > 0 ? 0 : 6, fill: '#1d4ed8' }));
+          if (cushionW > 0) {
+            svg.appendChild(make('rect', { x: barX + coreW, y: row.y, width: cushionW, height: 26, rx: 0, fill: '#15803d' }));
+            const cText = make('text', {
+              x: barX + coreW + cushionW / 2,
+              y: row.y - 6,
+              'text-anchor': 'middle',
+              'font-size': 10.5,
+              'font-weight': 800,
+              fill: '#15803d',
+            });
+            cText.textContent = `＋${formatMan(stress.cushionDefenseYen)} 防御`;
+            svg.appendChild(cText);
+          }
+        } else if (idx === 2 && eqW > 0) {
+          svg.appendChild(make('rect', { x: barX, y: row.y, width: eqW, height: 26, rx: 6, fill: '#dc2626' }));
+        }
+
+        const vText = make('text', {
+          x: barX + maxBarW + 10,
+          y: row.y + 18,
+          'text-anchor': 'start',
+          'font-size': 12,
+          'font-weight': 700,
+          fill: idx === 2 ? '#b91c1c' : idx === 1 ? '#1e40af' : '#334155',
+        });
+        vText.textContent = formatMan(row.val);
+        svg.appendChild(vText);
+      });
     }
 
     function renderIdecoTierAndNetBenefit(

@@ -24,6 +24,7 @@ import {
   calculateIdecoNetTaxBenefit,
   estimatePastBenefit,
   buildObjectiveSummary,
+  buildTaxAdvantageSeries,
   taxRules,
 } from '../src/lib/calc-nisa-ideco-core.mjs';
 
@@ -720,4 +721,35 @@ test('estimatePastBenefit calculates historical principal, gain, and tax savings
   const sumFresh = buildObjectiveSummary({ accountMode: 'both', pastBenefit: fresh });
   assert.equal(sumFresh.decisionPillars.gain.past.hasPastRecord, false);
   assert.equal(sumFresh.decisionPillars.gain.past.totalGainLabel, 'これからスタート');
+});
+
+test('buildTaxAdvantageSeries produces monotonic principal and tax advantage across all 3 modes', () => {
+  for (const mode of ['nisa', 'ideco', 'both']) {
+    const s = buildTaxAdvantageSeries({
+      accountMode: mode,
+      currentAge: 42,
+      receiveAge: 65,
+      annualIncomeYen: 7000000,
+      nisaCurrentYen: 3000000,
+      nisaMonthlyYen: 50000,
+      idecoCurrentYen: 1500000,
+      idecoMonthlyYen: 23000,
+      expectedReturnPct: 5.0,
+      trustFeePct: 0.1,
+    });
+    assert.equal(s.points.length, 24);
+    assert.equal(s.points[0].age, 42);
+    assert.equal(s.points[s.points.length - 1].age, 65);
+    assert.ok(s.finalPoint.advantagedTotalYen > s.finalPoint.taxableAccountYen, `${mode}: advantaged should beat taxable`);
+    assert.ok(s.finalAdvantageYen > 0);
+    for (let i = 0; i < s.points.length; i++) {
+      const p = s.points[i];
+      assert.ok(Number.isFinite(p.principalYen) && p.principalYen >= 0);
+      assert.ok(Number.isFinite(p.taxableAccountYen) && p.taxableAccountYen >= 0);
+      assert.ok(Number.isFinite(p.advantagedTotalYen) && p.advantagedTotalYen >= 0);
+      if (i > 0) {
+        assert.ok(p.principalYen >= s.points[i - 1].principalYen);
+      }
+    }
+  }
 });
