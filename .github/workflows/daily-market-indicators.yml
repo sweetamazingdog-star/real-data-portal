@@ -1,0 +1,89 @@
+name: Daily Market Indicators Refresh & Deploy
+
+on:
+  schedule:
+    # 平日毎日 22:00 UTC（日本時間 火〜土 07:00・米国市場クローズ後）
+    - cron: '0 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-market-indicators-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-market-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Fetch latest FRED market indicators
+        id: fetch_market
+        run: |
+          python scripts/update_market_indicators.py
+          if git diff --quiet data/market_indicators/latest.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install, test, and build static site
+        if: steps.fetch_market.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://real-data-portal.pages.dev' }}
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Commit verified latest.json with [skip ci]
+        if: steps.fetch_market.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market_indicators/latest.json
+          git commit -m "chore(market): update daily FRED market indicators [skip ci]"
+          git push origin HEAD:main
+
+      - name: Check Cloudflare Pages credentials
+        id: cf_check
+        if: steps.fetch_market.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Cloudflare credentials are not configured; skipping Pages deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: (steps.fetch_market.outputs.changed == 'true' || github.event_name == 'workflow_dispatch') && steps.cf_check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'real-data-portal' }}

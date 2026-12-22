@@ -1097,3 +1097,17 @@ export function simulateGeopoliticalStress(params) {
     allocationDriftPt,
   };
 }
+
+/**
+ * VIX指数（恐怖指数）の水準自動判定
+ * @param {number|null|undefined} vix
+ * @returns {{ status: 'unknown'|'normal'|'caution'|'shock', label: string }}
+ */
+export function classifyVixStatus(vix) {
+  if (vix === null || vix === undefined || !Number.isFinite(vix)) {
+    return { status: 'unknown', label: '取得中' };
+  }
+  if (vix < 20) return { status: 'normal', label: '平常水準' };
+  if (vix < 30) return { status: 'caution', label: '警戒水準' };
+  return { status: 'shock', label: 'ショック水準' };
+}

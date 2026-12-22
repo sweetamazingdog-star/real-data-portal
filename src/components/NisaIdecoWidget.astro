@@ -10,10 +10,12 @@ import {
   estimatePortfolioExpectedReturn,
   buildMonthlyAllocationPlan,
   simulateGeopoliticalStress,
+  classifyVixStatus,
   taxRules,
   formatMan,
   formatYen,
 } from '../lib/calc-nisa-ideco';
+import marketIndicators from '../../data/market_indicators/latest.json';
 
 const def = NISA_IDECO_DEFAULTS;
 const initAcc = simulateAccumulation({
@@ -56,6 +58,16 @@ const initStress = simulateGeopoliticalStress({
   allocation: initAlloc,
   scenario: 'severe',
 });
+const mkt = marketIndicators.indicators;
+const vixBadgeInfo = classifyVixStatus(mkt.vix.value);
+const vixBadgeClass =
+  vixBadgeInfo.status === 'shock'
+    ? 'vix-badge-shock'
+    : vixBadgeInfo.status === 'caution'
+      ? 'vix-badge-caution'
+      : 'vix-badge-normal';
+const fmtDelta = (d: number, unit: string) =>
+  `${d > 0 ? '+' : ''}${d.toFixed(2)}${unit}`;
 const initCf = simulateRetirementCashflow({
   receiveAge: initAcc.receiveAge,
   endAge: def.endAge,
@@ -555,6 +567,45 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       ? `目標の現金配分（月 ${formatYen(initPlan.recommendedCashMonthlyYen)}）を手元預金で確保できています。`
       : `目標現金配分は月 ${formatYen(initPlan.recommendedCashMonthlyYen)} です（手元現金が月 ${formatYen(-initPlan.cashGapYen)} 不足目安）。口座手数料回避のため現金枠は預金での確保が一般的です。`}
   </p>
+
+  <!-- 現在の市場リスク温度計（FRED公式・平日毎日自動更新・外部通信ゼロ） -->
+  <hr class="vision-divider" />
+  <div class="market-thermo" id="ni-market-thermo">
+    <div class="market-thermo-head">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:0.94rem;">現在の市場リスク温度計（自動更新）</strong>
+        <span class={`badge ${vixBadgeClass}`}>VIX：{vixBadgeInfo.label}</span>
+      </div>
+      <span class="market-thermo-meta">
+        基準日: {marketIndicators.as_of_date} ／ 出典: {marketIndicators.source} 平日毎日自動更新
+      </span>
+    </div>
+    <div class="grid-4">
+      <div class="market-card">
+        <div class="kpi-label">{mkt.vix.label}</div>
+        <div class="kpi-value" style="font-size:1.25rem;">{mkt.vix.value.toFixed(2)}</div>
+        <div class="market-delta">前日比 {fmtDelta(mkt.vix.delta, '')}（{mkt.vix.date}）</div>
+      </div>
+      <div class="market-card">
+        <div class="kpi-label">{mkt.us10y.label}</div>
+        <div class="kpi-value" style="font-size:1.25rem;">{mkt.us10y.value.toFixed(2)}{mkt.us10y.unit}</div>
+        <div class="market-delta">前日比 {fmtDelta(mkt.us10y.delta, mkt.us10y.unit)}（{mkt.us10y.date}）</div>
+      </div>
+      <div class="market-card">
+        <div class="kpi-label">{mkt.wti.label}</div>
+        <div class="kpi-value" style="font-size:1.25rem;">{mkt.wti.value.toFixed(2)}{mkt.wti.unit}</div>
+        <div class="market-delta">前日比 {fmtDelta(mkt.wti.delta, mkt.wti.unit)}（{mkt.wti.date}）</div>
+      </div>
+      <div class="market-card">
+        <div class="kpi-label">{mkt.usdjpy.label}</div>
+        <div class="kpi-value" style="font-size:1.25rem;">{mkt.usdjpy.value.toFixed(2)}{mkt.usdjpy.unit}</div>
+        <div class="market-delta">前日比 {fmtDelta(mkt.usdjpy.delta, mkt.usdjpy.unit)}（{mkt.usdjpy.date}）</div>
+      </div>
+    </div>
+    <p style="margin:8px 0 0;font-size:0.74rem;color:var(--rdl-ink-subtle);">
+      ※現在の市場温度を把握するための客観的な参考指標であり、特定の売買タイミングや投資判断を示すものではありません（ページ閲覧時の外部API通信ゼロ）。
+    </p>
+  </div>
 
   <!-- 地政学ショック・ストレステスト -->
   <hr class="vision-divider" />

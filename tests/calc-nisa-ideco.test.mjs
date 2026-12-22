@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   calcRetirementDeduction,
   calcRetirementTax,
@@ -12,6 +15,7 @@ import {
   estimatePortfolioExpectedReturn,
   buildMonthlyAllocationPlan,
   simulateGeopoliticalStress,
+  classifyVixStatus,
   taxRules,
 } from '../src/lib/calc-nisa-ideco-core.mjs';
 
@@ -262,4 +266,31 @@ test('simulateGeopoliticalStress computes cushion defense, stagflation bond drop
   assert.equal(zero.portfolioLossYen, 0);
   assert.equal(zero.cushionDefenseYen, 0);
   assert.ok(Number.isFinite(zero.portfolioDrawdownPct));
+});
+
+test('classifyVixStatus classifies exact boundary values accurately', () => {
+  assert.equal(classifyVixStatus(null).status, 'unknown');
+  assert.equal(classifyVixStatus(19.99).status, 'normal');
+  assert.equal(classifyVixStatus(20.0).status, 'caution');
+  assert.equal(classifyVixStatus(29.99).status, 'caution');
+  assert.equal(classifyVixStatus(30.0).status, 'shock');
+});
+
+test('data/market_indicators/latest.json has valid schema for all 4 FRED indicators', () => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const jsonPath = path.resolve(__dirname, '../data/market_indicators/latest.json');
+  const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+
+  assert.match(data.as_of_date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(typeof data.source === 'string' && data.source.includes('FRED'));
+  assert.ok(['normal', 'caution', 'shock', 'unknown'].includes(data.vix_status));
+
+  for (const key of ['vix', 'us10y', 'wti', 'usdjpy']) {
+    const item = data.indicators[key];
+    assert.ok(item, `missing indicator ${key}`);
+    assert.ok(Number.isFinite(item.value), `${key}.value must be finite`);
+    assert.ok(Number.isFinite(item.delta), `${key}.delta must be finite`);
+    assert.match(item.date, /^\d{4}-\d{2}-\d{2}$/, `${key}.date must be YYYY-MM-DD`);
+    assert.match(item.source_url, /^https:\/\/fred\.stlouisfed\.org\//, `${key}.source_url must be FRED`);
+  }
 });
