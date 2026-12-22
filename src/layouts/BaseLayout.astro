@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import { SITE_CONFIG } from '../config/site';
 import { PORTAL_TOOLS } from '../config/tools';
-import { hasAnyActiveAffiliate } from '../config/affiliates';
 import { DATASET_META } from '../lib/dataset';
 
 interface Props {
@@ -26,7 +25,6 @@ const pathPart = canonicalPath ?? Astro.url.pathname;
 const normalizedPath = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
 const canonicalUrl = `${siteOrigin}${normalizedPath}`;
 const currentPath = Astro.url.pathname;
-const showPrHeaderNote = hasAnyActiveAffiliate();
 const modeLabel =
   DATASET_META.data_source_mode === 'live_api'
     ? '公的APIライブ取得データ'
@@ -83,13 +81,14 @@ const modeLabel =
       </div>
     </header>
 
+    <div class="pr-bar" role="note" aria-label="広告表記">
+      <div class="container">
+        <p class="pr-bar-text">PR｜本サイトはアフィリエイト広告（プロモーション）を利用しています。</p>
+      </div>
+    </div>
+
     <main class="site-main">
       <div class="container">
-        {showPrHeaderNote && (
-          <p style="margin:0 0 12px;font-size:0.75rem;color:var(--rdl-ink-subtle);">
-            ※当サイト内の一部紹介リンクにはアフィリエイト広告（PR）が含まれます。
-          </p>
-        )}
         <slot />
       </div>
     </main>

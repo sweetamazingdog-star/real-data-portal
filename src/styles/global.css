@@ -149,6 +149,20 @@ a:hover {
   color: var(--rdl-primary);
 }
 
+/* PR Disclosure Bar */
+.pr-bar {
+  background: var(--rdl-surface-sub);
+  border-bottom: 1px solid var(--rdl-border);
+}
+
+.pr-bar-text {
+  margin: 0;
+  padding: 6px 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--rdl-ink-muted);
+}
+
 /* Main */
 .site-main {
   flex: 1;
@@ -593,6 +607,10 @@ tr:hover td {
   .controls-grid,
   .grid-4 {
     grid-template-columns: 1fr;
+  }
+  .pr-bar-text {
+    padding: 5px 0;
+    font-size: 0.72rem;
   }
   .site-main {
     padding-top: 18px;
