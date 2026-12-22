@@ -39,16 +39,16 @@ export const PORTAL_TOOLS: PortalTool[] = [
   {
     id: 'nisa-ideco-exit',
     slug: 'nisa-ideco-exit',
-    href: '/tools/#nisa-ideco',
+    href: '/tools/nisa-ideco-exit/',
     shortTitle: 'NISA・iDeCo 出口試算',
-    title: 'NISA・iDeCo 積立〜出口受取税制 一気通貫シミュレーター',
+    title: 'NISA・iDeCo 積立・リバランス〜出口税制 一気通貫シミュレーター',
     category: '資産形成・老後税制',
-    status: 'planned',
-    statusLabel: '設計中（第2弾）',
+    status: 'live',
+    statusLabel: '公開中',
     summary:
-      '積立期の所得控除メリットだけでなく、退職所得控除・公的年金等控除・5年/10年ルール重複制限まで織り込んで、一時金・年金・併用受取の手取り最大化ルートを自動試算する予定です。',
+      '積立期の名目・実質残高と所得控除節税、売却ゼロのノーセル・リバランス配分、令和7年度改正の10年ルールを含むiDeCo出口3パターン（一時金・年金・併用）とNISA取り崩しキャッシュフローを一気通貫で自動試算します。',
     targetAudience: '新NISA・iDeCoを活用中の30〜60代会社員・個人事業主',
-    dataSources: ['国税庁 公表税率・控除ルール', '金融庁 制度公開情報', '公的統計モデル'],
+    dataSources: ['国税庁 公表税率・退職/年金控除ルール', '金融庁 NISA制度公開情報', '厚生労働省 iDeCo制度情報'],
     accentColor: '#0f766e',
   },
 ];

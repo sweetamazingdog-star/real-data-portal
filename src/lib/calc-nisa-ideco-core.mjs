@@ -1,0 +1,826 @@
+import {
+  taxRules,
+  calcEmploymentIncomeDeduction,
+  calcBracketDeduction,
+  calcIncomeTax,
+  formatMan,
+  formatYen,
+} from './calc-disposable-core.mjs';
+
+export { taxRules, formatMan, formatYen };
+
+export const NISA_IDECO_DEFAULTS = {
+  currentAge: 42,
+  receiveAge: 65,
+  annualIncomeYen: 7000000,
+  nisaCurrentYen: 3000000,
+  nisaMonthlyYen: 50000,
+  idecoCurrentYen: 1500000,
+  idecoMonthlyYen: 23000,
+  idecoCurrentYears: 5,
+  corpRetirementYen: 15000000,
+  corpReceiveAge: 60,
+  corpServiceYears: 30,
+  annualPublicPensionYen: 1800000,
+  publicPensionStartAge: 65,
+  expectedReturnPct: 5.0,
+  trustFeePct: 0.1,
+  inflationPct: 2.0,
+  annuityYears: taxRules.ideco.default_annuity_years,
+  nisaWithdrawalMode: 'rate',
+  nisaWithdrawalRatePct: taxRules.nisa.default_safe_withdrawal_rate * 100,
+  nisaWithdrawalMonthlyYen: 100000,
+  postRetirementReturnPct: 3.0,
+  endAge: 95,
+  rebalanceMonthlyBudgetYen: 73000,
+  rebalanceCategories: [
+    { name: '全世界株式（インデックス）', currentYen: 3600000, targetPct: 70 },
+    { name: '国内債券・個人向け国債', currentYen: 500000, targetPct: 15 },
+    { name: '先進国債券（為替ヘッジ）', currentYen: 200000, targetPct: 5 },
+    { name: '現金・生活防衛予備費', currentYen: 200000, targetPct: 10 },
+  ],
+};
+
+function clamp(value, min, max) {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, value));
+}
+
+function evalBracketTable(amount, table) {
+  for (const row of table) {
+    if (amount <= row.max) {
+      if (row.type === 'fixed') return row.value;
+      return Math.max(0, amount * row.rate + row.offset);
+    }
+  }
+  const last = table[table.length - 1];
+  return last.type === 'fixed' ? last.value : Math.max(0, amount * last.rate + last.offset);
+}
+
+/**
+ * 退職所得控除（最低保証あり・1年未満の端数切上げ）
+ * @param {number} years
+ * @returns {number}
+ */
+export function calcRetirementDeduction(years) {
+  if (!Number.isFinite(years) || years <= 0) return 0;
+  const rt = taxRules.retirement_income_tax;
+  const y = Math.ceil(years);
+  if (y <= rt.threshold_years) {
+    return Math.max(rt.min_deduction_yen, y * rt.per_year_up_to_20_yen);
+  }
+  return rt.base_over_20_yen + (y - rt.threshold_years) * rt.per_year_over_20_yen;
+}
+
+/**
+ * 重複調整で差し引く基礎控除相当額（下限保証なし）
+ * @param {number} years
+ * @returns {number}
+ */
+export function calcOverlapDeduction(years) {
+  if (!Number.isFinite(years) || years <= 0) return 0;
+  const rt = taxRules.retirement_income_tax;
+  const y = Math.ceil(years);
+  if (y <= rt.threshold_years) {
+    return y * rt.per_year_up_to_20_yen;
+  }
+  return rt.base_over_20_yen + (y - rt.threshold_years) * rt.per_year_over_20_yen;
+}
+
+/**
+ * 先行退職金が控除額未満だった場合のみなし使用年数
+ * @param {number} amountYen
+ * @param {number} maxYears
+ * @returns {number}
+ */
+export function calcUsedYearsFromAmount(amountYen, maxYears) {
+  if (!Number.isFinite(amountYen) || amountYen <= 0 || !Number.isFinite(maxYears) || maxYears <= 0) {
+    return 0;
+  }
+  const rt = taxRules.retirement_income_tax;
+  let used;
+  if (amountYen <= rt.base_over_20_yen) {
+    used = Math.floor(amountYen / rt.per_year_up_to_20_yen);
+  } else {
+    used = rt.threshold_years + Math.floor((amountYen - rt.base_over_20_yen) / rt.per_year_over_20_yen);
+  }
+  return Math.max(0, Math.min(Math.ceil(maxYears), used));
+}
+
+/**
+ * 退職所得の分離課税（所得税＋復興特別所得税＋住民税10%・均等割加算なし）
+ * @param {number} grossYen
+ * @param {number} deductionYen
+ * @param {{ isShortService?: boolean }} [options]
+ */
+export function calcRetirementTax(grossYen, deductionYen, options = {}) {
+  const gross = Math.max(0, Math.round(grossYen || 0));
+  const deduction = Math.max(0, Math.round(deductionYen || 0));
+  const rt = taxRules.retirement_income_tax;
+  const excess = Math.max(0, gross - deduction);
+  const isShortService = Boolean(options.isShortService);
+
+  let taxableRaw;
+  if (isShortService && excess > rt.short_service_half_cap_yen) {
+    taxableRaw =
+      rt.short_service_half_cap_yen * rt.half_taxation_multiplier +
+      (excess - rt.short_service_half_cap_yen);
+  } else {
+    taxableRaw = excess * rt.half_taxation_multiplier;
+  }
+
+  const unit = rt.taxable_rounding_unit_yen;
+  const taxableYen = Math.floor(taxableRaw / unit) * unit;
+  const incomeTaxYen = calcIncomeTax(taxableYen);
+  const residentTaxYen = Math.floor(taxableYen * taxRules.resident_tax_rate);
+  const totalTaxYen = incomeTaxYen + residentTaxYen;
+
+  return {
+    grossYen: gross,
+    deductionYen: deduction,
+    taxableYen,
+    incomeTaxYen,
+    residentTaxYen,
+    totalTaxYen,
+    netYen: gross - totalTaxYen,
+  };
+}
+
+/**
+ * 公的年金等控除額（current.json テーブル駆動）
+ * @param {number} annualPensionRevenueYen
+ * @param {number} age
+ * @returns {number}
+ */
+export function calcPublicPensionDeduction(annualPensionRevenueYen, age) {
+  const rev = Math.max(0, annualPensionRevenueYen || 0);
+  if (rev <= 0) return 0;
+  const pp = taxRules.public_pension_deduction;
+  const table = age >= pp.age_threshold ? pp.age_65_plus : pp.under_65;
+  return Math.min(rev, Math.round(evalBracketTable(rev, table)));
+}
+
+/**
+ * 公的年金＋iDeCo年金合算の年税額概算（基礎控除のみ反映した標準単身モデル）
+ * @param {number} annualPensionRevenueYen
+ * @param {number} age
+ */
+export function calcAnnualPensionTax(annualPensionRevenueYen, age) {
+  const rev = Math.max(0, Math.round(annualPensionRevenueYen || 0));
+  if (rev <= 0) {
+    return {
+      incomeTaxYen: 0,
+      residentTaxYen: 0,
+      totalTaxYen: 0,
+      pensionDeductionYen: 0,
+      pensionIncomeYen: 0,
+    };
+  }
+  const pensionDeductionYen = calcPublicPensionDeduction(rev, age);
+  const pensionIncomeYen = Math.max(0, rev - pensionDeductionYen);
+
+  const basicIt = calcBracketDeduction(pensionIncomeYen, taxRules.basic_deduction_income_tax_brackets);
+  const taxableIt = Math.max(0, pensionIncomeYen - basicIt);
+  const incomeTaxYen = calcIncomeTax(taxableIt);
+
+  const basicRt = calcBracketDeduction(pensionIncomeYen, taxRules.basic_deduction_resident_tax_brackets);
+  const taxableRt = Math.max(0, pensionIncomeYen - basicRt);
+  const residentTaxYen =
+    taxableRt > 0
+      ? Math.round(taxableRt * taxRules.resident_tax_rate + taxRules.resident_tax_flat)
+      : 0;
+
+  return {
+    incomeTaxYen,
+    residentTaxYen,
+    totalTaxYen: incomeTaxYen + residentTaxYen,
+    pensionDeductionYen,
+    pensionIncomeYen,
+  };
+}
+
+/**
+ * iDeCo掛金による年間の所得控除節税額（所得税＋住民税）
+ * @param {number} annualIncomeYen
+ * @param {number} idecoAnnualYen
+ */
+export function calcIdecoAnnualTaxSaving(annualIncomeYen, idecoAnnualYen) {
+  const gross = Math.max(0, Math.round(annualIncomeYen || 0));
+  const contrib = Math.max(0, Math.round(idecoAnnualYen || 0));
+  if (gross <= 0 || contrib <= 0) {
+    return {
+      annualSavingYen: 0,
+      incomeTaxSavingYen: 0,
+      residentTaxSavingYen: 0,
+      effectiveSavingRatePct: 0,
+    };
+  }
+
+  const si = taxRules.social_insurance;
+  const healthYen = Math.min(gross, si.health_insurance_cap_annual) * si.health_employee_rate_default;
+  const pensionYen = Math.min(gross, si.pension_annual_cap) * si.pension_employee_rate;
+  const empInsYen = gross * si.employment_insurance_employee_rate;
+  const socialInsuranceYen = Math.round(healthYen + pensionYen + empInsYen);
+
+  const empDed = calcEmploymentIncomeDeduction(gross);
+  const netEmployment = Math.max(0, gross - empDed);
+  const basicIt = calcBracketDeduction(netEmployment, taxRules.basic_deduction_income_tax_brackets);
+  const basicRt = calcBracketDeduction(netEmployment, taxRules.basic_deduction_resident_tax_brackets);
+
+  const baseTaxableIt = Math.max(0, netEmployment - socialInsuranceYen - basicIt);
+  const reducedTaxableIt = Math.max(0, baseTaxableIt - contrib);
+  const incomeTaxSavingYen = Math.max(0, calcIncomeTax(baseTaxableIt) - calcIncomeTax(reducedTaxableIt));
+
+  const baseTaxableRt = Math.max(0, netEmployment - socialInsuranceYen - basicRt);
+  const reducedTaxableRt = Math.max(0, baseTaxableRt - contrib);
+  const residentTaxSavingYen = Math.max(
+    0,
+    Math.round((baseTaxableRt - reducedTaxableRt) * taxRules.resident_tax_rate)
+  );
+
+  const annualSavingYen = incomeTaxSavingYen + residentTaxSavingYen;
+  const effectiveSavingRatePct = Math.round((annualSavingYen / contrib) * 1000) / 10;
+
+  return {
+    annualSavingYen,
+    incomeTaxSavingYen,
+    residentTaxSavingYen,
+    effectiveSavingRatePct,
+  };
+}
+
+/**
+ * 積立・運用フェーズ（名目＋インフレ・コスト調整後実質価値＋NISA生涯枠上限）
+ * @param {object} input
+ */
+export function simulateAccumulation(input) {
+  const idecoRule = taxRules.ideco;
+  const nisaRule = taxRules.nisa;
+
+  const currentAge = clamp(Math.round(Number(input.currentAge ?? NISA_IDECO_DEFAULTS.currentAge)), 18, 74);
+  const minRecAge = Math.max(idecoRule.min_receive_age, currentAge + 1);
+  const receiveAge = clamp(
+    Math.round(Number(input.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge)),
+    minRecAge,
+    idecoRule.max_receive_age
+  );
+  const annualIncomeYen = Math.max(0, Math.round(Number(input.annualIncomeYen ?? NISA_IDECO_DEFAULTS.annualIncomeYen)));
+
+  let nisaBalance = Math.max(0, Number(input.nisaCurrentYen ?? 0));
+  const initialBook =
+    input.nisaUsedBookYen !== undefined
+      ? Number(input.nisaUsedBookYen)
+      : Math.min(nisaBalance, nisaRule.lifetime_limit_yen);
+  let nisaBookUsed = clamp(initialBook, 0, nisaRule.lifetime_limit_yen);
+  const nisaMonthlyCap = nisaRule.annual_limit_yen / 12;
+  const nisaMonthlyInput = Math.max(0, Number(input.nisaMonthlyYen ?? 0));
+
+  let idecoBalance = Math.max(0, Number(input.idecoCurrentYen ?? 0));
+  const idecoMonthlyInput = Math.max(0, Number(input.idecoMonthlyYen ?? 0));
+  const idecoStartYears = Math.max(0, Number(input.idecoCurrentYears ?? 0));
+
+  const expectedReturnPct = Number(input.expectedReturnPct ?? NISA_IDECO_DEFAULTS.expectedReturnPct);
+  const trustFeePct = Math.max(0, Number(input.trustFeePct ?? NISA_IDECO_DEFAULTS.trustFeePct));
+  const inflationPct = Number(input.inflationPct ?? NISA_IDECO_DEFAULTS.inflationPct);
+
+  const netAnnualReturn = Math.max(-0.99, (expectedReturnPct - trustFeePct) / 100);
+  const monthlyRate = Math.pow(1 + netAnnualReturn, 1 / 12) - 1;
+
+  const yearsToReceive = receiveAge - currentAge;
+  const totalMonths = yearsToReceive * 12;
+  const contribStopAge = Math.min(receiveAge, idecoRule.contribution_max_age);
+
+  let nisaCapReachedAge = nisaBookUsed >= nisaRule.lifetime_limit_yen ? currentAge : null;
+  let nisaOverflowBudgetYen = 0;
+  let nisaContributedYen = 0;
+  let idecoContributedYen = 0;
+  let idecoContribMonths = 0;
+
+  const annualSavingInfo = calcIdecoAnnualTaxSaving(annualIncomeYen, idecoMonthlyInput * 12);
+  let totalIdecoTaxSavingYen = 0;
+
+  const yearlySnapshots = [
+    {
+      age: currentAge,
+      nisaBalanceYen: Math.round(nisaBalance),
+      idecoBalanceYen: Math.round(idecoBalance),
+      totalNominalYen: Math.round(nisaBalance + idecoBalance),
+      totalRealYen: Math.round(nisaBalance + idecoBalance),
+    },
+  ];
+
+  for (let m = 1; m <= totalMonths; m++) {
+    const ageAtStart = currentAge + (m - 1) / 12;
+
+    // 既存残高の運用
+    nisaBalance *= 1 + monthlyRate;
+    idecoBalance *= 1 + monthlyRate;
+
+    // NISA積立（生涯1,800万円・年360万円換算月30万円上限）
+    const remainingLifetime = Math.max(0, nisaRule.lifetime_limit_yen - nisaBookUsed);
+    const nisaContrib = Math.min(nisaMonthlyInput, nisaMonthlyCap, remainingLifetime);
+    if (nisaContrib > 0) {
+      nisaBalance += nisaContrib;
+      nisaBookUsed += nisaContrib;
+      nisaContributedYen += nisaContrib;
+    }
+    if (nisaMonthlyInput > nisaContrib) {
+      nisaOverflowBudgetYen += nisaMonthlyInput - nisaContrib;
+    }
+    if (nisaCapReachedAge === null && nisaBookUsed >= nisaRule.lifetime_limit_yen - 1) {
+      nisaCapReachedAge = Math.round((currentAge + m / 12) * 10) / 10;
+    }
+
+    // iDeCo積立（原則65歳未満かつ受取開始前まで）
+    if (ageAtStart < contribStopAge && idecoMonthlyInput > 0) {
+      idecoBalance += idecoMonthlyInput;
+      idecoContributedYen += idecoMonthlyInput;
+      idecoContribMonths += 1;
+      totalIdecoTaxSavingYen += annualSavingInfo.annualSavingYen / 12;
+    }
+
+    if (m % 12 === 0) {
+      const yr = m / 12;
+      const inflFactor = Math.pow(1 + inflationPct / 100, yr);
+      const totalNom = nisaBalance + idecoBalance;
+      yearlySnapshots.push({
+        age: currentAge + yr,
+        nisaBalanceYen: Math.round(nisaBalance),
+        idecoBalanceYen: Math.round(idecoBalance),
+        totalNominalYen: Math.round(totalNom),
+        totalRealYen: Math.round(totalNom / inflFactor),
+      });
+    }
+  }
+
+  const deflator = Math.pow(1 + inflationPct / 100, yearsToReceive);
+  const nisaNominalYen = Math.round(nisaBalance);
+  const idecoNominalYen = Math.round(idecoBalance);
+  const totalNominalYen = nisaNominalYen + idecoNominalYen;
+
+  const nisaRealYen = Math.round(nisaNominalYen / deflator);
+  const idecoRealYen = Math.round(idecoNominalYen / deflator);
+  const totalRealYen = Math.round(totalNominalYen / deflator);
+
+  const idecoTotalYears = idecoStartYears + idecoContribMonths / 12;
+
+  return {
+    currentAge,
+    receiveAge,
+    yearsToReceive,
+    netAnnualReturnPct: Math.round(netAnnualReturn * 10000) / 100,
+    nisaNominalYen,
+    nisaRealYen,
+    nisaBookUsedEndYen: Math.round(Math.min(nisaRule.lifetime_limit_yen, nisaBookUsed)),
+    nisaContributedYen: Math.round(nisaContributedYen),
+    nisaCapReachedAge,
+    nisaOverflowBudgetYen: Math.round(nisaOverflowBudgetYen),
+    idecoNominalYen,
+    idecoRealYen,
+    idecoContributedYen: Math.round(idecoContributedYen),
+    idecoTotalYears: Math.round(idecoTotalYears * 10) / 10,
+    idecoContribMonths,
+    totalNominalYen,
+    totalRealYen,
+    annualIdecoTaxSavingYen: annualSavingInfo.annualSavingYen,
+    totalIdecoTaxSavingYen: Math.round(totalIdecoTaxSavingYen),
+    effectiveTaxSavingRatePct: annualSavingInfo.effectiveSavingRatePct,
+    deflator: Math.round(deflator * 1000) / 1000,
+    yearlySnapshots,
+  };
+}
+
+/**
+ * ノーセル・リバランス計算（売却ゼロ・毎月の積立配分のみで目標比率へ近づける）
+ * @param {Array<{ name: string, currentYen: number, targetPct: number }>} categories
+ * @param {number} monthlyBudgetYen
+ */
+export function calculateNoSellRebalance(categories, monthlyBudgetYen) {
+  const list = (Array.isArray(categories) ? categories : []).slice(0, 4).map((c) => ({
+    name: String(c?.name ?? '').trim() || '未設定資産',
+    currentYen: Math.max(0, Number(c?.currentYen ?? 0) || 0),
+    targetPct: Math.max(0, Number(c?.targetPct ?? 0) || 0),
+  }));
+  const budget = Math.max(0, Math.round(Number(monthlyBudgetYen ?? 0) || 0));
+
+  const totalCurrentYen = list.reduce((s, c) => s + c.currentYen, 0);
+  const rawPctSum = Math.round(list.reduce((s, c) => s + c.targetPct, 0) * 10) / 10;
+  const hasPositiveTarget = rawPctSum > 0;
+  const isNormalized = hasPositiveTarget && Math.abs(rawPctSum - 100) > 0.05;
+
+  const weights = list.map((c) => {
+    if (!hasPositiveTarget) return list.length > 0 ? 1 / list.length : 0;
+    return c.targetPct / rawPctSum;
+  });
+
+  const totalAfterYen = totalCurrentYen + budget;
+  const deficits = list.map((c, i) => Math.max(0, totalAfterYen * weights[i] - c.currentYen));
+  const sumDeficit = deficits.reduce((s, d) => s + d, 0);
+
+  const unit = budget >= 10000 ? 100 : 1;
+  const allocated = list.map(() => 0);
+
+  if (budget > 0 && list.length > 0) {
+    if (sumDeficit > 0) {
+      let maxIdx = 0;
+      for (let i = 0; i < list.length; i++) {
+        if (deficits[i] > deficits[maxIdx]) maxIdx = i;
+        if (deficits[i] > 0) {
+          allocated[i] = Math.floor((budget * (deficits[i] / sumDeficit)) / unit) * unit;
+        }
+      }
+      const assigned = allocated.reduce((s, v) => s + v, 0);
+      allocated[maxIdx] += budget - assigned;
+    } else {
+      // 全資産が完全一致状態の場合は目標比率どおり配分
+      let maxIdx = 0;
+      for (let i = 0; i < list.length; i++) {
+        if (weights[i] > weights[maxIdx]) maxIdx = i;
+        allocated[i] = Math.floor((budget * weights[i]) / unit) * unit;
+      }
+      const assigned = allocated.reduce((s, v) => s + v, 0);
+      allocated[maxIdx] += budget - assigned;
+    }
+  }
+
+  let requiredTotalForExactMatch = totalCurrentYen;
+  for (let i = 0; i < list.length; i++) {
+    if (weights[i] > 0) {
+      const needed = list[i].currentYen / weights[i];
+      if (needed > requiredTotalForExactMatch) {
+        requiredTotalForExactMatch = needed;
+      }
+    }
+  }
+  const shortfallToConverge = Math.max(0, requiredTotalForExactMatch - totalCurrentYen);
+  const monthsToConverge =
+    budget > 0 ? Math.ceil(shortfallToConverge / budget) : null;
+
+  const items = list.map((c, i) => {
+    const targetNormalizedPct = Math.round(weights[i] * 1000) / 10;
+    const currentPct =
+      totalCurrentYen > 0 ? Math.round((c.currentYen / totalCurrentYen) * 1000) / 10 : 0;
+    const recommendedMonthlyYen = allocated[i];
+    const afterYen = c.currentYen + recommendedMonthlyYen;
+    const afterPct =
+      totalAfterYen > 0 ? Math.round((afterYen / totalAfterYen) * 1000) / 10 : 0;
+    const gapBeforePt = Math.round((currentPct - targetNormalizedPct) * 10) / 10;
+    const gapAfterPt = Math.round((afterPct - targetNormalizedPct) * 10) / 10;
+    const isOverweight = sumDeficit > 0 && deficits[i] <= 0 && c.currentYen > 0;
+
+    return {
+      name: c.name,
+      currentYen: Math.round(c.currentYen),
+      targetInputPct: c.targetPct,
+      targetNormalizedPct,
+      currentPct,
+      recommendedMonthlyYen,
+      afterYen: Math.round(afterYen),
+      afterPct,
+      gapBeforePt,
+      gapAfterPt,
+      isOverweight,
+    };
+  });
+
+  return {
+    monthlyBudgetYen: budget,
+    allocatedSumYen: allocated.reduce((s, v) => s + v, 0),
+    totalCurrentYen: Math.round(totalCurrentYen),
+    totalAfterYen: Math.round(totalAfterYen),
+    targetPctSum: rawPctSum,
+    isNormalized,
+    hasPositiveTarget,
+    monthsToConverge,
+    items,
+  };
+}
+
+/**
+ * iDeCo 出口受取3パターン比較（一時金・年金・併用最適化）＋令和7年度10年ルール/20年ルール対応
+ * @param {object} input
+ */
+export function compareIdecoExitStrategies(input) {
+  const rt = taxRules.retirement_income_tax;
+  const idecoRule = taxRules.ideco;
+
+  const idecoBalanceYen = Math.max(0, Math.round(Number(input.idecoBalanceYen ?? 0)));
+  const idecoYears = Math.max(0, Number(input.idecoYears ?? 0));
+  const receiveAge = clamp(
+    Math.round(Number(input.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge)),
+    idecoRule.min_receive_age,
+    idecoRule.max_receive_age
+  );
+  const annuityYears = clamp(
+    Math.round(Number(input.annuityYears ?? idecoRule.default_annuity_years)),
+    5,
+    20
+  );
+  const corpRetirementYen = Math.max(0, Math.round(Number(input.corpRetirementYen ?? 0)));
+  const corpReceiveAge = clamp(
+    Math.round(Number(input.corpReceiveAge ?? NISA_IDECO_DEFAULTS.corpReceiveAge)),
+    50,
+    80
+  );
+  const corpServiceYears = Math.max(0, Number(input.corpServiceYears ?? 0));
+  const annualPublicPensionYen = Math.max(0, Math.round(Number(input.annualPublicPensionYen ?? 0)));
+  const publicPensionStartAge = clamp(
+    Math.round(Number(input.publicPensionStartAge ?? NISA_IDECO_DEFAULTS.publicPensionStartAge)),
+    60,
+    75
+  );
+
+  const isCorpShort = corpServiceYears > 0 && corpServiceYears <= rt.short_service_years_max;
+  const corpFullDed = calcRetirementDeduction(corpServiceYears);
+  const corpStandalone = calcRetirementTax(corpRetirementYen, corpFullDed, {
+    isShortService: isCorpShort,
+  });
+  const corpStandaloneTaxYen = corpRetirementYen > 0 ? corpStandalone.totalTaxYen : 0;
+  const idecoFullDed = calcRetirementDeduction(idecoYears);
+
+  // 重複判定メタ情報
+  let overlapType = 'no_corp';
+  let overlapLabel = '企業退職金なし（iDeCo単独控除）';
+  let overlapDetail = `iDeCo加入年数に基づく退職所得控除 ${formatMan(idecoFullDed)} を単独適用できます。`;
+  let gapYears = null;
+
+  if (corpRetirementYen > 0 && corpServiceYears > 0) {
+    if (receiveAge === corpReceiveAge) {
+      overlapType = 'same_year';
+      gapYears = 0;
+      const combYears = Math.max(corpServiceYears, idecoYears);
+      overlapLabel = '同年受取（合算調整）';
+      overlapDetail = `企業退職金とiDeCo一時金を同年齢（${receiveAge}歳）で受け取る場合、合算額に対し長い方の勤続/加入年数（${Math.ceil(combYears)}年）の控除 ${formatMan(calcRetirementDeduction(combYears))} が適用されます。`;
+    } else if (corpReceiveAge < receiveAge) {
+      gapYears = receiveAge - corpReceiveAge;
+      if (gapYears >= rt.ideco_after_corporate_reset_years) {
+        overlapType = 'reset_20y';
+        overlapLabel = `20年ルール・リセット成立（間隔 ${gapYears}年）`;
+        overlapDetail = `企業退職金（${corpReceiveAge}歳）から ${gapYears}年 空けてiDeCo（${receiveAge}歳）を受け取るため、重複調整は不要でiDeCo単独控除 ${formatMan(idecoFullDed)} が満額使えます。`;
+      } else {
+        overlapType = 'overlap_20y';
+        const used = calcUsedYearsFromAmount(corpRetirementYen, corpServiceYears);
+        const overlapY = Math.min(used, Math.ceil(corpServiceYears), Math.ceil(idecoYears));
+        const adjDed = Math.max(0, idecoFullDed - calcOverlapDeduction(overlapY));
+        overlapLabel = `20年ルール重複調整（間隔 ${gapYears}年 < 20年）`;
+        overlapDetail = `企業退職金（${corpReceiveAge}歳）の後にiDeCo一時金（${receiveAge}歳）を受け取る間隔が ${gapYears}年 のため、重複 ${overlapY}年相当を差し引いたiDeCo控除は ${formatMan(adjDed)} になります。`;
+      }
+    } else {
+      gapYears = corpReceiveAge - receiveAge;
+      if (gapYears >= rt.corporate_after_ideco_reset_years) {
+        overlapType = 'reset_10y';
+        overlapLabel = `令和7年度改正 10年ルール・リセット成立（間隔 ${gapYears}年）`;
+        overlapDetail = `iDeCo一時金（${receiveAge}歳）から ${gapYears}年 空けて企業退職金（${corpReceiveAge}歳）を受け取るため、10年ルールを満たし重複調整なしで双方の控除をフル活用できます。`;
+      } else {
+        overlapType = 'overlap_10y';
+        overlapLabel = `令和7年度改正 10年ルール重複調整（間隔 ${gapYears}年 < 10年）`;
+        overlapDetail = `iDeCo一時金（${receiveAge}歳）の後に企業退職金（${corpReceiveAge}歳）を受け取る間隔が ${gapYears}年 のため、企業退職金側の退職所得控除が減額調整されます。受取時期を10年以上空けるか併用受取の比較が有効です。`;
+      }
+    }
+  }
+
+  function evalLumpAndAnnuity(lumpInputYen) {
+    const lumpYen = clamp(Math.round(lumpInputYen), 0, idecoBalanceYen);
+    const annuityYen = idecoBalanceYen - lumpYen;
+
+    let lumpIncrementalTaxYen = 0;
+    let appliedIdecoDeductionYen = idecoFullDed;
+    let corpAdjustedTaxYen = corpStandaloneTaxYen;
+
+    if (lumpYen > 0) {
+      if (overlapType === 'no_corp' || overlapType === 'reset_10y' || overlapType === 'reset_20y') {
+        const t = calcRetirementTax(lumpYen, idecoFullDed);
+        lumpIncrementalTaxYen = t.totalTaxYen;
+      } else if (overlapType === 'same_year') {
+        const combYears = Math.max(corpServiceYears, idecoYears);
+        const combDed = calcRetirementDeduction(combYears);
+        const combShort = isCorpShort && idecoYears <= rt.short_service_years_max;
+        const combTax = calcRetirementTax(corpRetirementYen + lumpYen, combDed, {
+          isShortService: combShort,
+        });
+        appliedIdecoDeductionYen = Math.max(0, combDed - corpRetirementYen);
+        lumpIncrementalTaxYen = Math.max(0, combTax.totalTaxYen - corpStandaloneTaxYen);
+      } else if (overlapType === 'overlap_20y') {
+        const used = calcUsedYearsFromAmount(corpRetirementYen, corpServiceYears);
+        const overlapY = Math.min(used, Math.ceil(corpServiceYears), Math.ceil(idecoYears));
+        const adjDed = Math.max(0, idecoFullDed - calcOverlapDeduction(overlapY));
+        appliedIdecoDeductionYen = adjDed;
+        const t = calcRetirementTax(lumpYen, adjDed);
+        lumpIncrementalTaxYen = t.totalTaxYen;
+      } else if (overlapType === 'overlap_10y') {
+        const idecoTax = calcRetirementTax(lumpYen, idecoFullDed);
+        const used = calcUsedYearsFromAmount(lumpYen, idecoYears);
+        const overlapY = Math.min(used, Math.ceil(idecoYears), Math.ceil(corpServiceYears));
+        const corpAdjDed = Math.max(0, corpFullDed - calcOverlapDeduction(overlapY));
+        const corpAdj = calcRetirementTax(corpRetirementYen, corpAdjDed, {
+          isShortService: isCorpShort,
+        });
+        corpAdjustedTaxYen = corpAdj.totalTaxYen;
+        lumpIncrementalTaxYen =
+          idecoTax.totalTaxYen + Math.max(0, corpAdjustedTaxYen - corpStandaloneTaxYen);
+      }
+    }
+
+    let annuityIncrementalTaxYen = 0;
+    const annualAnnuityGrossYen = annuityYen > 0 ? annuityYen / annuityYears : 0;
+    if (annuityYen > 0) {
+      for (let k = 0; k < annuityYears; k++) {
+        const age = receiveAge + k;
+        const pub = age >= publicPensionStartAge ? annualPublicPensionYen : 0;
+        const withAnnuity = calcAnnualPensionTax(pub + annualAnnuityGrossYen, age).totalTaxYen;
+        const withoutAnnuity = calcAnnualPensionTax(pub, age).totalTaxYen;
+        annuityIncrementalTaxYen += Math.max(0, withAnnuity - withoutAnnuity);
+      }
+    }
+
+    const totalTaxYen = Math.round(lumpIncrementalTaxYen + annuityIncrementalTaxYen);
+    const idecoNetYen = idecoBalanceYen - totalTaxYen;
+    const lumpSumNetYen = Math.max(0, lumpYen - Math.round(lumpIncrementalTaxYen));
+    const annuityTotalNetYen = Math.max(0, annuityYen - Math.round(annuityIncrementalTaxYen));
+    const annuityAnnualNetYen = annuityYen > 0 ? Math.round(annuityTotalNetYen / annuityYears) : 0;
+
+    const fee = idecoRule.payout_fee_per_transfer_yen;
+    const transferCount = (lumpYen > 0 ? 1 : 0) + (annuityYen > 0 ? annuityYears : 0);
+    const estimatedPayoutFeeYen = transferCount * fee;
+
+    return {
+      lumpYen,
+      annuityYen,
+      lumpRatioPct: idecoBalanceYen > 0 ? Math.round((lumpYen / idecoBalanceYen) * 1000) / 10 : 0,
+      appliedIdecoDeductionYen: Math.round(appliedIdecoDeductionYen),
+      lumpIncrementalTaxYen: Math.round(lumpIncrementalTaxYen),
+      annuityIncrementalTaxYen: Math.round(annuityIncrementalTaxYen),
+      corpAdjustedTaxYen: Math.round(corpAdjustedTaxYen),
+      idecoIncrementalTaxYen: totalTaxYen,
+      idecoNetYen: Math.round(idecoNetYen),
+      lumpSumNetYen,
+      annuityTotalNetYen,
+      annuityAnnualNetYen,
+      estimatedPayoutFeeYen,
+      hasNhiImpactNote: annuityYen > 0,
+    };
+  }
+
+  const lumpSumEval = evalLumpAndAnnuity(idecoBalanceYen);
+  const annuityEval = evalLumpAndAnnuity(0);
+
+  // 最適併用探索（0%, 100%, 控除枠ぴったり, 1%刻み）
+  const candidates = new Set([0, idecoBalanceYen]);
+  const maxFreeLump =
+    overlapType === 'same_year'
+      ? Math.max(0, calcRetirementDeduction(Math.max(corpServiceYears, idecoYears)) - corpRetirementYen)
+      : overlapType === 'overlap_20y'
+        ? lumpSumEval.appliedIdecoDeductionYen
+        : idecoFullDed;
+  candidates.add(clamp(Math.round(maxFreeLump), 0, idecoBalanceYen));
+  if (overlapType === 'overlap_10y' && corpRetirementYen < corpFullDed) {
+    candidates.add(clamp(Math.round(corpFullDed - corpRetirementYen), 0, idecoBalanceYen));
+  }
+  for (let p = 1; p < 100; p++) {
+    candidates.add(Math.round((idecoBalanceYen * p) / 100));
+  }
+
+  let bestHybrid = lumpSumEval;
+  for (const cand of candidates) {
+    const res = evalLumpAndAnnuity(cand);
+    if (
+      res.idecoIncrementalTaxYen < bestHybrid.idecoIncrementalTaxYen ||
+      (res.idecoIncrementalTaxYen === bestHybrid.idecoIncrementalTaxYen && res.lumpYen > bestHybrid.lumpYen)
+    ) {
+      bestHybrid = res;
+    }
+  }
+
+  const strategies = [
+    {
+      id: 'lump_sum',
+      title: 'パターン1：全額一時金受取',
+      subtitle: '退職所得控除を活用・国保保険料に影響なし',
+      ...lumpSumEval,
+    },
+    {
+      id: 'annuity',
+      title: `パターン2：全額年金受取（${annuityYears}年）`,
+      subtitle: '公的年金等控除を毎年適用・国保等の負担増に注意',
+      ...annuityEval,
+    },
+    {
+      id: 'hybrid',
+      title: 'パターン3：一時金＋年金 併用（最適配分）',
+      subtitle: `一時金 ${bestHybrid.lumpRatioPct}% / 年金 ${Math.round((100 - bestHybrid.lumpRatioPct) * 10) / 10}% の手取り最大化モデル`,
+      ...bestHybrid,
+    },
+  ];
+
+  const maxNet = Math.max(...strategies.map((s) => s.idecoNetYen));
+  const minNet = Math.min(...strategies.map((s) => s.idecoNetYen));
+  let bestStrategyId = strategies[0].id;
+  for (const s of strategies) {
+    if (s.idecoNetYen === maxNet) {
+      bestStrategyId = s.id;
+      break;
+    }
+  }
+  // 同率なら併用（最適モデル）を優先ではなく一時金優先（国保影響回避）→ hybrid は上で同率時 lump 優先済み
+  const annotated = strategies.map((s) => ({
+    ...s,
+    diffFromBestYen: s.idecoNetYen - maxNet,
+    isBest: s.id === bestStrategyId,
+  }));
+
+  return {
+    idecoBalanceYen,
+    receiveAge,
+    annuityYears,
+    corpRetirementYen,
+    corpReceiveAge,
+    corpServiceYears,
+    corpStandaloneTaxYen,
+    idecoFullDeductionYen: Math.round(idecoFullDed),
+    overlapInfo: {
+      type: overlapType,
+      gapYears,
+      label: overlapLabel,
+      detail: overlapDetail,
+      ruleNote: rt.overlap_rule_note,
+    },
+    strategies: annotated,
+    bestStrategyId,
+    maxSavingsVsWorstYen: Math.max(0, maxNet - minNet),
+  };
+}
+
+/**
+ * 老後の月次キャッシュフロー推移（公的年金＋iDeCo年金税引後＋NISA取り崩し非課税）
+ * @param {object} input
+ */
+export function simulateRetirementCashflow(input) {
+  const receiveAge = Math.round(Number(input.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge));
+  const endAge = clamp(Math.round(Number(input.endAge ?? NISA_IDECO_DEFAULTS.endAge)), receiveAge + 5, 105);
+  const nisaStart = Math.max(0, Number(input.nisaBalanceYen ?? 0));
+  const mode = input.nisaWithdrawalMode === 'fixed' ? 'fixed' : 'rate';
+  const ratePct = Math.max(0, Number(input.nisaWithdrawalRatePct ?? taxRules.nisa.default_safe_withdrawal_rate * 100));
+  const fixedMonthly = Math.max(0, Number(input.nisaWithdrawalMonthlyYen ?? 0));
+  const postReturnPct = Number(input.postRetirementReturnPct ?? NISA_IDECO_DEFAULTS.postRetirementReturnPct);
+  const postRate = Math.max(-0.5, postReturnPct / 100);
+  const annuityYears = Math.max(1, Math.round(Number(input.annuityYears ?? taxRules.ideco.default_annuity_years)));
+  const annualPublicPensionYen = Math.max(0, Number(input.annualPublicPensionYen ?? 0));
+  const publicPensionStartAge = Math.round(Number(input.publicPensionStartAge ?? NISA_IDECO_DEFAULTS.publicPensionStartAge));
+  const strategy = input.idecoStrategy;
+
+  const lumpSumNetYen = Math.round(strategy?.lumpSumNetYen ?? 0);
+  const annuityAnnualNetYen = Math.round(strategy?.annuityAnnualNetYen ?? 0);
+
+  let nisaBal = nisaStart;
+  let nisaDepletionAge = null;
+  const points = [];
+
+  for (let age = receiveAge; age <= endAge; age++) {
+    const startBal = nisaBal;
+    let annualNisaDraw = 0;
+
+    if (startBal > 0) {
+      if (mode === 'rate') {
+        annualNisaDraw = startBal * (ratePct / 100);
+      } else {
+        annualNisaDraw = Math.min(startBal, fixedMonthly * 12);
+      }
+      nisaBal = Math.max(0, (startBal - annualNisaDraw) * (1 + postRate));
+      if (mode === 'fixed' && nisaBal <= 1 && nisaDepletionAge === null) {
+        nisaDepletionAge = age;
+      }
+    } else if (mode === 'fixed' && nisaStart > 0 && nisaDepletionAge === null) {
+      nisaDepletionAge = age;
+    }
+
+    const monthlyPublicPensionYen = age >= publicPensionStartAge ? Math.round(annualPublicPensionYen / 12) : 0;
+    const monthlyIdecoAnnuityYen =
+      age >= receiveAge && age < receiveAge + annuityYears ? Math.round(annuityAnnualNetYen / 12) : 0;
+    const monthlyNisaYen = Math.round(annualNisaDraw / 12);
+    const totalMonthlyYen = monthlyPublicPensionYen + monthlyIdecoAnnuityYen + monthlyNisaYen;
+
+    points.push({
+      age,
+      monthlyPublicPensionYen,
+      monthlyIdecoAnnuityYen,
+      monthlyNisaYen,
+      totalMonthlyYen,
+      nisaEndBalanceYen: Math.round(nisaBal),
+    });
+  }
+
+  const targetPoints = points.filter((p) => p.age >= 65 && p.age <= 84);
+  const avgMonthlyCashflowAge65to84Yen =
+    targetPoints.length > 0
+      ? Math.round(targetPoints.reduce((s, p) => s + p.totalMonthlyYen, 0) / targetPoints.length)
+      : 0;
+
+  return {
+    points,
+    nisaDepletionAge,
+    finalNisaBalanceYen: Math.round(nisaBal),
+    avgMonthlyCashflowAge65to84Yen,
+    lumpSumNetYen,
+    lumpSumMonthly25yRefYen: Math.round(lumpSumNetYen / 300),
+  };
+}

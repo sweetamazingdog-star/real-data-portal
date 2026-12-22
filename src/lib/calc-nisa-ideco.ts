@@ -1,0 +1,90 @@
+import {
+  NISA_IDECO_DEFAULTS,
+  calcRetirementDeduction,
+  calcOverlapDeduction,
+  calcUsedYearsFromAmount,
+  calcRetirementTax,
+  calcPublicPensionDeduction,
+  calcAnnualPensionTax,
+  calcIdecoAnnualTaxSaving,
+  simulateAccumulation,
+  calculateNoSellRebalance,
+  compareIdecoExitStrategies,
+  simulateRetirementCashflow,
+  taxRules,
+  formatMan,
+  formatYen,
+} from './calc-nisa-ideco-core.mjs';
+
+export interface RebalanceCategoryInput {
+  name: string;
+  currentYen: number;
+  targetPct: number;
+}
+
+export interface AccumulationInput {
+  currentAge: number;
+  receiveAge: number;
+  annualIncomeYen: number;
+  nisaCurrentYen: number;
+  nisaUsedBookYen?: number;
+  nisaMonthlyYen: number;
+  idecoCurrentYen: number;
+  idecoMonthlyYen: number;
+  idecoCurrentYears: number;
+  expectedReturnPct: number;
+  trustFeePct: number;
+  inflationPct: number;
+}
+
+export interface ExitComparisonInput {
+  idecoBalanceYen: number;
+  idecoYears: number;
+  receiveAge: number;
+  annuityYears: number;
+  corpRetirementYen: number;
+  corpReceiveAge: number;
+  corpServiceYears: number;
+  annualPublicPensionYen: number;
+  publicPensionStartAge: number;
+}
+
+export interface ExitStrategyResult {
+  id: 'lump_sum' | 'annuity' | 'hybrid';
+  title: string;
+  subtitle: string;
+  lumpYen: number;
+  annuityYen: number;
+  lumpRatioPct: number;
+  appliedIdecoDeductionYen: number;
+  lumpIncrementalTaxYen: number;
+  annuityIncrementalTaxYen: number;
+  corpAdjustedTaxYen: number;
+  idecoIncrementalTaxYen: number;
+  idecoNetYen: number;
+  lumpSumNetYen: number;
+  annuityTotalNetYen: number;
+  annuityAnnualNetYen: number;
+  estimatedPayoutFeeYen: number;
+  hasNhiImpactNote: boolean;
+  diffFromBestYen: number;
+  isBest: boolean;
+}
+
+export {
+  NISA_IDECO_DEFAULTS,
+  calcRetirementDeduction,
+  calcOverlapDeduction,
+  calcUsedYearsFromAmount,
+  calcRetirementTax,
+  calcPublicPensionDeduction,
+  calcAnnualPensionTax,
+  calcIdecoAnnualTaxSaving,
+  simulateAccumulation,
+  calculateNoSellRebalance,
+  compareIdecoExitStrategies,
+  simulateRetirementCashflow,
+  taxRules,
+  formatMan,
+  formatYen,
+};

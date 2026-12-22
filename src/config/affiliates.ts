@@ -1,4 +1,10 @@
-export type AffiliateCategory = 'sell_appraisal' | 'mortgage' | 'moving' | 'career';
+export type AffiliateCategory =
+  | 'sell_appraisal'
+  | 'mortgage'
+  | 'moving'
+  | 'career'
+  | 'fp_consultation'
+  | 'securities_account';
 
 export interface AffiliateOffer {
   id: AffiliateCategory;
@@ -56,6 +62,26 @@ export const AFFILIATE_OFFERS: Record<AffiliateCategory, AffiliateOffer> = {
     title: '住む場所を選ばない働き方・年収レンジを調べる',
     description: '物価・住居費の差を活かしたフルリモート求人や転職市場の年収水準を確認できます。',
     ctaText: '関連求人をチェックする',
+    url: '',
+    sponsorNote: 'PR・外部提携サービス',
+  },
+  fp_consultation: {
+    id: 'fp_consultation',
+    enabled: false,
+    label: '老後資金・出口戦略の個別確認',
+    title: '退職金・iDeCoの受取時期と家計キャッシュフローをFPに無料相談する',
+    description: '勤務先の退職金規程や社会保険料・配偶者控除まで含めた総合試算は、専門家との個別整理が有効です。',
+    ctaText: 'FP無料相談の詳細を見る',
+    url: '',
+    sponsorNote: 'PR・外部提携サービス',
+  },
+  securities_account: {
+    id: 'securities_account',
+    enabled: false,
+    label: '低コストNISA・iDeCo口座',
+    title: '信託報酬の低いインデックスファンド対応口座を比較する',
+    description: '長期運用では年率0.1%のコスト差が受取時の手取り額に影響します。主要ネット証券の手数料・商品ラインナップを確認できます。',
+    ctaText: '対応証券口座を比較する',
     url: '',
     sponsorNote: 'PR・外部提携サービス',
   },

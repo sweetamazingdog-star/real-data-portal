@@ -43,11 +43,23 @@ const description =
     ))}
   </section>
 
-  <section class="card section-gap" id="nisa-ideco">
-    <h2 class="card-title">第2弾「NISA・iDeCo 出口戦略一気通貫ツール」拡張設計メモ</h2>
-    <p style="margin:0;font-size:0.9rem;color:var(--rdl-ink-muted);">
-      `src/config/tools.ts` に1エントリ追加し、`src/pages/tools/nisa-ideco.astro` と計算モジュールを配置するだけで、
-      既存のヘッダー・SEOサイトマップ・免責フッター・文脈CTA基盤をそのまま共有して公開できます。
-    </p>
+  <section class="card section-gap">
+    <h2 class="card-title">公開中2ツールの使い分けガイド</h2>
+    <div class="grid-2">
+      <div class="kpi">
+        <div class="kpi-label">1. 住まい・地域の手取り最適化</div>
+        <div style="font-weight:700;font-size:0.95rem;margin-top:4px;">2自治体比較・主要100自治体診断</div>
+        <p style="margin:6px 0 0;font-size:0.84rem;color:var(--rdl-ink-muted);">
+          毎月の生活拠点・住居コスト・物価差・空き家リスクを比較し、現役期の実質可処分所得を最大化する地域選定に役立ちます。
+        </p>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">2. 資産形成・老後出口の税制最適化</div>
+        <div style="font-weight:700;font-size:0.95rem;margin-top:4px;">NISA・iDeCo 一気通貫シミュレーター</div>
+        <p style="margin:6px 0 0;font-size:0.84rem;color:var(--rdl-ink-muted);">
+          積立期の所得控除節税・売却ゼロのノーセルリバランス・退職金重複ルールを踏まえた出口3パターン（一時金・年金・併用）を比較できます。
+        </p>
+      </div>
+    </div>
   </section>
 </BaseLayout>

@@ -11,7 +11,12 @@
     "mof_tax_reform": "https://www.mof.go.jp/tax_policy/tax_reform/outline/index.html",
     "soumu_local_tax": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/index.html",
     "kyoukaikenpo_rates": "https://www.kyoukaikenpo.or.jp/g7/cat330/sb3150/",
-    "mhlw_employment_insurance": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html"
+    "mhlw_employment_insurance": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html",
+    "nta_retirement_income": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm",
+    "nta_retirement_overlap": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2732.htm",
+    "nta_public_pension": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm",
+    "fsa_nisa": "https://www.fsa.go.jp/policy/nisa2/index.html",
+    "mhlw_ideco": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/index.html"
   },
   "employment_income_deduction": [
     { "max": 2200000, "type": "fixed", "value": 740000 },
@@ -78,5 +83,49 @@
     "land_share_ratio": 0.55,
     "small_land_tax_relief_property": 0.1667,
     "small_land_tax_relief_city_planning": 0.3333
+  },
+  "nisa": {
+    "lifetime_limit_yen": 18000000,
+    "annual_limit_yen": 3600000,
+    "capital_gains_tax_rate": 0.20315,
+    "default_safe_withdrawal_rate": 0.04
+  },
+  "ideco": {
+    "min_receive_age": 60,
+    "max_receive_age": 75,
+    "contribution_max_age": 65,
+    "default_annuity_years": 10,
+    "payout_fee_per_transfer_yen": 440
+  },
+  "retirement_income_tax": {
+    "threshold_years": 20,
+    "per_year_up_to_20_yen": 400000,
+    "min_deduction_yen": 800000,
+    "base_over_20_yen": 8000000,
+    "per_year_over_20_yen": 700000,
+    "half_taxation_multiplier": 0.5,
+    "taxable_rounding_unit_yen": 1000,
+    "short_service_years_max": 5,
+    "short_service_half_cap_yen": 3000000,
+    "corporate_after_ideco_reset_years": 10,
+    "ideco_after_corporate_reset_years": 20,
+    "overlap_rule_note": "令和7年度税制改正（2026年1月1日以後適用）：iDeCo一時金→企業退職金は10年ルール（前年以前9年以内重複調整）、企業退職金→iDeCo一時金は20年ルール（前年以前19年以内重複調整）"
+  },
+  "public_pension_deduction": {
+    "age_threshold": 65,
+    "under_65": [
+      { "max": 1300000, "type": "fixed", "value": 600000 },
+      { "max": 4100000, "type": "rate_plus", "rate": 0.25, "offset": 275000 },
+      { "max": 7700000, "type": "rate_plus", "rate": 0.15, "offset": 685000 },
+      { "max": 10000000, "type": "rate_plus", "rate": 0.05, "offset": 1455000 },
+      { "max": 999999999, "type": "fixed", "value": 1955000 }
+    ],
+    "age_65_plus": [
+      { "max": 3300000, "type": "fixed", "value": 1100000 },
+      { "max": 4100000, "type": "rate_plus", "rate": 0.25, "offset": 275000 },
+      { "max": 7700000, "type": "rate_plus", "rate": 0.15, "offset": 685000 },
+      { "max": 10000000, "type": "rate_plus", "rate": 0.05, "offset": 1455000 },
+      { "max": 999999999, "type": "fixed", "value": 1955000 }
+    ]
   }
 }

@@ -1,0 +1,938 @@
+---
+import {
+  NISA_IDECO_DEFAULTS,
+  simulateAccumulation,
+  calculateNoSellRebalance,
+  compareIdecoExitStrategies,
+  simulateRetirementCashflow,
+  taxRules,
+  formatMan,
+  formatYen,
+} from '../lib/calc-nisa-ideco';
+
+const def = NISA_IDECO_DEFAULTS;
+const initAcc = simulateAccumulation({
+  currentAge: def.currentAge,
+  receiveAge: def.receiveAge,
+  annualIncomeYen: def.annualIncomeYen,
+  nisaCurrentYen: def.nisaCurrentYen,
+  nisaMonthlyYen: def.nisaMonthlyYen,
+  idecoCurrentYen: def.idecoCurrentYen,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  idecoCurrentYears: def.idecoCurrentYears,
+  expectedReturnPct: def.expectedReturnPct,
+  trustFeePct: def.trustFeePct,
+  inflationPct: def.inflationPct,
+});
+const initReb = calculateNoSellRebalance(def.rebalanceCategories, def.rebalanceMonthlyBudgetYen);
+const initExit = compareIdecoExitStrategies({
+  idecoBalanceYen: initAcc.idecoNominalYen,
+  idecoYears: initAcc.idecoTotalYears,
+  receiveAge: initAcc.receiveAge,
+  annuityYears: def.annuityYears,
+  corpRetirementYen: def.corpRetirementYen,
+  corpReceiveAge: def.corpReceiveAge,
+  corpServiceYears: def.corpServiceYears,
+  annualPublicPensionYen: def.annualPublicPensionYen,
+  publicPensionStartAge: def.publicPensionStartAge,
+});
+const initBest = initExit.strategies.find((s) => s.id === initExit.bestStrategyId) ?? initExit.strategies[0];
+const initCf = simulateRetirementCashflow({
+  receiveAge: initAcc.receiveAge,
+  endAge: def.endAge,
+  nisaBalanceYen: initAcc.nisaNominalYen,
+  nisaWithdrawalMode: def.nisaWithdrawalMode,
+  nisaWithdrawalRatePct: def.nisaWithdrawalRatePct,
+  nisaWithdrawalMonthlyYen: def.nisaWithdrawalMonthlyYen,
+  postRetirementReturnPct: def.postRetirementReturnPct,
+  idecoStrategy: initBest,
+  annuityYears: def.annuityYears,
+  annualPublicPensionYen: def.annualPublicPensionYen,
+  publicPensionStartAge: def.publicPensionStartAge,
+});
+
+const presets = [
+  {
+    label: '42歳・会社員（標準）',
+    currentAge: 42,
+    receiveAge: 65,
+    incomeMan: 700,
+    nisaBalMan: 300,
+    nisaMoMan: 5,
+    idecoBalMan: 150,
+    idecoMoYen: 23000,
+    idecoYrs: 5,
+    corpMan: 1500,
+    corpAge: 60,
+    corpYrs: 30,
+    pensionMan: 180,
+    retPct: 5.0,
+    feePct: 0.1,
+    infPct: 2.0,
+    annuityYrs: 10,
+  },
+  {
+    label: '45歳・退職金多め（10年重複注意）',
+    currentAge: 45,
+    receiveAge: 60,
+    incomeMan: 900,
+    nisaBalMan: 500,
+    nisaMoMan: 10,
+    idecoBalMan: 400,
+    idecoMoYen: 23000,
+    idecoYrs: 8,
+    corpMan: 2200,
+    corpAge: 65,
+    corpYrs: 38,
+    pensionMan: 210,
+    retPct: 5.0,
+    feePct: 0.1,
+    infPct: 2.0,
+    annuityYrs: 10,
+  },
+  {
+    label: '38歳・早期受取（60歳開始）',
+    currentAge: 38,
+    receiveAge: 60,
+    incomeMan: 800,
+    nisaBalMan: 600,
+    nisaMoMan: 10,
+    idecoBalMan: 200,
+    idecoMoYen: 23000,
+    idecoYrs: 4,
+    corpMan: 800,
+    corpAge: 60,
+    corpYrs: 20,
+    pensionMan: 160,
+    retPct: 5.5,
+    feePct: 0.08,
+    infPct: 2.0,
+    annuityYrs: 10,
+  },
+];
+
+// SSR 初期 SVG グラフ座標
+const svgW = 760;
+const svgH = 260;
+const padL = 56;
+const padR = 16;
+const padT = 18;
+const padB = 34;
+const plotW = svgW - padL - padR;
+const plotH = svgH - padT - padB;
+const maxMonthly = Math.max(200000, ...initCf.points.map((p) => p.totalMonthlyYen));
+const yMax = Math.ceil(maxMonthly / 50000) * 50000;
+const barSlot = plotW / Math.max(1, initCf.points.length);
+const barW = Math.max(4, barSlot - 3);
+const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
+---
+
+<section class="card" id="ni-simulator">
+  <div class="card-title">
+    <span>共通サマリー（リアルタイム試算結果）</span>
+    <span class="badge badge-tag">{taxRules.fiscal_year_label}</span>
+  </div>
+
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;">
+    <span class="preset-label">モデルケース：</span>
+    {presets.map((p) => (
+      <button
+        type="button"
+        class="btn-preset ni-preset"
+        data-current-age={p.currentAge}
+        data-receive-age={p.receiveAge}
+        data-income-man={p.incomeMan}
+        data-nisa-bal-man={p.nisaBalMan}
+        data-nisa-mo-man={p.nisaMoMan}
+        data-ideco-bal-man={p.idecoBalMan}
+        data-ideco-mo-yen={p.idecoMoYen}
+        data-ideco-yrs={p.idecoYrs}
+        data-corp-man={p.corpMan}
+        data-corp-age={p.corpAge}
+        data-corp-yrs={p.corpYrs}
+        data-pension-man={p.pensionMan}
+        data-ret-pct={p.retPct}
+        data-fee-pct={p.feePct}
+        data-inf-pct={p.infPct}
+        data-annuity-yrs={p.annuityYrs}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="grid-4">
+    <div class="kpi">
+      <div class="kpi-label" id="ni-kpi-nom-label">受取開始時 名目残高（{initAcc.receiveAge}歳）</div>
+      <div class="kpi-value" id="ni-kpi-nom">{formatMan(initAcc.totalNominalYen)}</div>
+      <div class="kpi-sub" id="ni-kpi-nom-sub">NISA {formatMan(initAcc.nisaNominalYen)} / iDeCo {formatMan(initAcc.idecoNominalYen)}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">インフレ調整後 実質購買力</div>
+      <div class="kpi-value" id="ni-kpi-real">{formatMan(initAcc.totalRealYen)}</div>
+      <div class="kpi-sub" id="ni-kpi-real-sub">年率インフレ {def.inflationPct}% 換算・現在価値ベース</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">iDeCo掛金 累計節税額（概算）</div>
+      <div class="kpi-value" id="ni-kpi-saving">{formatMan(initAcc.totalIdecoTaxSavingYen)}</div>
+      <div class="kpi-sub" id="ni-kpi-saving-sub">年間 {formatMan(initAcc.annualIdecoTaxSavingYen)}（目安率 {initAcc.effectiveTaxSavingRatePct}%）</div>
+    </div>
+    <div class="kpi" style="background:var(--rdl-secondary-soft);border-color:#99f6e4;">
+      <div class="kpi-label" style="color:var(--rdl-secondary);">iDeCo最適受取 手取り額</div>
+      <div class="kpi-value" id="ni-kpi-best-net" style="color:#115e59;">{formatMan(initBest.idecoNetYen)}</div>
+      <div class="kpi-sub" id="ni-kpi-best-sub">最不利比 +{formatMan(initExit.maxSavingsVsWorstYen)} 有利</div>
+    </div>
+  </div>
+</section>
+
+<div class="tab-bar" role="tablist" aria-label="シミュレーター機能切替">
+  <button type="button" class="tab-btn active" role="tab" id="ni-tab-acc" aria-selected="true" aria-controls="ni-panel-acc" data-tab="acc">
+    1. 積立・運用試算
+  </button>
+  <button type="button" class="tab-btn" role="tab" id="ni-tab-reb" aria-selected="false" aria-controls="ni-panel-reb" data-tab="reb">
+    2. ノーセル・リバランス計算
+  </button>
+  <button type="button" class="tab-btn" role="tab" id="ni-tab-exit" aria-selected="false" aria-controls="ni-panel-exit" data-tab="exit">
+    3. 出口税制比較＆老後キャッシュフロー
+  </button>
+</div>
+
+<!-- Tab 1: 積立・運用フェーズ -->
+<section class="card tab-panel" id="ni-panel-acc" role="tabpanel" aria-labelledby="ni-tab-acc">
+  <h2 class="card-title">
+    <span>積立・運用パラメータ（名目＋インフレ・コスト調整後）</span>
+    <span class="badge badge-tag">NISA生涯枠 {(taxRules.nisa.lifetime_limit_yen / 10000).toLocaleString('ja-JP')}万円上限</span>
+  </h2>
+
+  <div class="controls-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+    <div class="field">
+      <label for="ni-current-age">現在年齢（歳）</label>
+      <input id="ni-current-age" type="number" min="20" max="70" step="1" value={def.currentAge} />
+    </div>
+    <div class="field">
+      <label for="ni-receive-age">受取開始年齢（60〜75歳）</label>
+      <input id="ni-receive-age" type="number" min={taxRules.ideco.min_receive_age} max={taxRules.ideco.max_receive_age} step="1" value={def.receiveAge} />
+    </div>
+    <div class="field">
+      <label for="ni-income-man">現在の額面年収（万円）</label>
+      <input id="ni-income-man" type="number" min="150" max="3000" step="50" value={def.annualIncomeYen / 10000} />
+    </div>
+    <div class="field">
+      <label for="ni-pension-man">公的年金 見込年額（万円）</label>
+      <input id="ni-pension-man" type="number" min="0" max="400" step="5" value={def.annualPublicPensionYen / 10000} />
+    </div>
+
+    <div class="field">
+      <label for="ni-nisa-bal-man">NISA 現在残高（万円）</label>
+      <input id="ni-nisa-bal-man" type="number" min="0" max="5000" step="10" value={def.nisaCurrentYen / 10000} />
+    </div>
+    <div class="field">
+      <label for="ni-nisa-mo-man">NISA 毎月積立額（万円）</label>
+      <input id="ni-nisa-mo-man" type="number" min="0" max="30" step="0.5" value={def.nisaMonthlyYen / 10000} />
+    </div>
+    <div class="field">
+      <label for="ni-ideco-bal-man">iDeCo 現在残高（万円）</label>
+      <input id="ni-ideco-bal-man" type="number" min="0" max="3000" step="10" value={def.idecoCurrentYen / 10000} />
+    </div>
+    <div class="field">
+      <label for="ni-ideco-mo-yen">iDeCo 毎月積立額（円）</label>
+      <input id="ni-ideco-mo-yen" type="number" min="0" max="68000" step="1000" value={def.idecoMonthlyYen} />
+    </div>
+
+    <div class="field">
+      <label for="ni-ideco-yrs">iDeCo 現在の加入年数（年）</label>
+      <input id="ni-ideco-yrs" type="number" min="0" max="45" step="1" value={def.idecoCurrentYears} />
+    </div>
+    <div class="field">
+      <label for="ni-corp-man">企業退職金 見込額（万円）</label>
+      <input id="ni-corp-man" type="number" min="0" max="8000" step="50" value={def.corpRetirementYen / 10000} />
+    </div>
+    <div class="field">
+      <label for="ni-corp-age">退職金 受取予定年齢（歳）</label>
+      <input id="ni-corp-age" type="number" min="50" max="75" step="1" value={def.corpReceiveAge} />
+    </div>
+    <div class="field">
+      <label for="ni-corp-yrs">退職金 勤続年数（年）</label>
+      <input id="ni-corp-yrs" type="number" min="0" max="50" step="1" value={def.corpServiceYears} />
+    </div>
+
+    <div class="field">
+      <label for="ni-ret-pct">想定年率リターン（%）</label>
+      <input id="ni-ret-pct" type="number" min="0" max="15" step="0.1" value={def.expectedReturnPct} />
+    </div>
+    <div class="field">
+      <label for="ni-fee-pct">信託報酬・年率コスト（%）</label>
+      <input id="ni-fee-pct" type="number" min="0" max="3" step="0.01" value={def.trustFeePct} />
+    </div>
+    <div class="field">
+      <label for="ni-inf-pct">想定インフレ率（%）</label>
+      <input id="ni-inf-pct" type="number" min="0" max="8" step="0.1" value={def.inflationPct} />
+    </div>
+    <div class="field">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--rdl-ink-muted);margin-bottom:5px;">実質運用利回り（自動算出）</div>
+      <div class="kpi" style="padding:7px 10px;display:flex;align-items:center;height:40px;">
+        <strong id="ni-net-return" class="tabular">{initAcc.netAnnualReturnPct.toFixed(2)}%</strong>
+        <span style="font-size:0.75rem;color:var(--rdl-ink-subtle);margin-left:6px;">（コスト控除後）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-scroll section-gap">
+    <table>
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th class="num">NISA（非課税）</th>
+          <th class="num">iDeCo（控除あり）</th>
+          <th class="num">合計</th>
+        </tr>
+      </thead>
+      <tbody id="ni-acc-tbody">
+        <tr>
+          <td>受取開始時 名目残高（{initAcc.receiveAge}歳）</td>
+          <td class="num">{formatMan(initAcc.nisaNominalYen)}</td>
+          <td class="num">{formatMan(initAcc.idecoNominalYen)}</td>
+          <td class="num"><strong>{formatMan(initAcc.totalNominalYen)}</strong></td>
+        </tr>
+        <tr>
+          <td>インフレ調整後 実質購買力</td>
+          <td class="num">{formatMan(initAcc.nisaRealYen)}</td>
+          <td class="num">{formatMan(initAcc.idecoRealYen)}</td>
+          <td class="num"><strong>{formatMan(initAcc.totalRealYen)}</strong></td>
+        </tr>
+        <tr>
+          <td>今後の追加積立元本</td>
+          <td class="num">{formatMan(initAcc.nisaContributedYen)}</td>
+          <td class="num">{formatMan(initAcc.idecoContributedYen)}</td>
+          <td class="num">{formatMan(initAcc.nisaContributedYen + initAcc.idecoContributedYen)}</td>
+        </tr>
+        <tr>
+          <td>制度上の補足</td>
+          <td class="num">生涯枠使用 {formatMan(initAcc.nisaBookUsedEndYen)} / {initAcc.nisaCapReachedAge ? `${initAcc.nisaCapReachedAge}歳到達` : '未到達'}</td>
+          <td class="num">合計加入 {initAcc.idecoTotalYears}年（原則65歳未満まで積立）</td>
+          <td class="num">累計節税 {formatMan(initAcc.totalIdecoTaxSavingYen)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="ni-nisa-cap-note" class="notice-box is-safe" style={initAcc.nisaOverflowBudgetYen > 0 ? '' : 'display:none;'}>
+    {initAcc.nisaOverflowBudgetYen > 0
+      ? `NISA生涯投資枠（1,800万円）の上限に ${initAcc.nisaCapReachedAge}歳で到達するため、以降の積立予算累計 ${formatMan(initAcc.nisaOverflowBudgetYen)} は特定口座や安全資産への振り分け対象として試算から分離しています。`
+      : ''}
+  </div>
+</section>
+
+<!-- Tab 2: ノーセル・リバランス -->
+<section class="card tab-panel" id="ni-panel-reb" role="tabpanel" aria-labelledby="ni-tab-reb" hidden>
+  <h2 class="card-title">
+    <span>ノーセル・リバランス計算（売却ゼロ・毎月の積立配分で調整）</span>
+    <span class="badge badge-tag" id="ni-reb-status">
+      {initReb.isNormalized ? `目標合計 ${initReb.targetPctSum}%（自動正規化中）` : '目標合計 100.0%'}
+    </span>
+  </h2>
+  <p style="margin:0 0 12px;font-size:0.86rem;color:var(--rdl-ink-muted);">
+    保有資産を売却すると課税口座での譲渡益課税やNISA非課税枠の消費（翌年復活待ち）が発生します。
+    毎月の新規積立額だけで不足資産へ厚めに配分し、売却ゼロで目標ポートフォリオへ近づける推奨額を自動算出します。
+  </p>
+
+  <div class="field" style="max-width:280px;margin-bottom:14px;">
+    <label for="ni-reb-budget">毎月の新規積立総額（円）</label>
+    <input id="ni-reb-budget" type="number" min="0" max="1000000" step="1000" value={def.rebalanceMonthlyBudgetYen} />
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="min-width:170px;">資産カテゴリ（最大4枠）</th>
+          <th class="num" style="min-width:120px;">現在保有額（円）</th>
+          <th class="num" style="min-width:90px;">目標比率（%）</th>
+          <th class="num">現在比率</th>
+          <th class="num">推奨毎月積立額</th>
+          <th class="num">積立後比率（乖離変化）</th>
+        </tr>
+      </thead>
+      <tbody id="ni-reb-tbody">
+        {def.rebalanceCategories.map((cat, idx) => {
+          const item = initReb.items[idx];
+          return (
+            <tr>
+              <td>
+                <input type="text" class="rebalance-input ni-reb-name" data-idx={idx} value={cat.name} aria-label={`カテゴリ${idx + 1}名称`} />
+              </td>
+              <td class="num">
+                <input type="number" min="0" step="10000" class="rebalance-input num-input ni-reb-cur" data-idx={idx} value={cat.currentYen} aria-label={`カテゴリ${idx + 1}現在保有額`} />
+              </td>
+              <td class="num">
+                <input type="number" min="0" max="100" step="1" class="rebalance-input num-input ni-reb-pct" data-idx={idx} value={cat.targetPct} aria-label={`カテゴリ${idx + 1}目標比率`} />
+              </td>
+              <td class="num" id={`ni-reb-curpct-${idx}`}>{item.currentPct.toFixed(1)}%</td>
+              <td class="num" id={`ni-reb-alloc-${idx}`}>
+                <strong>{formatYen(item.recommendedMonthlyYen)}</strong>
+                {item.isOverweight && <span class="badge badge-b" style="margin-left:6px;">過剰（0円）</span>}
+              </td>
+              <td class="num" id={`ni-reb-after-${idx}`}>
+                {item.afterPct.toFixed(1)}%（{item.gapBeforePt > 0 ? '+' : ''}{item.gapBeforePt.toFixed(1)}pt → {item.gapAfterPt > 0 ? '+' : ''}{item.gapAfterPt.toFixed(1)}pt）
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-3 section-gap">
+    <div class="kpi">
+      <div class="kpi-label">現在の総資産残高</div>
+      <div class="kpi-value" id="ni-reb-total">{formatMan(initReb.totalCurrentYen)}</div>
+      <div class="kpi-sub">売却額：0円（課税・枠消費なし）</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">配分合計確認</div>
+      <div class="kpi-value" id="ni-reb-sum">{formatYen(initReb.allocatedSumYen)}</div>
+      <div class="kpi-sub" id="ni-reb-sum-sub">入力積立総額と完全一致</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">売却ゼロで完全収束する目安</div>
+      <div class="kpi-value" id="ni-reb-months">{initReb.monthsToConverge === null ? '—' : `${initReb.monthsToConverge}ヶ月`}</div>
+      <div class="kpi-sub">価格変動がない場合の必要積立期間</div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 3: 出口フェーズ -->
+<section class="card tab-panel" id="ni-panel-exit" role="tabpanel" aria-labelledby="ni-tab-exit" hidden>
+  <h2 class="card-title">
+    <span>iDeCo 受取方法 3パターン自動比較（税制優遇＋重複調整）</span>
+    <span class="badge badge-tag">令和7年度改正 10年/20年ルール対応</span>
+  </h2>
+
+  <div class="controls-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px;">
+    <div class="field">
+      <label for="ni-annuity-yrs">iDeCo 年金受取期間</label>
+      <select id="ni-annuity-yrs">
+        <option value="5">5年間</option>
+        <option value="10" selected>10年間（標準）</option>
+        <option value="15">15年間</option>
+        <option value="20">20年間</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="ni-nisa-mode">NISA取り崩し方式</label>
+      <select id="ni-nisa-mode">
+        <option value="rate" selected>定率取り崩し（4%目安）</option>
+        <option value="fixed">定額取り崩し（毎月固定額）</option>
+      </select>
+    </div>
+    <div class="field" id="ni-rate-wrap">
+      <label for="ni-draw-rate">NISA 年間取り崩し率（%）</label>
+      <input id="ni-draw-rate" type="number" min="1" max="12" step="0.5" value={def.nisaWithdrawalRatePct} />
+    </div>
+    <div class="field" id="ni-fixed-wrap" hidden>
+      <label for="ni-draw-monthly">NISA 毎月取り崩し額（円）</label>
+      <input id="ni-draw-monthly" type="number" min="0" max="1000000" step="10000" value={def.nisaWithdrawalMonthlyYen} />
+    </div>
+    <div class="field">
+      <label for="ni-post-ret">老後NISA 想定利回り（%）</label>
+      <input id="ni-post-ret" type="number" min="0" max="10" step="0.1" value={def.postRetirementReturnPct} />
+    </div>
+  </div>
+
+  <div id="ni-overlap-box" class={`notice-box ${initExit.overlapInfo.type.startsWith('overlap') || initExit.overlapInfo.type === 'same_year' ? '' : 'is-safe'}`}>
+    <strong id="ni-overlap-label">{initExit.overlapInfo.label}</strong>
+    <div id="ni-overlap-detail" style="margin-top:4px;">{initExit.overlapInfo.detail}</div>
+  </div>
+
+  <div class="strategy-grid section-gap" id="ni-strategy-cards">
+    {initExit.strategies.map((s) => (
+      <div class={`strategy-card ${s.isBest ? 'is-best' : ''}`}>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:0.9rem;">{s.title}</strong>
+          {s.isBest && <span class="badge badge-live">手取り最大</span>}
+        </div>
+        <div style="font-size:0.78rem;color:var(--rdl-ink-muted);">{s.subtitle}</div>
+        <div class="strategy-net">{formatMan(s.idecoNetYen)}</div>
+        <div style="font-size:0.8rem;color:var(--rdl-ink-muted);">
+          推定税負担：<strong>{formatMan(s.idecoIncrementalTaxYen)}</strong> ／
+          最適比：<strong>{s.diffFromBestYen === 0 ? '±0.0万円' : formatMan(s.diffFromBestYen, true)}</strong>
+        </div>
+        <div style="font-size:0.76rem;color:var(--rdl-ink-subtle);">
+          一時金 {formatMan(s.lumpYen)} ／ 年金 {formatMan(s.annuityYen)}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="table-scroll section-gap">
+    <table>
+      <thead>
+        <tr>
+          <th>受取パターン</th>
+          <th class="num">額面（iDeCo残高）</th>
+          <th class="num">一時金 / 年金 内訳</th>
+          <th class="num">推定税額増分</th>
+          <th class="num">推定手取り額</th>
+          <th class="num">最適比の差額</th>
+        </tr>
+      </thead>
+      <tbody id="ni-exit-tbody">
+        {initExit.strategies.map((s) => (
+          <tr>
+            <td><strong>{s.title}</strong>{s.isBest ? ' ★' : ''}</td>
+            <td class="num">{formatMan(initExit.idecoBalanceYen)}</td>
+            <td class="num">{formatMan(s.lumpYen)} / {formatMan(s.annuityYen)}</td>
+            <td class="num">{formatMan(s.idecoIncrementalTaxYen)}</td>
+            <td class="num"><strong>{formatMan(s.idecoNetYen)}</strong></td>
+            <td class="num">{s.diffFromBestYen === 0 ? '最適' : formatMan(s.diffFromBestYen, true)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice-box" style="margin-top:14px;">
+    <strong>年金受取時の社会保険料・手数料に関するご注意：</strong>
+    iDeCoを「年金」で受け取ると雑所得（公的年金等）として計上されるため、税額だけでなく<strong>国民健康保険料・介護保険料・後期高齢者医療保険料の負担増加や高額療養費等の所得区分</strong>に影響する場合があります。
+    また、給付ごとに振込事務手数料（目安：1回 {taxRules.ideco.payout_fee_per_transfer_yen}円・金融機関により異なる）がかかります。
+  </div>
+
+  <hr style="border:0;border-top:1px solid var(--rdl-border);margin:22px 0;" />
+
+  <h3 class="card-title">
+    <span>老後の月次キャッシュフロー推移（{initAcc.receiveAge}歳〜{def.endAge}歳・軽量SVGグラフ）</span>
+    <span class="badge badge-tag" id="ni-cf-mode-badge">最適戦略ベース＋NISA取り崩し</span>
+  </h3>
+
+  <div class="grid-3">
+    <div class="kpi">
+      <div class="kpi-label">65〜84歳 平均月次キャッシュフロー</div>
+      <div class="kpi-value" id="ni-cf-avg">{formatMan(initCf.avgMonthlyCashflowAge65to84Yen)}</div>
+      <div class="kpi-sub">公的年金＋iDeCo年金税引後＋NISA非課税</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">一括確保資金（iDeCo一時金手取り）</div>
+      <div class="kpi-value" id="ni-cf-lump">{formatMan(initCf.lumpSumNetYen)}</div>
+      <div class="kpi-sub" id="ni-cf-lump-ref">25年（300ヶ月）均等換算 {formatMan(initCf.lumpSumMonthly25yRefYen)}/月</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">NISA残高（95歳時点 / 枯渇判定）</div>
+      <div class="kpi-value" id="ni-cf-nisa-end">{initCf.nisaDepletionAge ? `${initCf.nisaDepletionAge}歳枯渇` : formatMan(initCf.finalNisaBalanceYen)}</div>
+      <div class="kpi-sub" id="ni-cf-nisa-sub">{initCf.nisaDepletionAge ? '取り崩し月額の見直し推奨' : '95歳時点でも残高維持'}</div>
+    </div>
+  </div>
+
+  <div class="svg-legend">
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#64748b;"></span>公的年金（額面目安・月）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#1d4ed8;"></span>iDeCo年金（税引後・月）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span>NISA取り崩し（非課税・月）</span>
+  </div>
+
+  <div class="svg-chart-wrap">
+    <svg id="ni-cf-svg" viewBox={`0 0 ${svgW} ${svgH}`} role="img" aria-label="老後の月次キャッシュフロー積み上げ棒グラフ">
+      {yTicks.map((val) => {
+        const y = padT + plotH - (val / yMax) * plotH;
+        return (
+          <g>
+            <line x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="#e2e6ec" stroke-width="1" />
+            <text x={padL - 8} y={y + 4} text-anchor="end" font-size="10" fill="#6b7280">{Math.round(val / 10000)}万</text>
+          </g>
+        );
+      })}
+      {initCf.points.map((p, idx) => {
+        const x = padL + idx * barSlot + (barSlot - barW) / 2;
+        const hPub = (p.monthlyPublicPensionYen / yMax) * plotH;
+        const hIdeco = (p.monthlyIdecoAnnuityYen / yMax) * plotH;
+        const hNisa = (p.monthlyNisaYen / yMax) * plotH;
+        const yPub = padT + plotH - hPub;
+        const yIdeco = yPub - hIdeco;
+        const yNisa = yIdeco - hNisa;
+        const showLabel = p.age % 5 === 0 || idx === 0 || idx === initCf.points.length - 1;
+        return (
+          <g>
+            {hPub > 0 && <rect x={x} y={yPub} width={barW} height={hPub} fill="#64748b" />}
+            {hIdeco > 0 && <rect x={x} y={yIdeco} width={barW} height={hIdeco} fill="#1d4ed8" />}
+            {hNisa > 0 && <rect x={x} y={yNisa} width={barW} height={hNisa} fill="#0f766e" />}
+            {showLabel && <text x={x + barW / 2} y={svgH - 12} text-anchor="middle" font-size="10" fill="#4b5563">{p.age}歳</text>}
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+</section>
+
+<script>
+  import {
+    NISA_IDECO_DEFAULTS,
+    simulateAccumulation,
+    calculateNoSellRebalance,
+    compareIdecoExitStrategies,
+    simulateRetirementCashflow,
+    taxRules,
+    formatMan,
+    formatYen,
+  } from '../lib/calc-nisa-ideco-core.mjs';
+
+  const root = document.getElementById('ni-simulator');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const $in = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+
+    // タブ切替
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
+    const tabPanels: Record<string, HTMLElement> = {
+      acc: $('ni-panel-acc'),
+      reb: $('ni-panel-reb'),
+      exit: $('ni-panel-exit'),
+    };
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab ?? 'acc';
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+          panel.hidden = key !== target;
+        });
+      });
+    });
+
+    function num(id: string, fallback: number): number {
+      const v = Number($in(id)?.value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function renderCashflowSvg(points: Array<{
+      age: number;
+      monthlyPublicPensionYen: number;
+      monthlyIdecoAnnuityYen: number;
+      monthlyNisaYen: number;
+      totalMonthlyYen: number;
+    }>) {
+      const svg = document.getElementById('ni-cf-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const svgW = 760;
+      const svgH = 260;
+      const padL = 56;
+      const padR = 16;
+      const padT = 18;
+      const padB = 34;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const maxMonthly = Math.max(200000, ...points.map((p) => p.totalMonthlyYen));
+      const yMax = Math.ceil(maxMonthly / 50000) * 50000;
+      const barSlot = plotW / Math.max(1, points.length);
+      const barW = Math.max(4, barSlot - 3);
+
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+
+      for (const r of [0, 0.25, 0.5, 0.75, 1]) {
+        const val = Math.round(yMax * r);
+        const y = padT + plotH - r * plotH;
+        svg.appendChild(make('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: '#e2e6ec', 'stroke-width': 1 }));
+        const t = make('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: '#6b7280' });
+        t.textContent = `${Math.round(val / 10000)}万`;
+        svg.appendChild(t);
+      }
+
+      points.forEach((p, idx) => {
+        const x = padL + idx * barSlot + (barSlot - barW) / 2;
+        const hPub = (p.monthlyPublicPensionYen / yMax) * plotH;
+        const hIdeco = (p.monthlyIdecoAnnuityYen / yMax) * plotH;
+        const hNisa = (p.monthlyNisaYen / yMax) * plotH;
+        const yPub = padT + plotH - hPub;
+        const yIdeco = yPub - hIdeco;
+        const yNisa = yIdeco - hNisa;
+
+        const g = make('g', {});
+        const titleEl = make('title', {});
+        titleEl.textContent = `${p.age}歳：合計 ${formatMan(p.totalMonthlyYen)}/月（公的 ${formatMan(p.monthlyPublicPensionYen)} / iDeCo年金 ${formatMan(p.monthlyIdecoAnnuityYen)} / NISA ${formatMan(p.monthlyNisaYen)}）`;
+        g.appendChild(titleEl);
+
+        if (hPub > 0) g.appendChild(make('rect', { x, y: yPub, width: barW, height: hPub, fill: '#64748b' }));
+        if (hIdeco > 0) g.appendChild(make('rect', { x, y: yIdeco, width: barW, height: hIdeco, fill: '#1d4ed8' }));
+        if (hNisa > 0) g.appendChild(make('rect', { x, y: yNisa, width: barW, height: hNisa, fill: '#0f766e' }));
+
+        if (p.age % 5 === 0 || idx === 0 || idx === points.length - 1) {
+          const tx = make('text', { x: x + barW / 2, y: svgH - 12, 'text-anchor': 'middle', 'font-size': 10, fill: '#4b5563' });
+          tx.textContent = `${p.age}歳`;
+          g.appendChild(tx);
+        }
+        svg.appendChild(g);
+      });
+    }
+
+    function update() {
+      const nisaMode = $sel('ni-nisa-mode').value === 'fixed' ? 'fixed' : 'rate';
+      $('ni-rate-wrap').hidden = nisaMode === 'fixed';
+      $('ni-fixed-wrap').hidden = nisaMode === 'rate';
+
+      const acc = simulateAccumulation({
+        currentAge: num('ni-current-age', NISA_IDECO_DEFAULTS.currentAge),
+        receiveAge: num('ni-receive-age', NISA_IDECO_DEFAULTS.receiveAge),
+        annualIncomeYen: num('ni-income-man', 700) * 10000,
+        nisaCurrentYen: num('ni-nisa-bal-man', 300) * 10000,
+        nisaMonthlyYen: num('ni-nisa-mo-man', 5) * 10000,
+        idecoCurrentYen: num('ni-ideco-bal-man', 150) * 10000,
+        idecoMonthlyYen: num('ni-ideco-mo-yen', 23000),
+        idecoCurrentYears: num('ni-ideco-yrs', 5),
+        expectedReturnPct: num('ni-ret-pct', 5.0),
+        trustFeePct: num('ni-fee-pct', 0.1),
+        inflationPct: num('ni-inf-pct', 2.0),
+      });
+
+      const annuityYears = Number($sel('ni-annuity-yrs').value) || 10;
+      const annualPublicPensionYen = num('ni-pension-man', 180) * 10000;
+      const exitRes = compareIdecoExitStrategies({
+        idecoBalanceYen: acc.idecoNominalYen,
+        idecoYears: acc.idecoTotalYears,
+        receiveAge: acc.receiveAge,
+        annuityYears,
+        corpRetirementYen: num('ni-corp-man', 1500) * 10000,
+        corpReceiveAge: num('ni-corp-age', 60),
+        corpServiceYears: num('ni-corp-yrs', 30),
+        annualPublicPensionYen,
+        publicPensionStartAge: 65,
+      });
+
+      const best = exitRes.strategies.find((s) => s.id === exitRes.bestStrategyId) ?? exitRes.strategies[0];
+      const cf = simulateRetirementCashflow({
+        receiveAge: acc.receiveAge,
+        endAge: 95,
+        nisaBalanceYen: acc.nisaNominalYen,
+        nisaWithdrawalMode: nisaMode,
+        nisaWithdrawalRatePct: num('ni-draw-rate', 4.0),
+        nisaWithdrawalMonthlyYen: num('ni-draw-monthly', 100000),
+        postRetirementReturnPct: num('ni-post-ret', 3.0),
+        idecoStrategy: best,
+        annuityYears,
+        annualPublicPensionYen,
+        publicPensionStartAge: 65,
+      });
+
+      // KPI 更新
+      $('ni-kpi-nom-label').textContent = `受取開始時 名目残高（${acc.receiveAge}歳）`;
+      $('ni-kpi-nom').textContent = formatMan(acc.totalNominalYen);
+      $('ni-kpi-nom-sub').textContent = `NISA ${formatMan(acc.nisaNominalYen)} / iDeCo ${formatMan(acc.idecoNominalYen)}`;
+      $('ni-kpi-real').textContent = formatMan(acc.totalRealYen);
+      $('ni-kpi-real-sub').textContent = `年率インフレ ${num('ni-inf-pct', 2.0)}% 換算・現在価値ベース`;
+      $('ni-kpi-saving').textContent = formatMan(acc.totalIdecoTaxSavingYen);
+      $('ni-kpi-saving-sub').textContent = `年間 ${formatMan(acc.annualIdecoTaxSavingYen)}（目安率 ${acc.effectiveTaxSavingRatePct}%）`;
+      $('ni-kpi-best-net').textContent = formatMan(best.idecoNetYen);
+      $('ni-kpi-best-sub').textContent = `最不利比 +${formatMan(exitRes.maxSavingsVsWorstYen)} 有利`;
+      $('ni-net-return').textContent = `${acc.netAnnualReturnPct.toFixed(2)}%`;
+
+      // Tab 1 内訳表
+      const accTbody = $('ni-acc-tbody');
+      while (accTbody.firstChild) accTbody.removeChild(accTbody.firstChild);
+      const accRows: [string, string, string, string][] = [
+        [`受取開始時 名目残高（${acc.receiveAge}歳）`, formatMan(acc.nisaNominalYen), formatMan(acc.idecoNominalYen), formatMan(acc.totalNominalYen)],
+        ['インフレ調整後 実質購買力', formatMan(acc.nisaRealYen), formatMan(acc.idecoRealYen), formatMan(acc.totalRealYen)],
+        ['今後の追加積立元本', formatMan(acc.nisaContributedYen), formatMan(acc.idecoContributedYen), formatMan(acc.nisaContributedYen + acc.idecoContributedYen)],
+        [
+          '制度上の補足',
+          `生涯枠使用 ${formatMan(acc.nisaBookUsedEndYen)} / ${acc.nisaCapReachedAge ? `${acc.nisaCapReachedAge}歳到達` : '未到達'}`,
+          `合計加入 ${acc.idecoTotalYears}年（原則65歳未満まで積立）`,
+          `累計節税 ${formatMan(acc.totalIdecoTaxSavingYen)}`,
+        ],
+      ];
+      accRows.forEach((cols, rIdx) => {
+        const tr = document.createElement('tr');
+        cols.forEach((txt, cIdx) => {
+          const td = document.createElement('td');
+          if (cIdx > 0) td.className = 'num';
+          if (rIdx <= 1 && cIdx === 3) {
+            const strong = document.createElement('strong');
+            strong.textContent = txt;
+            td.appendChild(strong);
+          } else {
+            td.textContent = txt;
+          }
+          tr.appendChild(td);
+        });
+        accTbody.appendChild(tr);
+      });
+
+      const capNote = $('ni-nisa-cap-note');
+      if (acc.nisaOverflowBudgetYen > 0) {
+        capNote.style.display = '';
+        capNote.textContent = `NISA生涯投資枠（${(taxRules.nisa.lifetime_limit_yen / 10000).toLocaleString('ja-JP')}万円）の上限に ${acc.nisaCapReachedAge}歳で到達するため、以降の積立予算累計 ${formatMan(acc.nisaOverflowBudgetYen)} は特定口座や安全資産への振り分け対象として試算から分離しています。`;
+      } else {
+        capNote.style.display = 'none';
+      }
+
+      // Tab 2 ノーセル・リバランス
+      const names = Array.from(document.querySelectorAll<HTMLInputElement>('.ni-reb-name'));
+      const curs = Array.from(document.querySelectorAll<HTMLInputElement>('.ni-reb-cur'));
+      const pcts = Array.from(document.querySelectorAll<HTMLInputElement>('.ni-reb-pct'));
+      const categories = names.map((el, i) => ({
+        name: el.value,
+        currentYen: Number(curs[i]?.value) || 0,
+        targetPct: Number(pcts[i]?.value) || 0,
+      }));
+      const reb = calculateNoSellRebalance(categories, num('ni-reb-budget', 0));
+      $('ni-reb-status').textContent = reb.isNormalized
+        ? `目標合計 ${reb.targetPctSum}%（自動正規化中）`
+        : reb.hasPositiveTarget
+          ? `目標合計 ${reb.targetPctSum.toFixed(1)}%`
+          : '目標比率を入力してください';
+      reb.items.forEach((item, i) => {
+        const curEl = document.getElementById(`ni-reb-curpct-${i}`);
+        if (curEl) curEl.textContent = `${item.currentPct.toFixed(1)}%`;
+        const allocEl = document.getElementById(`ni-reb-alloc-${i}`);
+        if (allocEl) {
+          while (allocEl.firstChild) allocEl.removeChild(allocEl.firstChild);
+          const strong = document.createElement('strong');
+          strong.textContent = formatYen(item.recommendedMonthlyYen);
+          allocEl.appendChild(strong);
+          if (item.isOverweight) {
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-b';
+            badge.style.marginLeft = '6px';
+            badge.textContent = '過剰（0円）';
+            allocEl.appendChild(badge);
+          }
+        }
+        const afterEl = document.getElementById(`ni-reb-after-${i}`);
+        if (afterEl) {
+          const b = `${item.gapBeforePt > 0 ? '+' : ''}${item.gapBeforePt.toFixed(1)}pt`;
+          const a = `${item.gapAfterPt > 0 ? '+' : ''}${item.gapAfterPt.toFixed(1)}pt`;
+          afterEl.textContent = `${item.afterPct.toFixed(1)}%（${b} → ${a}）`;
+        }
+      });
+      $('ni-reb-total').textContent = formatMan(reb.totalCurrentYen);
+      $('ni-reb-sum').textContent = formatYen(reb.allocatedSumYen);
+      $('ni-reb-sum-sub').textContent =
+        reb.allocatedSumYen === reb.monthlyBudgetYen ? '入力積立総額と完全一致' : '配分を確認してください';
+      $('ni-reb-months').textContent = reb.monthsToConverge === null ? '—' : `${reb.monthsToConverge}ヶ月`;
+
+      // Tab 3 重複診断
+      const overlapBox = $('ni-overlap-box');
+      const isWarn = exitRes.overlapInfo.type.startsWith('overlap') || exitRes.overlapInfo.type === 'same_year';
+      overlapBox.className = `notice-box ${isWarn ? '' : 'is-safe'}`;
+      $('ni-overlap-label').textContent = exitRes.overlapInfo.label;
+      $('ni-overlap-detail').textContent = exitRes.overlapInfo.detail;
+
+      // 戦略カード
+      const cardsWrap = $('ni-strategy-cards');
+      while (cardsWrap.firstChild) cardsWrap.removeChild(cardsWrap.firstChild);
+      exitRes.strategies.forEach((s) => {
+        const card = document.createElement('div');
+        card.className = `strategy-card ${s.isBest ? 'is-best' : ''}`;
+
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;';
+        const title = document.createElement('strong');
+        title.style.fontSize = '0.9rem';
+        title.textContent = s.title;
+        head.appendChild(title);
+        if (s.isBest) {
+          const b = document.createElement('span');
+          b.className = 'badge badge-live';
+          b.textContent = '手取り最大';
+          head.appendChild(b);
+        }
+        card.appendChild(head);
+
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:0.78rem;color:var(--rdl-ink-muted);';
+        sub.textContent = s.subtitle;
+        card.appendChild(sub);
+
+        const net = document.createElement('div');
+        net.className = 'strategy-net';
+        net.textContent = formatMan(s.idecoNetYen);
+        card.appendChild(net);
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:0.8rem;color:var(--rdl-ink-muted);';
+        const diffStr = s.diffFromBestYen === 0 ? '±0.0万円' : formatMan(s.diffFromBestYen, true);
+        meta.textContent = `推定税負担：${formatMan(s.idecoIncrementalTaxYen)} ／ 最適比：${diffStr}`;
+        card.appendChild(meta);
+
+        const split = document.createElement('div');
+        split.style.cssText = 'font-size:0.76rem;color:var(--rdl-ink-subtle);';
+        split.textContent = `一時金 ${formatMan(s.lumpYen)} ／ 年金 ${formatMan(s.annuityYen)}`;
+        card.appendChild(split);
+
+        cardsWrap.appendChild(card);
+      });
+
+      // 比較テーブル
+      const exitTbody = $('ni-exit-tbody');
+      while (exitTbody.firstChild) exitTbody.removeChild(exitTbody.firstChild);
+      exitRes.strategies.forEach((s) => {
+        const tr = document.createElement('tr');
+        const cells = [
+          `${s.title}${s.isBest ? ' ★' : ''}`,
+          formatMan(exitRes.idecoBalanceYen),
+          `${formatMan(s.lumpYen)} / ${formatMan(s.annuityYen)}`,
+          formatMan(s.idecoIncrementalTaxYen),
+          formatMan(s.idecoNetYen),
+          s.diffFromBestYen === 0 ? '最適' : formatMan(s.diffFromBestYen, true),
+        ];
+        cells.forEach((text, i) => {
+          const td = document.createElement('td');
+          if (i > 0) td.className = 'num';
+          if (i === 0 || i === 4) {
+            const strong = document.createElement('strong');
+            strong.textContent = text;
+            td.appendChild(strong);
+          } else {
+            td.textContent = text;
+          }
+          tr.appendChild(td);
+        });
+        exitTbody.appendChild(tr);
+      });
+
+      // キャッシュフローKPI＋SVG
+      $('ni-cf-mode-badge').textContent = `${best.title} ベース＋NISA取り崩し`;
+      $('ni-cf-avg').textContent = formatMan(cf.avgMonthlyCashflowAge65to84Yen);
+      $('ni-cf-lump').textContent = formatMan(cf.lumpSumNetYen);
+      $('ni-cf-lump-ref').textContent = `25年（300ヶ月）均等換算 ${formatMan(cf.lumpSumMonthly25yRefYen)}/月`;
+      $('ni-cf-nisa-end').textContent = cf.nisaDepletionAge ? `${cf.nisaDepletionAge}歳枯渇` : formatMan(cf.finalNisaBalanceYen);
+      $('ni-cf-nisa-sub').textContent = cf.nisaDepletionAge ? '取り崩し月額の見直し推奨' : '95歳時点でも残高維持';
+      renderCashflowSvg(cf.points);
+    }
+
+    root.parentElement?.querySelectorAll('input, select').forEach((el) => {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.ni-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('ni-current-age').value = btn.dataset.currentAge ?? '42';
+        $in('ni-receive-age').value = btn.dataset.receiveAge ?? '65';
+        $in('ni-income-man').value = btn.dataset.incomeMan ?? '700';
+        $in('ni-nisa-bal-man').value = btn.dataset.nisaBalMan ?? '300';
+        $in('ni-nisa-mo-man').value = btn.dataset.nisaMoMan ?? '5';
+        $in('ni-ideco-bal-man').value = btn.dataset.idecoBalMan ?? '150';
+        $in('ni-ideco-mo-yen').value = btn.dataset.idecoMoYen ?? '23000';
+        $in('ni-ideco-yrs').value = btn.dataset.idecoYrs ?? '5';
+        $in('ni-corp-man').value = btn.dataset.corpMan ?? '1500';
+        $in('ni-corp-age').value = btn.dataset.corpAge ?? '60';
+        $in('ni-corp-yrs').value = btn.dataset.corpYrs ?? '30';
+        $in('ni-pension-man').value = btn.dataset.pensionMan ?? '180';
+        $in('ni-ret-pct').value = btn.dataset.retPct ?? '5.0';
+        $in('ni-fee-pct').value = btn.dataset.feePct ?? '0.1';
+        $in('ni-inf-pct').value = btn.dataset.infPct ?? '2.0';
+        $sel('ni-annuity-yrs').value = btn.dataset.annuityYrs ?? '10';
+        update();
+      });
+    });
+
+    update();
+  }
+</script>
