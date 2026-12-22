@@ -26,11 +26,12 @@ export const ASSET_CLASSES = [
 const FUND_NAME_SYMBOL_START_RE = /^[●○◯◎■□▲△▼▽◆◇★☆※・•‣▪▫\-–—>＞【\[]/;
 
 const FUND_NAME_BOILERPLATE_RE =
-  /金融商品取引法|第13条|投資信託説明書|交付目論見書|請求目論見書|使用開始日|ご購入に際しては|本書は|この目論見書|委託会社|受託会社|販売会社|商品分類|属性区分|設定日|信託期間|決算日|追加型投信|単位型投信|ファンドの目的|ファンドの特色|ファンドの費用|ファンドの仕組み|ファンドの総経費率|投資リスク|運用実績|手続・手数料|お申込み|照会先|ホームページ|フリーダイヤル/;
+  /金融商品取引法|第13条|投資信託説明書|交付目論見書|請求目論見書|使用開始日|ご購入に際しては|本書は|この目論見書|委託会社|受託会社|販売会社|商品分類|属性区分|設定日|信託期間|決算日|追加型投信|単位型投信|対象インデックス|追加的記載事項|手続・手数料等|ファンドの目的|ファンドの特色|ファンドの費用・税金|ファンドの費用|ファンドの仕組み|ファンドの総経費率|基準価額の変動要因|分配方針|主な投資制限|主な投資対象|ファンドの関係法人|ファンドの概要|お申込みメモ|課税関係|投資リスク|運用実績|手続・手数料|お申込み|照会先|ホームページ|フリーダイヤル/;
 
 const FUND_NAME_SKIP_PATTERNS = [
   /^\d{4}[年./-]\d{1,2}[月./-]\d{1,2}日?$/,
   /^[\d\s\-./:()]+$/,
+  /^(?:対象インデックス|インデックス|ファンド名|ファンド名称)(?:について|の概要|とは)?$/,
   /(?:。|です|ます|ください)$/,
 ];
 
@@ -47,8 +48,10 @@ export function normalizeProspectusText(rawText) {
   return rawText
     .replace(/\r\n?/g, '\n')
     .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[Ａ-Ｚａ-ｚ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
     .replace(/．/g, '.')
     .replace(/％/g, '%')
+    .replace(/＆/g, '&')
     .replace(/[～〜−－–—]/g, '〜')
     .replace(/／/g, '/')
     .replace(/（/g, '(')
@@ -111,46 +114,26 @@ function mapRegionAndAsset(region, asset) {
   return null;
 }
 
-function detectAssetClass(normalized, fundName) {
-  const clsIdx = normalized.search(/商品分類/);
-  const searchArea =
-    clsIdx >= 0 ? normalized.slice(clsIdx, Math.min(normalized.length, clsIdx + 420)) : '';
-
-  if (searchArea) {
-    // 1. スラッシュ区切り形式: 追加型投信/海外/株式/インデックス型
-    const slashMatch = searchArea.match(
-      /(?:追加型投信|単位型投信)\s*\/\s*(国内|海外|内外)\s*\/\s*(株式|債券|不動産投信|リート|REIT|資産複合|その他資産)/i
-    );
-    if (slashMatch) {
-      const mapped = mapRegionAndAsset(slashMatch[1], slashMatch[2]);
-      if (mapped) return { assetClass: mapped, detected: true };
-    }
-
-    // 2. 表形式（空白区切り）: 追加型投信 国内 株式 インデックス型
-    const tableMatch = searchArea.match(
-      /(?:追加型|単位型)(?:投信)?[\s\S]{0,120}?(国内|海外|内外)\s+(株式|債券|不動産投信|リート|REIT|資産複合|その他資産)/i
-    );
-    if (tableMatch) {
-      const mapped = mapRegionAndAsset(tableMatch[1], tableMatch[2]);
-      if (mapped) return { assetClass: mapped, detected: true };
-    }
-  }
-
-  // 3. 補助: ファンド名キーワード推定
-  const target = `${fundName} ${searchArea}`.toLowerCase();
-  if (/j[\s\-]?リート|j[\s\-]?reit|国内リート|国内reit|東証reit/.test(target)) {
-    return { assetClass: '国内REIT', detected: true };
-  }
-  if (/先進国リート|グローバル.*リート|海外リート|海外reit|米国リート|reit/.test(target)) {
+/**
+ * ファンド名文字列から資産クラスを補完推定
+ * @param {string} fundName
+ * @returns {{ assetClass: string, detected: boolean }}
+ */
+export function inferAssetClassFromFundName(fundName) {
+  const target = normalizeProspectusText(String(fundName || '')).toLowerCase();
+  if (/外国リート|海外リート|先進国リート|グローバル[\s・]?リート|米国リート|海外reit|外国reit|グローバル[\s・]?reit/.test(target)) {
     return { assetClass: '海外REIT', detected: true };
   }
-  if (/topix|日経225|日経平均|日本株|国内株式/.test(target)) {
+  if (/j[\s\-・]?リート|j[\s\-・]?reit|国内リート|国内reit|日本リート|日本reit|東証reit/.test(target)) {
+    return { assetClass: '国内REIT', detected: true };
+  }
+  if (/日経平均|日経225|topix|国内株式|日本株/.test(target)) {
     return { assetClass: '国内株式', detected: true };
   }
-  if (/全世界|オール・カントリー|オルカン|s&p\s*500|nasdaq|先進国株式|海外株式|外国株式|米国株式|全米株式/.test(target)) {
+  if (/全世界株式|全世界|オール・カントリー|オルカン|s&p\s*500|nasdaq|先進国株式|米国株式|全米株式|海外株式|外国株式/.test(target)) {
     return { assetClass: '海外株式', detected: true };
   }
-  if (/国内債券|日本国債|個人向け国債/.test(target)) {
+  if (/国内債券|日本債券|日本国債|個人向け国債/.test(target)) {
     return { assetClass: '国内債券', detected: true };
   }
   if (/先進国債券|外国債券|海外債券|米国債券|グローバル債券/.test(target)) {
@@ -158,6 +141,54 @@ function detectAssetClass(normalized, fundName) {
   }
   if (/バランス|資産複合|ターゲット|均等/.test(target)) {
     return { assetClass: 'バランス・その他', detected: true };
+  }
+  return { assetClass: 'バランス・その他', detected: false };
+}
+
+function detectAssetClass(normalized, fundName) {
+  const clsIdx = normalized.search(/商品分類/);
+  const searchArea =
+    clsIdx >= 0 ? normalized.slice(clsIdx, Math.min(normalized.length, clsIdx + 420)) : '';
+
+  let mappedFromTable = null;
+  if (searchArea) {
+    // 1. スラッシュ区切り形式: 追加型投信/海外/株式/インデックス型
+    const slashMatch = searchArea.match(
+      /(?:追加型投信|単位型投信)\s*\/\s*(国内|海外|内外)\s*\/\s*(株式|債券|不動産投信|リート|REIT|資産複合|その他資産)/i
+    );
+    if (slashMatch) {
+      mappedFromTable = mapRegionAndAsset(slashMatch[1], slashMatch[2]);
+    }
+
+    // 2. 表形式（空白区切り）: 追加型投信 国内 株式 インデックス型
+    if (!mappedFromTable) {
+      const tableMatch = searchArea.match(
+        /(?:追加型|単位型)(?:投信)?[\s\S]{0,120}?(国内|海外|内外)\s+(株式|債券|不動産投信|リート|REIT|資産複合|その他資産)/i
+      );
+      if (tableMatch) {
+        mappedFromTable = mapRegionAndAsset(tableMatch[1], tableMatch[2]);
+      }
+    }
+  }
+
+  if (mappedFromTable && mappedFromTable !== 'バランス・その他') {
+    return { assetClass: mappedFromTable, detected: true };
+  }
+
+  // 3. ファンド名フォールバック補完（商品分類が取得不可 or バランス・その他時）
+  const fromName = inferAssetClassFromFundName(fundName);
+  if (fromName.detected) {
+    return fromName;
+  }
+
+  // 4. 商品分類周辺テキストによる補助推定
+  const fromArea = inferAssetClassFromFundName(searchArea);
+  if (fromArea.detected) {
+    return fromArea;
+  }
+
+  if (mappedFromTable) {
+    return { assetClass: mappedFromTable, detected: true };
   }
 
   return { assetClass: 'バランス・その他', detected: false };
@@ -427,6 +458,36 @@ export function summarizePortfolioCosts(funds, options = {}) {
     assetClassTotals,
     compoundImpact20y,
   };
+}
+
+/**
+ * 円入力文字列（カンマ・全角数字・円記号・空白許容）を非負整数円に変換
+ * @param {string|number|null|undefined} raw
+ * @returns {number}
+ */
+export function parseYenInput(raw) {
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0;
+  }
+  if (typeof raw !== 'string') return 0;
+  const cleaned = raw
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[,\s，、円¥￥]/g, '')
+    .trim();
+  if (!cleaned) return 0;
+  const n = Number(cleaned);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+}
+
+/**
+ * 円を万円へ換算（例: 705481 -> 70.5481）
+ * @param {number} yen
+ * @returns {number}
+ */
+export function yenToMan(yen) {
+  const n = Number(yen);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return n / 10000;
 }
 
 /**

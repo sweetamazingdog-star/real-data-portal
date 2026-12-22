@@ -9,6 +9,8 @@ import {
   calcCompoundCostImpact,
   summarizePortfolioCosts,
   mapAssetTotalsToRebalanceSlots,
+  parseYenInput,
+  yenToMan,
 } from './parse-prospectus-core.mjs';
 
 export type AssetClassName =
@@ -53,4 +55,6 @@ export {
   calcCompoundCostImpact,
   summarizePortfolioCosts,
   mapAssetTotalsToRebalanceSlots,
+  parseYenInput,
+  yenToMan,
 };

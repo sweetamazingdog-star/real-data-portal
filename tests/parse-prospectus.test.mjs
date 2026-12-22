@@ -6,6 +6,8 @@ import {
   summarizePortfolioCosts,
   mapAssetTotalsToRebalanceSlots,
   calcCompoundCostImpact,
+  parseYenInput,
+  yenToMan,
 } from '../src/lib/parse-prospectus-core.mjs';
 
 test('parses eMAXIS Slim style prospectus with range trust fee and total expense ratio', () => {
@@ -236,4 +238,71 @@ test('prefers statutory trust fee sentence over unrelated 0.9% mentions in body 
   assert.equal(res.totalExpenseRatioPct, 0.14);
   assert.equal(res.costTier, 'low');
   assert.equal(res.status, 'complete');
+});
+
+test('skips section headings like 対象インデックス when extracting eMAXIS Slim fund name', () => {
+  const sample = `
+●本書は、金融商品取引法第13条の規定に基づく目論見書です。
+投資信託説明書（交付目論見書）
+対象インデックス
+ファンドの目的
+ファンドの特色
+投資リスク
+運用実績
+手続・手数料等
+追加的記載事項
+eMAXIS Slim 全世界株式（除く日本）
+商品分類：追加型投信／海外／株式／インデックス型
+運用管理費用（信託報酬） ファンドの純資産総額に年率0.05775%（税抜0.0525%）をかけた額
+総経費率 0.07%
+`;
+  const res = parseProspectusText(sample, 'emaxis_ex_jp.pdf');
+  assert.equal(res.fundName, 'eMAXIS Slim 全世界株式(除く日本)');
+  assert.equal(res.assetClass, '海外株式');
+  assert.equal(res.trustFeePct, 0.05775);
+});
+
+test('infers asset class from fund name when classification table is corrupted', () => {
+  const foreignReit = parseProspectusText(
+    `三井住友・DC外国リートインデックスファンド\n商品分類（読み取り崩れ）\n運用管理費用（信託報酬） 年率0.297%（税込）\n総経費率 0.33%`,
+    'foreign_reit.pdf'
+  );
+  assert.equal(foreignReit.assetClass, '海外REIT');
+  assert.equal(foreignReit.assetClassDetected, true);
+
+  const jReit = parseProspectusText(
+    `ニッセイＪリートインデックスファンド\n信託報酬 年0.275%（税込）`,
+    'jreit.pdf'
+  );
+  assert.equal(jReit.assetClass, '国内REIT');
+
+  const jpBond = parseProspectusText(
+    `テスト日本債券インデックス\n信託報酬 年0.132%（税込）`,
+    'jp_bond.pdf'
+  );
+  assert.equal(jpBond.assetClass, '国内債券');
+});
+
+test('parses yen balance inputs accurately for weighted average and rebalance slots', () => {
+  assert.equal(parseYenInput('705481'), 705481);
+  assert.equal(parseYenInput('705,481'), 705481);
+  assert.equal(parseYenInput('７０５，４８１円'), 705481);
+  assert.equal(parseYenInput(''), 0);
+  assert.equal(Math.abs(yenToMan(705481) - 70.5481) < 1e-9, true);
+
+  const bal1 = parseYenInput('705,481');
+  const bal2 = parseYenInput('294,519');
+  const summary = summarizePortfolioCosts([
+    { assetClass: '海外株式', trustFeePct: 0.07, balanceYen: bal1 },
+    { assetClass: '国内株式', trustFeePct: 0.14, balanceYen: bal2 },
+  ]);
+  assert.equal(summary.totalBalanceYen, 1000000);
+  assert.equal(summary.averageMethod, '残高加重平均');
+  assert.ok(summary.averageCostPct > 0.07 && summary.averageCostPct < 0.14);
+
+  const slots = mapAssetTotalsToRebalanceSlots(summary.assetClassTotals, 4);
+  assert.equal(slots[0].name, '海外株式');
+  assert.equal(slots[0].currentYen, 705481);
+  assert.equal(slots[1].name, '国内株式');
+  assert.equal(slots[1].currentYen, 294519);
 });
