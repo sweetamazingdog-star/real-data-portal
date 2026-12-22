@@ -1721,13 +1721,28 @@ export function buildObjectiveSummary(params = {}) {
         ? '原則60歳まで引き出し不可です。加えて、企業退職金との10年／20年ルール重複により退職所得控除が縮小する可能性があります。'
         : '原則60歳まで引き出し不可の資金拘束があります（住宅費や教育費などの手元予備費との切り分けが前提です）。';
 
+  let crashRiskText;
+  if (drawdownPctVal < 0) {
+    crashRiskText = `大規模ショック（VIX 30超相当）時は想定 -${formatMan(lossYen)}（${drawdownPctVal.toFixed(1)}%）の下落目安です。`;
+  } else if (norm.bond >= 50) {
+    const stag = simulateGeopoliticalStress({
+      baseAssetsYen: severe.baseAssetsYen ?? 0,
+      allocation: norm,
+      scenario: 'stagflation',
+    });
+    crashRiskText = `大規模ショック（VIX 30超相当）時は +${drawdownPctVal.toFixed(1)}% と下落を抑えられる試算ですが、金利上昇・インフレ同時ショック時は想定 -${formatMan(stag.portfolioLossYen)}（${stag.portfolioDrawdownPct.toFixed(1)}%）の下落リスクがあります。`;
+  } else {
+    crashRiskText =
+      '大規模ショック時の元本下落はほぼありませんが、資産が増えにくくインフレによる実質価値の目減りリスクが高まります。';
+  }
+
   const risksPillar = {
     title: '2. どのようなリスクがあるのか？',
     items: [
       {
         key: 'crash',
         label: '暴落リスク',
-        text: `大規模ショック（VIX 30超相当）時は想定 -${formatMan(lossYen)}（${drawdownPctVal.toFixed(1)}%）の下落目安です。`,
+        text: crashRiskText,
       },
       {
         key: 'inflation',
@@ -1764,9 +1779,17 @@ export function buildObjectiveSummary(params = {}) {
   if (accountMode !== 'nisa' && idecoMonthlyVal === 0 && annualIncomeManVal >= 300) {
     actionCandidates.push('iDeCo の所得控除枠の活用余地を確認（掛金0円→少額拠出で比較）');
   }
-  if (!hasCushion) {
+  if (norm.equity <= 10 && cushionRatioPct >= 80) {
     actionCandidates.push(
-      `手元現金（5%〜）や債券クッションの割合を確認：株式100%比での下落抑制効果を比較（現在 現金${norm.cash.toFixed(1)}%・債券+現金${cushionRatioPct.toFixed(1)}%）`
+      `債券・現金に偏った配分（株式 ${norm.equity.toFixed(1)}%）のため、長期のインフレ目減りを抑える成長資産（株式等）の比率を確認`
+    );
+  } else if (cushionRatioPct < 20) {
+    actionCandidates.push(
+      `債券・現金クッションが少なめ（計 ${cushionRatioPct.toFixed(1)}%）のため、暴落時の下落幅に耐えられる配分か確認（株式100%比との差を比較）`
+    );
+  } else if (norm.cash < 5) {
+    actionCandidates.push(
+      `債券クッション（${norm.bond.toFixed(1)}%）は確保されていますが、手元現金（5%〜）を口座外で別管理できているか確認`
     );
   }
   if (accountMode === 'nisa' && Number.isFinite(params.cashflow?.nisaDepletionAge)) {

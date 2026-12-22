@@ -753,3 +753,65 @@ test('buildTaxAdvantageSeries produces monotonic principal and tax advantage acr
     }
   }
 });
+
+test('buildObjectiveSummary tailors crash risk and allocation review copy for bond-100, cash-100, and cash-0 balanced portfolios', () => {
+  const base = {
+    accountMode: 'ideco',
+    costRatePct: 0.1,
+    idecoMonthlyYen: 23000,
+    annualIncomeMan: 700,
+    netTaxBenefit: { netTaxBenefitYen: 1000000 },
+    currentTierSummary: { effectiveMonthlyBurdenYen: 16500, effectiveDiscountPct: 28.3 },
+    totalNominalYen: 10000000,
+    totalRealYen: 8000000,
+    inflationPct: 2.0,
+    receiveAge: 65,
+    exitComparison: {
+      bestStrategyId: 'lump_sum',
+      maxSavingsVsWorstYen: 0,
+      overlapInfo: { type: 'no_corp', label: '企業退職金なし' },
+      strategies: [{ id: 'lump_sum', title: 'パターン1：全額一時金受取', idecoNetYen: 10000000 }],
+    },
+  };
+
+  // 債券100%（株式0%・現金0%）
+  const bondAlloc = { equity: 0, bond: 100, reit: 0, cash: 0 };
+  const bondSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 5000000,
+    allocation: bondAlloc,
+    scenario: 'severe',
+  });
+  const bondSum = buildObjectiveSummary({ ...base, allocation: bondAlloc, stressSevere: bondSevere });
+  const bondCrash = bondSum.decisionPillars.risks.items[0].text;
+  assert.ok(!bondCrash.includes('-0.0万円'));
+  assert.match(bondCrash, /\+2\.0%/);
+  assert.match(bondCrash, /金利上昇・インフレ同時ショック時は想定 -50\.0万円（-10\.0%）の下落リスクがあります/);
+  assert.ok(!bondSum.decisionPillars.actions.items.some((t) => t.includes('債券クッション')));
+  assert.ok(bondSum.decisionPillars.actions.items.some((t) => t.includes('成長資産（株式等）の比率を確認')));
+
+  // 現金100%
+  const cashAlloc = { equity: 0, bond: 0, reit: 0, cash: 100 };
+  const cashSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 5000000,
+    allocation: cashAlloc,
+    scenario: 'severe',
+  });
+  const cashSum = buildObjectiveSummary({ ...base, allocation: cashAlloc, stressSevere: cashSevere });
+  const cashCrash = cashSum.decisionPillars.risks.items[0].text;
+  assert.ok(!cashCrash.includes('-0.0万円'));
+  assert.match(cashCrash, /元本下落はほぼありませんが/);
+
+  // 株式60%・債券30%・REIT10%・現金0%
+  const midAlloc = { equity: 60, bond: 30, reit: 10, cash: 0 };
+  const midSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 5000000,
+    allocation: midAlloc,
+    scenario: 'severe',
+  });
+  const midSum = buildObjectiveSummary({ ...base, allocation: midAlloc, stressSevere: midSevere });
+  assert.ok(
+    midSum.decisionPillars.actions.items.includes(
+      '債券クッション（30.0%）は確保されていますが、手元現金（5%〜）を口座外で別管理できているか確認'
+    )
+  );
+});
