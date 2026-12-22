@@ -18,6 +18,8 @@ export const NISA_IDECO_DEFAULTS = {
   idecoCurrentYen: 1500000,
   idecoMonthlyYen: 23000,
   idecoCurrentYears: 5,
+  idecoPastMonths: 60,
+  nisaPastMonths: 0,
   corpRetirementYen: 15000000,
   corpReceiveAge: 60,
   corpServiceYears: 30,
@@ -250,6 +252,66 @@ export function calcIdecoAnnualTaxSaving(annualIncomeYen, idecoAnnualYen) {
 }
 
 /**
+ * 月数を「X年Yヶ月」へ変換
+ * @param {number} months
+ */
+export function formatMonthsAsYearsMonths(months) {
+  const totalMonths = Math.max(0, Math.round(Number(months) || 0));
+  const years = Math.floor(totalMonths / 12);
+  const remMonths = totalMonths % 12;
+  return {
+    totalMonths,
+    years,
+    remMonths,
+    label: `${years}年${remMonths}ヶ月`,
+  };
+}
+
+/**
+ * 積立期間（残り年数/月数・通算年数/月数・退職所得控除の法定計算年数）を算出
+ * @param {{ currentAge?: number, receiveAge?: number, pastMonths?: number }} params
+ */
+export function calcIdecoContributionDuration(params = {}) {
+  const idecoRule = taxRules.ideco;
+  const currentAge = clamp(
+    Math.round(Number(params.currentAge ?? NISA_IDECO_DEFAULTS.currentAge) || NISA_IDECO_DEFAULTS.currentAge),
+    18,
+    74
+  );
+  const minRecAge = Math.max(idecoRule.min_receive_age, currentAge + 1);
+  const receiveAge = clamp(
+    Math.round(Number(params.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge) || NISA_IDECO_DEFAULTS.receiveAge),
+    minRecAge,
+    idecoRule.max_receive_age
+  );
+  const stopAge = Math.min(receiveAge, idecoRule.contribution_max_age);
+  const futureYears = Math.max(0, stopAge - currentAge);
+  const futureMonths = futureYears * 12;
+  const pastMonths = Math.max(0, Math.round(Number(params.pastMonths ?? 0) || 0));
+  const totalMonths = pastMonths + futureMonths;
+  const totalWholeYears = Math.floor(totalMonths / 12);
+  const totalRemMonths = totalMonths % 12;
+  const deductionYears = totalMonths > 0 ? Math.ceil(totalMonths / 12) : 0;
+  const nisaFutureYears = Math.max(0, receiveAge - currentAge);
+  const nisaFutureMonths = nisaFutureYears * 12;
+
+  return {
+    currentAge,
+    receiveAge,
+    stopAge,
+    pastMonths,
+    futureYears,
+    futureMonths,
+    totalMonths,
+    totalWholeYears,
+    totalRemMonths,
+    deductionYears,
+    nisaFutureYears,
+    nisaFutureMonths,
+  };
+}
+
+/**
  * 積立・運用フェーズ（名目＋インフレ・コスト調整後実質価値＋NISA生涯枠上限）
  * @param {object} input
  */
@@ -277,7 +339,10 @@ export function simulateAccumulation(input) {
 
   let idecoBalance = Math.max(0, Number(input.idecoCurrentYen ?? 0));
   const idecoMonthlyInput = Math.max(0, Number(input.idecoMonthlyYen ?? 0));
-  const idecoStartYears = Math.max(0, Number(input.idecoCurrentYears ?? 0));
+  const idecoPastMonths =
+    input.idecoPastMonths !== undefined
+      ? Math.max(0, Math.round(Number(input.idecoPastMonths) || 0))
+      : Math.max(0, Math.round(Number(input.idecoCurrentYears ?? 0) * 12));
 
   const expectedReturnPct = Number(input.expectedReturnPct ?? NISA_IDECO_DEFAULTS.expectedReturnPct);
   const trustFeePct = Math.max(0, Number(input.trustFeePct ?? NISA_IDECO_DEFAULTS.trustFeePct));
@@ -362,7 +427,11 @@ export function simulateAccumulation(input) {
   const idecoRealYen = Math.round(idecoNominalYen / deflator);
   const totalRealYen = Math.round(totalNominalYen / deflator);
 
-  const idecoTotalYears = idecoStartYears + idecoContribMonths / 12;
+  const idecoTotalMonths = idecoPastMonths + idecoContribMonths;
+  const idecoTotalWholeYears = Math.floor(idecoTotalMonths / 12);
+  const idecoTotalRemMonths = idecoTotalMonths % 12;
+  const idecoDeductionYears = idecoTotalMonths > 0 ? Math.ceil(idecoTotalMonths / 12) : 0;
+  const idecoTotalYears = idecoTotalMonths / 12;
 
   return {
     currentAge,
@@ -378,6 +447,11 @@ export function simulateAccumulation(input) {
     idecoNominalYen,
     idecoRealYen,
     idecoContributedYen: Math.round(idecoContributedYen),
+    idecoPastMonths,
+    idecoTotalMonths,
+    idecoTotalWholeYears,
+    idecoTotalRemMonths,
+    idecoDeductionYears,
     idecoTotalYears: Math.round(idecoTotalYears * 10) / 10,
     idecoContribMonths,
     totalNominalYen,

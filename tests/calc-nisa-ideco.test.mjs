@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import {
   calcRetirementDeduction,
   calcRetirementTax,
+  formatMonthsAsYearsMonths,
+  calcIdecoContributionDuration,
   simulateAccumulation,
   calculateNoSellRebalance,
   compareIdecoExitStrategies,
@@ -554,4 +556,65 @@ test('buildObjectiveSummary supports accountMode=ideco cleanly', () => {
   assert.equal(summary.byAxis.tax.status, 'good');
   assert.equal(summary.byAxis.exit.title, '出口（受取方法）の試算結果');
   assert.equal(summary.byAxis.exit.status, 'good');
+});
+
+test('calcIdecoContributionDuration computes remaining/total months and statutory rounded-up deduction years', () => {
+  const ym = formatMonthsAsYearsMonths(76);
+  assert.equal(ym.years, 6);
+  assert.equal(ym.remMonths, 4);
+  assert.equal(ym.label, '6年4ヶ月');
+
+  // 42歳・過去76ヶ月（6年4ヶ月）・65歳受取 -> これから23年(276ヶ月)・通算352ヶ月(29年4ヶ月)・控除計算30年
+  const mid = calcIdecoContributionDuration({
+    currentAge: 42,
+    receiveAge: 65,
+    pastMonths: 76,
+  });
+  assert.equal(mid.futureYears, 23);
+  assert.equal(mid.futureMonths, 276);
+  assert.equal(mid.totalMonths, 352);
+  assert.equal(mid.totalWholeYears, 29);
+  assert.equal(mid.totalRemMonths, 4);
+  assert.equal(mid.deductionYears, 30);
+
+  // 過去0ヶ月（新規開始）
+  const fresh = calcIdecoContributionDuration({
+    currentAge: 42,
+    receiveAge: 65,
+    pastMonths: 0,
+  });
+  assert.equal(fresh.futureYears, 23);
+  assert.equal(fresh.futureMonths, 276);
+  assert.equal(fresh.totalMonths, 276);
+  assert.equal(fresh.deductionYears, 23);
+
+  // 65歳以上・過去0ヶ月
+  const capped = calcIdecoContributionDuration({
+    currentAge: 65,
+    receiveAge: 70,
+    pastMonths: 0,
+  });
+  assert.equal(capped.futureMonths, 0);
+  assert.equal(capped.totalMonths, 0);
+  assert.equal(capped.deductionYears, 0);
+
+  // simulateAccumulation と idecoPastMonths の統合
+  const acc = simulateAccumulation({
+    currentAge: 42,
+    receiveAge: 65,
+    annualIncomeYen: 7000000,
+    nisaCurrentYen: 0,
+    nisaMonthlyYen: 0,
+    idecoCurrentYen: 1500000,
+    idecoMonthlyYen: 23000,
+    idecoPastMonths: 76,
+    expectedReturnPct: 5,
+    trustFeePct: 0.1,
+    inflationPct: 2,
+  });
+  assert.equal(acc.idecoPastMonths, 76);
+  assert.equal(acc.idecoTotalMonths, 352);
+  assert.equal(acc.idecoTotalWholeYears, 29);
+  assert.equal(acc.idecoTotalRemMonths, 4);
+  assert.equal(acc.idecoDeductionYears, 30);
 });
