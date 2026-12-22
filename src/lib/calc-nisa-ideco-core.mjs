@@ -1111,3 +1111,104 @@ export function classifyVixStatus(vix) {
   if (vix < 30) return { status: 'caution', label: '警戒水準' };
   return { status: 'shock', label: 'ショック水準' };
 }
+
+export const IDECO_CONTRIBUTION_TIERS = [5000, 12000, 20000, 23000, 68000];
+export const DEFAULT_IDECO_ANNUAL_FEE_YEN = 2052;
+
+/**
+ * iDeCo 掛金別 節税メリット比較（5水準＋現在選択掛金の実質負担サマリー）
+ * @param {{ annualIncomeMan?: number, currentAge?: number, endAge?: number, currentMonthlyYen?: number }} params
+ */
+export function compareIdecoContributionTiers(params) {
+  const annualIncomeMan = Math.max(0, Number(params?.annualIncomeMan ?? NISA_IDECO_DEFAULTS.annualIncomeYen / 10000) || 0);
+  const annualIncomeYen = Math.round(annualIncomeMan * 10000);
+  const currentAge = clamp(Math.round(Number(params?.currentAge ?? NISA_IDECO_DEFAULTS.currentAge) || NISA_IDECO_DEFAULTS.currentAge), 18, 74);
+  const targetEndAge = clamp(Math.round(Number(params?.endAge ?? NISA_IDECO_DEFAULTS.receiveAge) || NISA_IDECO_DEFAULTS.receiveAge), currentAge, taxRules.ideco.max_receive_age);
+  const contribStopAge = Math.min(targetEndAge, taxRules.ideco.contribution_max_age);
+  const contribYears = Math.max(0, contribStopAge - currentAge);
+  const currentMonthlyYen = Math.max(0, Math.round(Number(params?.currentMonthlyYen ?? 0) || 0));
+
+  let closestTier = IDECO_CONTRIBUTION_TIERS[0];
+  let minDiff = Math.abs(currentMonthlyYen - closestTier);
+  for (const t of IDECO_CONTRIBUTION_TIERS) {
+    const diff = Math.abs(currentMonthlyYen - t);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closestTier = t;
+    }
+  }
+
+  const buildRow = (monthlyYen) => {
+    const annualYen = monthlyYen * 12;
+    const saving = calcIdecoAnnualTaxSaving(annualIncomeYen, annualYen);
+    const monthlyTaxSavingYen = Math.round(saving.annualSavingYen / 12);
+    const effectiveMonthlyBurdenYen = Math.max(0, monthlyYen - monthlyTaxSavingYen);
+    const effectiveDiscountPct =
+      annualYen > 0 ? Math.round((saving.annualSavingYen / annualYen) * 1000) / 10 : 0;
+    const cumulativeTaxSavingYen = Math.round(saving.annualSavingYen * contribYears);
+
+    return {
+      monthlyYen,
+      annualYen,
+      incomeTaxSavingAnnualYen: saving.incomeTaxSavingYen,
+      residentTaxSavingAnnualYen: saving.residentTaxSavingYen,
+      totalTaxSavingAnnualYen: saving.annualSavingYen,
+      monthlyTaxSavingYen,
+      effectiveMonthlyBurdenYen,
+      effectiveDiscountPct,
+      cumulativeTaxSavingYen,
+      isCurrent: monthlyYen === currentMonthlyYen,
+      isClosest: monthlyYen === closestTier,
+    };
+  };
+
+  const tiers = IDECO_CONTRIBUTION_TIERS.map(buildRow);
+  const currentSummary = buildRow(currentMonthlyYen);
+  const maxAnnualSavingYen = Math.max(0, ...tiers.map((t) => t.totalTaxSavingAnnualYen));
+
+  return {
+    annualIncomeMan,
+    currentAge,
+    contribStopAge,
+    contribYears,
+    currentMonthlyYen,
+    maxAnnualSavingYen,
+    currentSummary,
+    tiers,
+  };
+}
+
+/**
+ * iDeCo 正味トータル節税収支（入口＋運用中 − 出口課税 − 口座管理手数料）
+ * @param {{ entryTaxSavingYen?: number, idecoGainYen?: number, optimalExitTaxYen?: number, contributeYears?: number, annualAccountFeeYen?: number }} params
+ */
+export function calculateIdecoNetTaxBenefit(params) {
+  const entryTaxSavingYen = Math.max(0, Math.round(Number(params?.entryTaxSavingYen ?? 0) || 0));
+  const idecoGainYen = Math.max(0, Math.round(Number(params?.idecoGainYen ?? 0) || 0));
+  const capitalGainsTaxRate = taxRules.nisa.capital_gains_tax_rate;
+  const growthTaxSavingYen = Math.round(idecoGainYen * capitalGainsTaxRate);
+  const exitTaxYen = Math.max(0, Math.round(Number(params?.optimalExitTaxYen ?? 0) || 0));
+  const contributeYears = Math.max(0, Number(params?.contributeYears ?? 0) || 0);
+  const annualAccountFeeYen = Math.max(
+    0,
+    Math.round(Number(params?.annualAccountFeeYen ?? DEFAULT_IDECO_ANNUAL_FEE_YEN) || 0)
+  );
+  const accountFeeTotalYen = Math.round(annualAccountFeeYen * contributeYears);
+  const totalPlusYen = entryTaxSavingYen + growthTaxSavingYen;
+  const totalMinusYen = exitTaxYen + accountFeeTotalYen;
+  const netTaxBenefitYen = totalPlusYen - totalMinusYen;
+
+  return {
+    entryTaxSavingYen,
+    idecoGainYen,
+    capitalGainsTaxRate,
+    growthTaxSavingYen,
+    exitTaxYen,
+    contributeYears: Math.round(contributeYears * 10) / 10,
+    annualAccountFeeYen,
+    accountFeeTotalYen,
+    totalPlusYen,
+    totalMinusYen,
+    netTaxBenefitYen,
+  };
+}

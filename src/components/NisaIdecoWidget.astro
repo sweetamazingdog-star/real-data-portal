@@ -11,6 +11,9 @@ import {
   buildMonthlyAllocationPlan,
   simulateGeopoliticalStress,
   classifyVixStatus,
+  compareIdecoContributionTiers,
+  calculateIdecoNetTaxBenefit,
+  DEFAULT_IDECO_ANNUAL_FEE_YEN,
   taxRules,
   formatMan,
   formatYen,
@@ -44,6 +47,26 @@ const initExit = compareIdecoExitStrategies({
   publicPensionStartAge: def.publicPensionStartAge,
 });
 const initBest = initExit.strategies.find((s) => s.id === initExit.bestStrategyId) ?? initExit.strategies[0];
+const initIdecoTiers = compareIdecoContributionTiers({
+  annualIncomeMan: def.annualIncomeYen / 10000,
+  currentAge: def.currentAge,
+  endAge: def.receiveAge,
+  currentMonthlyYen: def.idecoMonthlyYen,
+});
+const initIdecoGainYen = Math.max(0, initAcc.idecoNominalYen - (def.idecoCurrentYen + initAcc.idecoContributedYen));
+const initNetBenefit = calculateIdecoNetTaxBenefit({
+  entryTaxSavingYen: initAcc.totalIdecoTaxSavingYen,
+  idecoGainYen: initIdecoGainYen,
+  optimalExitTaxYen: initBest.idecoIncrementalTaxYen,
+  contributeYears: initAcc.idecoContribMonths / 12,
+  annualAccountFeeYen: DEFAULT_IDECO_ANNUAL_FEE_YEN,
+});
+const idecoOccupationPresets = [
+  { label: 'お試し（1.2万円）', yen: 12000 },
+  { label: '会社員・企業年金あり / 公務員（2.0万円）', yen: 20000 },
+  { label: '会社員・企業年金なし（2.3万円）', yen: 23000 },
+  { label: '自営業・フリーランス（6.8万円）', yen: 68000 },
+];
 const initAlloc = LIFECYCLE_ALLOCATION_PRESETS.age40;
 const initAllocReturnPct = estimatePortfolioExpectedReturn(initAlloc);
 const initCashMonthlyYen = 10000;
@@ -442,6 +465,110 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       ? `NISA生涯投資枠（1,800万円）の上限に ${initAcc.nisaCapReachedAge}歳で到達するため、以降の積立予算累計 ${formatMan(initAcc.nisaOverflowBudgetYen)} は特定口座や安全資産への振り分け対象として試算から分離しています。`
       : ''}
   </div>
+
+  <!-- iDeCo 掛金別 節税メリット ＆ 正味トータル収支 -->
+  <hr class="vision-divider" />
+  <h3 class="card-title">
+    <span>iDeCo 掛金別 節税メリット ＆ 正味トータル収支</span>
+    <span class="badge badge-tag" id="ni-ideco-tier-years-badge">拠出期間 {initIdecoTiers.contribYears}年（上限{initIdecoTiers.contribStopAge}歳）</span>
+  </h3>
+
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;">
+    <span class="preset-label">職業別の上限目安：</span>
+    {idecoOccupationPresets.map((p) => (
+      <button
+        type="button"
+        class={`btn-preset ideco-tier-btn ${def.idecoMonthlyYen === p.yen ? 'active' : ''}`}
+        data-yen={p.yen}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <div id="ni-ideco-burden-banner" class="ideco-burden-banner">
+    毎月 {formatYen(initIdecoTiers.currentSummary.monthlyYen)} 拠出 → 節税（月換算 {formatYen(initIdecoTiers.currentSummary.monthlyTaxSavingYen)}）により 実質負担は月 {formatYen(initIdecoTiers.currentSummary.effectiveMonthlyBurdenYen)}（約{initIdecoTiers.currentSummary.effectiveDiscountPct.toFixed(1)}%オフ）
+  </div>
+
+  <div class="table-scroll section-gap">
+    <table>
+      <thead>
+        <tr>
+          <th>掛金（月額 / 年額）</th>
+          <th class="num">年間節税額（所得税＋住民税）</th>
+          <th class="num">累計節税額</th>
+          <th class="num">実質月額負担</th>
+          <th>節税額の目安比較</th>
+        </tr>
+      </thead>
+      <tbody id="ni-ideco-tier-tbody">
+        {initIdecoTiers.tiers.map((t) => {
+          const isHighlighted = initIdecoTiers.tiers.some((r) => r.isCurrent) ? t.isCurrent : t.isClosest;
+          const pct = initIdecoTiers.maxAnnualSavingYen > 0 ? Math.round((t.totalTaxSavingAnnualYen / initIdecoTiers.maxAnnualSavingYen) * 100) : 0;
+          return (
+            <tr class={isHighlighted ? 'is-current-tier' : ''}>
+              <td>
+                <strong>{formatYen(t.monthlyYen)}</strong>
+                <span style="font-size:0.75rem;color:var(--rdl-ink-subtle);margin-left:4px;">（年{formatMan(t.annualYen)}）</span>
+                {t.isCurrent && <span class="badge badge-live" style="margin-left:6px;">選択中</span>}
+                {!t.isCurrent && isHighlighted && <span class="badge badge-tag" style="margin-left:6px;">近似</span>}
+              </td>
+              <td class="num">
+                <strong>{formatYen(t.totalTaxSavingAnnualYen)}</strong>
+                <div style="font-size:0.72rem;color:var(--rdl-ink-subtle);">
+                  所得 {formatYen(t.incomeTaxSavingAnnualYen)} / 住民 {formatYen(t.residentTaxSavingAnnualYen)}
+                </div>
+              </td>
+              <td class="num">{formatMan(t.cumulativeTaxSavingYen)}</td>
+              <td class="num">
+                <strong>{formatYen(t.effectiveMonthlyBurdenYen)}</strong>
+                <div style="font-size:0.72rem;color:var(--rdl-ink-subtle);">約{t.effectiveDiscountPct.toFixed(1)}%オフ</div>
+              </td>
+              <td>
+                <div class="tier-bar-track" aria-hidden="true">
+                  <div class="tier-bar-fill" style={`width:${pct}%;`}></div>
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="net-benefit-grid">
+    <div class="net-benefit-card is-plus">
+      <div class="net-benefit-card-label">＋入口：所得控除（累計）</div>
+      <div id="ni-net-entry" class="net-benefit-card-val">+{formatMan(initNetBenefit.entryTaxSavingYen)}</div>
+      <div class="net-benefit-card-sub">拠出期間中の税負担軽減</div>
+    </div>
+    <div class="net-benefit-card is-plus">
+      <div class="net-benefit-card-label">＋運用中：運用益非課税</div>
+      <div id="ni-net-growth" class="net-benefit-card-val">+{formatMan(initNetBenefit.growthTaxSavingYen)}</div>
+      <div id="ni-net-growth-sub" class="net-benefit-card-sub">運用益 {formatMan(initNetBenefit.idecoGainYen)} × 20.315%</div>
+    </div>
+    <div class="net-benefit-card is-minus">
+      <div class="net-benefit-card-label">−出口：受取時税負担</div>
+      <div id="ni-net-exit" class="net-benefit-card-val">-{formatMan(initNetBenefit.exitTaxYen)}</div>
+      <div class="net-benefit-card-sub">最適受取戦略での試算</div>
+    </div>
+    <div class="net-benefit-card is-minus">
+      <div class="net-benefit-card-label">−手数料：口座管理目安</div>
+      <div id="ni-net-fee" class="net-benefit-card-val">-{formatMan(initNetBenefit.accountFeeTotalYen)}</div>
+      <div id="ni-net-fee-sub" class="net-benefit-card-sub">年{formatYen(initNetBenefit.annualAccountFeeYen)} × {initNetBenefit.contributeYears}年</div>
+    </div>
+  </div>
+
+  <div id="ni-net-total-wrap" class={`net-benefit-total ${initNetBenefit.netTaxBenefitYen < 0 ? 'is-negative' : ''}`}>
+    <span class="net-benefit-total-label">正味トータル税制メリット（入口＋運用中 − 出口課税 − 手数料目安）</span>
+    <span id="ni-net-total" class="net-benefit-total-val">
+      {initNetBenefit.netTaxBenefitYen >= 0 ? `+${formatMan(initNetBenefit.netTaxBenefitYen)}` : `-${formatMan(Math.abs(initNetBenefit.netTaxBenefitYen))}`}
+    </span>
+  </div>
+
+  <p style="margin:10px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.6;">
+    ※所得税・住民税の節税額は標準的な給与所得者を前提とした概算です。配偶者控除・扶養控除・住宅ローン控除・ふるさと納税等の併用状況や今後の税制改正により変動します。
+  </p>
 
   <!-- 資産配分ビジョン ＆ 毎月の積立振り分け -->
   <hr class="vision-divider" />
@@ -911,6 +1038,9 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     estimatePortfolioExpectedReturn,
     buildMonthlyAllocationPlan,
     simulateGeopoliticalStress,
+    compareIdecoContributionTiers,
+    calculateIdecoNetTaxBenefit,
+    DEFAULT_IDECO_ANNUAL_FEE_YEN,
     taxRules,
     formatMan,
     formatYen,
@@ -1382,7 +1512,150 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       $('ni-cf-nisa-sub').textContent = cf.nisaDepletionAge ? '取り崩し月額の見直し推奨' : '95歳時点でも残高維持';
       renderCashflowSvg(cf.points);
       renderAllocationAndStress(acc);
+      renderIdecoTierAndNetBenefit(acc, best);
     }
+
+    function renderIdecoTierAndNetBenefit(
+      acc: {
+        currentAge: number;
+        receiveAge: number;
+        idecoNominalYen: number;
+        idecoContributedYen: number;
+        idecoContribMonths: number;
+        totalIdecoTaxSavingYen: number;
+      },
+      best: { idecoIncrementalTaxYen: number }
+    ) {
+      const idecoMonthlyYen = num('ni-ideco-mo-yen', 23000);
+      const tierRes = compareIdecoContributionTiers({
+        annualIncomeMan: num('ni-income-man', 700),
+        currentAge: acc.currentAge,
+        endAge: acc.receiveAge,
+        currentMonthlyYen: idecoMonthlyYen,
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('.ideco-tier-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.yen) === Math.round(idecoMonthlyYen));
+      });
+
+      $('ni-ideco-tier-years-badge').textContent = `拠出期間 ${tierRes.contribYears}年（上限${tierRes.contribStopAge}歳）`;
+
+      const cur = tierRes.currentSummary;
+      const banner = $('ni-ideco-burden-banner');
+      if (cur.monthlyYen <= 0) {
+        banner.textContent = 'iDeCo毎月積立額が 0円 です。上の職業別ボタンまたは入力欄から掛金を設定すると実質月額負担を試算できます。';
+      } else {
+        banner.textContent = `毎月 ${formatYen(cur.monthlyYen)} 拠出 → 節税（月換算 ${formatYen(cur.monthlyTaxSavingYen)}）により 実質負担は月 ${formatYen(cur.effectiveMonthlyBurdenYen)}（約${cur.effectiveDiscountPct.toFixed(1)}%オフ）`;
+      }
+
+      const tbody = $('ni-ideco-tier-tbody');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      const hasExact = tierRes.tiers.some((r) => r.isCurrent);
+      tierRes.tiers.forEach((t) => {
+        const isHighlighted = hasExact ? t.isCurrent : t.isClosest;
+        const pct =
+          tierRes.maxAnnualSavingYen > 0
+            ? Math.round((t.totalTaxSavingAnnualYen / tierRes.maxAnnualSavingYen) * 100)
+            : 0;
+        const tr = document.createElement('tr');
+        if (isHighlighted) tr.className = 'is-current-tier';
+
+        const td0 = document.createElement('td');
+        const st0 = document.createElement('strong');
+        st0.textContent = formatYen(t.monthlyYen);
+        td0.appendChild(st0);
+        const annSpan = document.createElement('span');
+        annSpan.style.cssText = 'font-size:0.75rem;color:var(--rdl-ink-subtle);margin-left:4px;';
+        annSpan.textContent = `（年${formatMan(t.annualYen)}）`;
+        td0.appendChild(annSpan);
+        if (t.isCurrent) {
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-live';
+          badge.style.marginLeft = '6px';
+          badge.textContent = '選択中';
+          td0.appendChild(badge);
+        } else if (isHighlighted) {
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-tag';
+          badge.style.marginLeft = '6px';
+          badge.textContent = '近似';
+          td0.appendChild(badge);
+        }
+        tr.appendChild(td0);
+
+        const td1 = document.createElement('td');
+        td1.className = 'num';
+        const st1 = document.createElement('strong');
+        st1.textContent = formatYen(t.totalTaxSavingAnnualYen);
+        td1.appendChild(st1);
+        const sub1 = document.createElement('div');
+        sub1.style.cssText = 'font-size:0.72rem;color:var(--rdl-ink-subtle);';
+        sub1.textContent = `所得 ${formatYen(t.incomeTaxSavingAnnualYen)} / 住民 ${formatYen(t.residentTaxSavingAnnualYen)}`;
+        td1.appendChild(sub1);
+        tr.appendChild(td1);
+
+        const td2 = document.createElement('td');
+        td2.className = 'num';
+        td2.textContent = formatMan(t.cumulativeTaxSavingYen);
+        tr.appendChild(td2);
+
+        const td3 = document.createElement('td');
+        td3.className = 'num';
+        const st3 = document.createElement('strong');
+        st3.textContent = formatYen(t.effectiveMonthlyBurdenYen);
+        td3.appendChild(st3);
+        const sub3 = document.createElement('div');
+        sub3.style.cssText = 'font-size:0.72rem;color:var(--rdl-ink-subtle);';
+        sub3.textContent = `約${t.effectiveDiscountPct.toFixed(1)}%オフ`;
+        td3.appendChild(sub3);
+        tr.appendChild(td3);
+
+        const td4 = document.createElement('td');
+        const track = document.createElement('div');
+        track.className = 'tier-bar-track';
+        track.setAttribute('aria-hidden', 'true');
+        const fill = document.createElement('div');
+        fill.className = 'tier-bar-fill';
+        fill.style.width = `${pct}%`;
+        track.appendChild(fill);
+        td4.appendChild(track);
+        tr.appendChild(td4);
+
+        tbody.appendChild(tr);
+      });
+
+      const idecoStartYen = num('ni-ideco-bal-man', 150) * 10000;
+      const idecoGainYen = Math.max(0, acc.idecoNominalYen - (idecoStartYen + acc.idecoContributedYen));
+      const net = calculateIdecoNetTaxBenefit({
+        entryTaxSavingYen: acc.totalIdecoTaxSavingYen,
+        idecoGainYen,
+        optimalExitTaxYen: best.idecoIncrementalTaxYen,
+        contributeYears: acc.idecoContribMonths / 12,
+        annualAccountFeeYen: DEFAULT_IDECO_ANNUAL_FEE_YEN,
+      });
+
+      $('ni-net-entry').textContent = `+${formatMan(net.entryTaxSavingYen)}`;
+      $('ni-net-growth').textContent = `+${formatMan(net.growthTaxSavingYen)}`;
+      $('ni-net-growth-sub').textContent = `運用益 ${formatMan(net.idecoGainYen)} × ${(net.capitalGainsTaxRate * 100).toFixed(3)}%`;
+      $('ni-net-exit').textContent = `-${formatMan(net.exitTaxYen)}`;
+      $('ni-net-fee').textContent = `-${formatMan(net.accountFeeTotalYen)}`;
+      $('ni-net-fee-sub').textContent = `年${formatYen(net.annualAccountFeeYen)} × ${net.contributeYears}年`;
+
+      const totalWrap = $('ni-net-total-wrap');
+      totalWrap.classList.toggle('is-negative', net.netTaxBenefitYen < 0);
+      $('ni-net-total').textContent =
+        net.netTaxBenefitYen >= 0
+          ? `+${formatMan(net.netTaxBenefitYen)}`
+          : `-${formatMan(Math.abs(net.netTaxBenefitYen))}`;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.ideco-tier-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const yen = btn.dataset.yen ?? '23000';
+        $in('ni-ideco-mo-yen').value = yen;
+        update();
+      });
+    });
 
     document.querySelectorAll<HTMLButtonElement>('.alloc-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {

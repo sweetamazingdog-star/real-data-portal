@@ -16,6 +16,10 @@ import {
   buildMonthlyAllocationPlan,
   simulateGeopoliticalStress,
   classifyVixStatus,
+  IDECO_CONTRIBUTION_TIERS,
+  DEFAULT_IDECO_ANNUAL_FEE_YEN,
+  compareIdecoContributionTiers,
+  calculateIdecoNetTaxBenefit,
   taxRules,
 } from '../src/lib/calc-nisa-ideco-core.mjs';
 
@@ -293,4 +297,88 @@ test('data/market_indicators/latest.json has valid schema for all 4 FRED indicat
     assert.match(item.date, /^\d{4}-\d{2}-\d{2}$/, `${key}.date must be YYYY-MM-DD`);
     assert.match(item.source_url, /^https:\/\/fred\.stlouisfed\.org\//, `${key}.source_url must be FRED`);
   }
+});
+
+test('compareIdecoContributionTiers evaluates all 5 tiers with accurate tax savings, monotonicity, and edge cases', () => {
+  const res = compareIdecoContributionTiers({
+    annualIncomeMan: 700,
+    currentAge: 42,
+    endAge: 65,
+    currentMonthlyYen: 23000,
+  });
+
+  assert.deepEqual(
+    res.tiers.map((t) => t.monthlyYen),
+    IDECO_CONTRIBUTION_TIERS
+  );
+  assert.equal(res.contribYears, 23);
+  assert.equal(res.currentSummary.monthlyYen, 23000);
+  assert.equal(res.tiers.filter((t) => t.isCurrent).length, 1);
+
+  for (let i = 0; i < res.tiers.length; i++) {
+    const t = res.tiers[i];
+    assert.equal(t.annualYen, t.monthlyYen * 12);
+    assert.equal(t.totalTaxSavingAnnualYen, t.incomeTaxSavingAnnualYen + t.residentTaxSavingAnnualYen);
+    assert.equal(t.cumulativeTaxSavingYen, Math.round(t.totalTaxSavingAnnualYen * 23));
+    assert.ok(t.effectiveMonthlyBurdenYen < t.monthlyYen);
+    assert.ok(t.effectiveDiscountPct > 0);
+    if (i > 0) {
+      assert.ok(t.totalTaxSavingAnnualYen > res.tiers[i - 1].totalTaxSavingAnnualYen);
+    }
+  }
+
+  // 上限65歳以上・年収0円エッジケース
+  const edgeAge = compareIdecoContributionTiers({
+    annualIncomeMan: 700,
+    currentAge: 65,
+    endAge: 70,
+    currentMonthlyYen: 23000,
+  });
+  assert.equal(edgeAge.contribYears, 0);
+  assert.equal(edgeAge.currentSummary.cumulativeTaxSavingYen, 0);
+
+  const edgeZero = compareIdecoContributionTiers({
+    annualIncomeMan: 0,
+    currentAge: 40,
+    endAge: 65,
+    currentMonthlyYen: 20000,
+  });
+  assert.equal(edgeZero.currentSummary.totalTaxSavingAnnualYen, 0);
+  assert.equal(edgeZero.currentSummary.effectiveMonthlyBurdenYen, 20000);
+
+  // 近似ハイライト（15,000円 -> 12,000円が最近傍）
+  const approx = compareIdecoContributionTiers({
+    annualIncomeMan: 600,
+    currentAge: 40,
+    endAge: 65,
+    currentMonthlyYen: 15000,
+  });
+  assert.equal(approx.tiers.some((t) => t.isCurrent), false);
+  assert.equal(approx.tiers.find((t) => t.isClosest)?.monthlyYen, 12000);
+});
+
+test('calculateIdecoNetTaxBenefit calculates entry + growth - exit - fees and clamps negative gain', () => {
+  const net = calculateIdecoNetTaxBenefit({
+    entryTaxSavingYen: 1500000,
+    idecoGainYen: 4000000,
+    optimalExitTaxYen: 120000,
+    contributeYears: 20,
+    annualAccountFeeYen: DEFAULT_IDECO_ANNUAL_FEE_YEN,
+  });
+
+  assert.equal(net.growthTaxSavingYen, Math.round(4000000 * 0.20315));
+  assert.equal(net.accountFeeTotalYen, 2052 * 20);
+  assert.equal(
+    net.netTaxBenefitYen,
+    1500000 + net.growthTaxSavingYen - 120000 - net.accountFeeTotalYen
+  );
+
+  const negGain = calculateIdecoNetTaxBenefit({
+    entryTaxSavingYen: 100000,
+    idecoGainYen: -500000,
+    optimalExitTaxYen: 200000,
+    contributeYears: 10,
+  });
+  assert.equal(negGain.growthTaxSavingYen, 0);
+  assert.equal(negGain.netTaxBenefitYen, 100000 - 200000 - 20520);
 });

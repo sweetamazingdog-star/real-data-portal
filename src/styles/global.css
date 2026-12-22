@@ -1138,9 +1138,144 @@ tr:hover td {
 }
 
 @media (max-width: 680px) {
-  .stress-compare {
+  .stress-compare,
+  .net-benefit-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* iDeCo Contribution Tiers & Net Total Tax Benefit */
+.ideco-tier-btn.active {
+  background: var(--rdl-secondary);
+  border-color: var(--rdl-secondary);
+  color: #ffffff;
+}
+
+.ideco-burden-banner {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-primary-soft);
+  border: 1px solid #bfdbfe;
+  color: var(--rdl-primary-hover);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.is-current-tier td {
+  background: #eff6ff;
+  font-weight: 600;
+}
+
+.tier-bar-track {
+  width: 100%;
+  min-width: 96px;
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.tier-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--rdl-primary);
+  transition: width 0.2s ease;
+}
+
+.is-current-tier .tier-bar-fill {
+  background: var(--rdl-secondary);
+}
+
+.net-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.net-benefit-card {
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  padding: 12px 14px;
+  background: var(--rdl-surface-sub);
+}
+
+.net-benefit-card.is-plus {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.net-benefit-card.is-minus {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.net-benefit-card-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--rdl-ink-muted);
+}
+
+.net-benefit-card-val {
+  margin-top: 4px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-benefit-card.is-plus .net-benefit-card-val {
+  color: #15803d;
+}
+
+.net-benefit-card.is-minus .net-benefit-card-val {
+  color: #b91c1c;
+}
+
+.net-benefit-card-sub {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--rdl-ink-subtle);
+}
+
+.net-benefit-total {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-secondary-soft);
+  border: 1px solid #99f6e4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.net-benefit-total.is-negative {
+  background: var(--rdl-danger-soft);
+  border-color: #fecaca;
+}
+
+.net-benefit-total-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #115e59;
+}
+
+.net-benefit-total.is-negative .net-benefit-total-label {
+  color: #991b1b;
+}
+
+.net-benefit-total-val {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-benefit-total.is-negative .net-benefit-total-val {
+  color: #b91c1c;
 }
 
 .btn-pdf-action {
@@ -1195,7 +1330,8 @@ tr:hover td {
   .controls-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid-4 {
+  .grid-4,
+  .net-benefit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .grid-3 {
