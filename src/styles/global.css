@@ -1328,6 +1328,37 @@ tr:hover td {
   color: #b91c1c;
 }
 
+.net-benefit-total-sub {
+  margin-top: 3px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-benefit-total.is-negative .net-benefit-total-sub {
+  color: #991b1b;
+}
+
+.btn-link-mini {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.btn-link-mini:hover {
+  color: #1e40af;
+}
+
 /* 4-Axis Objective Summary */
 .summary-priority-box {
   margin: 0 0 14px;

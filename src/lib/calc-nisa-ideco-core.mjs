@@ -1692,7 +1692,7 @@ export function buildObjectiveSummary(params = {}) {
         };
 
   const gainPillar = {
-    title: '1. それで、どれだけ得なのか？',
+    title: '1. どれだけ得なのか？',
     past: pastPillar,
     totalTaxBenefitYen,
     nisaTaxSavedYen: nisaTaxSavedVal,

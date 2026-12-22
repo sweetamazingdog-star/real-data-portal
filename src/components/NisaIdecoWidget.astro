@@ -857,29 +857,35 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
   <div class="net-benefit-grid">
     <div class="net-benefit-card is-plus">
-      <div class="net-benefit-card-label">＋入口：所得控除（累計）</div>
+      <div class="net-benefit-card-label">① 積立時の節税（毎年戻る税金）</div>
       <div id="ni-net-entry" class="net-benefit-card-val">+{formatMan(initNetBenefit.entryTaxSavingYen)}</div>
-      <div class="net-benefit-card-sub">拠出期間中の税負担軽減</div>
+      <div class="net-benefit-card-sub">毎年の所得税・住民税が軽くなる合計</div>
     </div>
     <div class="net-benefit-card is-plus">
-      <div class="net-benefit-card-label">＋運用中：運用益非課税</div>
+      <div class="net-benefit-card-label">② 運用中の非課税（増えた分の税金ゼロ）</div>
       <div id="ni-net-growth" class="net-benefit-card-val">+{formatMan(initNetBenefit.growthTaxSavingYen)}</div>
-      <div id="ni-net-growth-sub" class="net-benefit-card-sub">運用益 {formatMan(initNetBenefit.idecoGainYen)} × 20.315%</div>
+      <div id="ni-net-growth-sub" class="net-benefit-card-sub">運用益 {formatMan(initNetBenefit.idecoGainYen)} × 通常税率20.315% が免除</div>
     </div>
     <div class="net-benefit-card is-minus">
-      <div class="net-benefit-card-label">−出口：受取時税負担</div>
+      <div class="net-benefit-card-label">③ 受取時の税金（最後に引かれる税金）</div>
       <div id="ni-net-exit" class="net-benefit-card-val">-{formatMan(initNetBenefit.exitTaxYen)}</div>
-      <div class="net-benefit-card-sub">最適受取戦略での試算</div>
+      <div class="net-benefit-card-sub">受取時にかかる税金の目安（退職金と重なると増えやすい）</div>
+      <button type="button" class="btn-link-mini" id="ni-jump-exit-tax">受取時の税金を減らす比較を見る →</button>
     </div>
     <div class="net-benefit-card is-minus">
-      <div class="net-benefit-card-label">−手数料：口座管理目安</div>
+      <div class="net-benefit-card-label">④ iDeCoの口座維持費（毎月の事務手数料）</div>
       <div id="ni-net-fee" class="net-benefit-card-val">-{formatMan(initNetBenefit.accountFeeTotalYen)}</div>
-      <div id="ni-net-fee-sub" class="net-benefit-card-sub">年{formatYen(initNetBenefit.annualAccountFeeYen)} × {initNetBenefit.contributeYears}年</div>
+      <div id="ni-net-fee-sub" class="net-benefit-card-sub">制度の固定費（月{Math.round(initNetBenefit.annualAccountFeeYen / 12)}円 × {initNetBenefit.contributeYears}年）</div>
     </div>
   </div>
 
   <div id="ni-net-total-wrap" class={`net-benefit-total ${initNetBenefit.netTaxBenefitYen < 0 ? 'is-negative' : ''}`}>
-    <span class="net-benefit-total-label">正味トータル税制メリット（入口＋運用中 − 出口課税 − 手数料目安）</span>
+    <div>
+      <div class="net-benefit-total-label">差し引き「正味のトータルお得額」（①＋② − ③ − ④）</div>
+      <div id="ni-net-total-sub" class="net-benefit-total-sub">
+        節税メリット計 +{formatMan(initNetBenefit.totalPlusYen)} − 引かれる税金・維持費 -{formatMan(initNetBenefit.totalMinusYen)}
+      </div>
+    </div>
     <span id="ni-net-total" class="net-benefit-total-val">
       {initNetBenefit.netTaxBenefitYen >= 0 ? `+${formatMan(initNetBenefit.netTaxBenefitYen)}` : `-${formatMan(Math.abs(initNetBenefit.netTaxBenefitYen))}`}
     </span>
@@ -2530,13 +2536,17 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
       $('ni-net-entry').textContent = `+${formatMan(net.entryTaxSavingYen)}`;
       $('ni-net-growth').textContent = `+${formatMan(net.growthTaxSavingYen)}`;
-      $('ni-net-growth-sub').textContent = `運用益 ${formatMan(net.idecoGainYen)} × ${(net.capitalGainsTaxRate * 100).toFixed(3)}%`;
+      $('ni-net-growth-sub').textContent = `運用益 ${formatMan(net.idecoGainYen)} × 通常税率${(net.capitalGainsTaxRate * 100).toFixed(3)}% が免除`;
       $('ni-net-exit').textContent = `-${formatMan(net.exitTaxYen)}`;
       $('ni-net-fee').textContent = `-${formatMan(net.accountFeeTotalYen)}`;
-      $('ni-net-fee-sub').textContent = `年${formatYen(net.annualAccountFeeYen)} × ${net.contributeYears}年`;
+      $('ni-net-fee-sub').textContent = `制度の固定費（月${Math.round(net.annualAccountFeeYen / 12)}円 × ${net.contributeYears}年）`;
 
       const totalWrap = $('ni-net-total-wrap');
       totalWrap.classList.toggle('is-negative', net.netTaxBenefitYen < 0);
+      const totalSub = document.getElementById('ni-net-total-sub');
+      if (totalSub) {
+        totalSub.textContent = `節税メリット計 +${formatMan(net.totalPlusYen)} − 引かれる税金・維持費 -${formatMan(net.totalMinusYen)}`;
+      }
       $('ni-net-total').textContent =
         net.netTaxBenefitYen >= 0
           ? `+${formatMan(net.netTaxBenefitYen)}`
@@ -2544,6 +2554,12 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
       return { tierRes, net };
     }
+
+    document.getElementById('ni-jump-exit-tax')?.addEventListener('click', () => {
+      const exitBtn = document.getElementById('ni-tab-exit') as HTMLButtonElement | null;
+      exitBtn?.click();
+      document.getElementById('ni-panel-exit')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     document.querySelectorAll<HTMLButtonElement>('.ideco-tier-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
