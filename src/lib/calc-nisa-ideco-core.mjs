@@ -824,3 +824,276 @@ export function simulateRetirementCashflow(input) {
     lumpSumMonthly25yRefYen: Math.round(lumpSumNetYen / 300),
   };
 }
+
+export const ASSET_EXPECTED_RETURNS_PCT = {
+  equity: 6.0,
+  reit: 4.5,
+  bond: 2.0,
+  cash: 0.2,
+};
+
+export const LIFECYCLE_ALLOCATION_PRESETS = {
+  age20_30: {
+    id: 'age20_30',
+    label: '20〜30代（成長重視）',
+    shortLabel: '20〜30代',
+    equity: 70,
+    bond: 15,
+    reit: 10,
+    cash: 5,
+  },
+  age40: {
+    id: 'age40',
+    label: '40代（バランス標準）',
+    shortLabel: '40代（現金5%込）',
+    equity: 55,
+    bond: 27.5,
+    reit: 12.5,
+    cash: 5,
+  },
+  age50: {
+    id: 'age50',
+    label: '50代（守り強化）',
+    shortLabel: '50代',
+    equity: 45,
+    bond: 37.5,
+    reit: 12.5,
+    cash: 5,
+  },
+  age60: {
+    id: 'age60',
+    label: '60代〜（取り崩し期）',
+    shortLabel: '60代〜',
+    equity: 35,
+    bond: 40,
+    reit: 15,
+    cash: 10,
+  },
+};
+
+export const GEOPOLITICAL_STRESS_SCENARIOS = {
+  mild: {
+    id: 'mild',
+    label: '警戒水準（VIX 20〜30相当）',
+    description: '一時的な地政学緊張・リスクオフ局面を想定',
+    shocks: { equity: -0.15, reit: -0.10, bond: 0.01, cash: 0.0 },
+  },
+  severe: {
+    id: 'severe',
+    label: '大規模ショック（VIX 30超相当）',
+    description: '世界的リスク回避・株式急落と安全資産への逃避を想定',
+    shocks: { equity: -0.35, reit: -0.25, bond: 0.02, cash: 0.0 },
+  },
+  stagflation: {
+    id: 'stagflation',
+    label: '資源高・インフレ同時ショック',
+    description: 'エネルギー高・金利上昇に伴う株・債券の同時下落を想定',
+    shocks: { equity: -0.25, reit: -0.20, bond: -0.10, cash: 0.0 },
+  },
+};
+
+/**
+ * 4資産配分（%）を合計100%へ正規化
+ * @param {{ equity?: number, bond?: number, reit?: number, cash?: number }} allocation
+ */
+export function normalizeAllocation(allocation) {
+  const eq = Math.max(0, Number(allocation?.equity ?? 0) || 0);
+  const bd = Math.max(0, Number(allocation?.bond ?? 0) || 0);
+  const rt = Math.max(0, Number(allocation?.reit ?? 0) || 0);
+  const cs = Math.max(0, Number(allocation?.cash ?? 0) || 0);
+  const rawSum = eq + bd + rt + cs;
+
+  if (rawSum <= 0) {
+    const def = LIFECYCLE_ALLOCATION_PRESETS.age40;
+    return {
+      equity: def.equity,
+      bond: def.bond,
+      reit: def.reit,
+      cash: def.cash,
+      rawSumPct: 0,
+      isNormalized: true,
+    };
+  }
+
+  const isNormalized = Math.abs(rawSum - 100) > 0.05;
+  const equity = Math.round((eq / rawSum) * 1000) / 10;
+  const bond = Math.round((bd / rawSum) * 1000) / 10;
+  const reit = Math.round((rt / rawSum) * 1000) / 10;
+  const cash = Math.round((100 - equity - bond - reit) * 10) / 10;
+
+  return {
+    equity,
+    bond,
+    reit,
+    cash: Math.max(0, cash),
+    rawSumPct: Math.round(rawSum * 10) / 10,
+    isNormalized,
+  };
+}
+
+/**
+ * 4資産配分に応じた長期一般的な想定年率リターン（目安・名目%）を算出
+ * @param {{ equity?: number, bond?: number, reit?: number, cash?: number }} allocation
+ * @returns {number}
+ */
+export function estimatePortfolioExpectedReturn(allocation) {
+  const norm = normalizeAllocation(allocation);
+  const weighted =
+    (norm.equity * ASSET_EXPECTED_RETURNS_PCT.equity +
+      norm.bond * ASSET_EXPECTED_RETURNS_PCT.bond +
+      norm.reit * ASSET_EXPECTED_RETURNS_PCT.reit +
+      norm.cash * ASSET_EXPECTED_RETURNS_PCT.cash) /
+    100;
+  return Math.round(weighted * 100) / 100;
+}
+
+/**
+ * 口座別の毎月積立振り分けプラン（NISA＝株式優先 / iDeCo＝債券・REIT調整 / 手元現金＝預金確保）
+ * @param {{ nisaMonthlyYen?: number, idecoMonthlyYen?: number, cashMonthlyYen?: number, allocation?: { equity?: number, bond?: number, reit?: number, cash?: number } }} params
+ */
+export function buildMonthlyAllocationPlan(params) {
+  const nisaCap = Math.max(0, Math.round(Number(params?.nisaMonthlyYen ?? 0) || 0));
+  const idecoCap = Math.max(0, Math.round(Number(params?.idecoMonthlyYen ?? 0) || 0));
+  const cashCap = Math.max(0, Math.round(Number(params?.cashMonthlyYen ?? 0) || 0));
+  const totalMonthlyYen = nisaCap + idecoCap + cashCap;
+  const norm = normalizeAllocation(params?.allocation);
+
+  const recommendedCashMonthlyYen = Math.round((totalMonthlyYen * norm.cash) / 100);
+  const cashGapYen = cashCap - recommendedCashMonthlyYen;
+
+  // 投資口座（NISA + iDeCo）の資金を株式・債券・REITへ按分（現金は手元預金で確保）
+  const investCap = nisaCap + idecoCap;
+  const investPctSum = norm.equity + norm.bond + norm.reit;
+  const targetInvest = { equity: 0, bond: 0, reit: 0 };
+
+  if (investCap > 0) {
+    if (investPctSum > 0) {
+      targetInvest.equity = Math.round((investCap * norm.equity) / investPctSum);
+      targetInvest.bond = Math.round((investCap * norm.bond) / investPctSum);
+      targetInvest.reit = Math.max(0, investCap - targetInvest.equity - targetInvest.bond);
+      // 丸め誤差で合計がずれた場合は最大ウェイトへ調整
+      const diff = investCap - (targetInvest.equity + targetInvest.bond + targetInvest.reit);
+      if (diff !== 0) {
+        if (norm.equity >= norm.bond && norm.equity >= norm.reit) targetInvest.equity += diff;
+        else if (norm.bond >= norm.reit) targetInvest.bond += diff;
+        else targetInvest.reit += diff;
+      }
+    } else {
+      targetInvest.equity = investCap;
+    }
+  }
+
+  // NISA: 成長期待の高い株式を優先 -> REIT -> 債券の順で充填
+  const nisa = { equity: 0, bond: 0, reit: 0, cash: 0, total: nisaCap };
+  let nisaRem = nisaCap;
+  const takeNisa = (key) => {
+    const amt = Math.min(nisaRem, targetInvest[key]);
+    nisa[key] = amt;
+    targetInvest[key] -= amt;
+    nisaRem -= amt;
+  };
+  takeNisa('equity');
+  takeNisa('reit');
+  takeNisa('bond');
+
+  // iDeCo: 残余の債券 -> REIT -> 株式の順で充填（非課税スイッチング調整枠）
+  const ideco = {
+    equity: targetInvest.equity,
+    bond: targetInvest.bond,
+    reit: targetInvest.reit,
+    cash: 0,
+    total: idecoCap,
+  };
+
+  // 手元現金口座: 全額を現金枠で確保
+  const cash = { equity: 0, bond: 0, reit: 0, cash: cashCap, total: cashCap };
+
+  return {
+    totalMonthlyYen,
+    normalizedAllocation: norm,
+    recommendedCashMonthlyYen,
+    cashGapYen,
+    accounts: { nisa, ideco, cash },
+    totalsByAsset: {
+      equity: nisa.equity + ideco.equity,
+      bond: nisa.bond + ideco.bond,
+      reit: nisa.reit + ideco.reit,
+      cash: cashCap,
+    },
+  };
+}
+
+/**
+ * 地政学ショック・ストレステスト（3シナリオ下落試算＋株式100%比較＋比率ズレ）
+ * @param {{ baseAssetsYen?: number, allocation?: { equity?: number, bond?: number, reit?: number, cash?: number }, scenario?: string }} params
+ */
+export function simulateGeopoliticalStress(params) {
+  const baseAssetsYen = Math.max(0, Math.round(Number(params?.baseAssetsYen ?? 0) || 0));
+  const norm = normalizeAllocation(params?.allocation);
+  const scenarioKey =
+    params?.scenario && Object.prototype.hasOwnProperty.call(GEOPOLITICAL_STRESS_SCENARIOS, params.scenario)
+      ? params.scenario
+      : 'severe';
+  const sc = GEOPOLITICAL_STRESS_SCENARIOS[scenarioKey];
+
+  const startYen = {
+    equity: (baseAssetsYen * norm.equity) / 100,
+    bond: (baseAssetsYen * norm.bond) / 100,
+    reit: (baseAssetsYen * norm.reit) / 100,
+    cash: (baseAssetsYen * norm.cash) / 100,
+  };
+  const endYen = {
+    equity: startYen.equity * (1 + sc.shocks.equity),
+    bond: startYen.bond * (1 + sc.shocks.bond),
+    reit: startYen.reit * (1 + sc.shocks.reit),
+    cash: startYen.cash * (1 + sc.shocks.cash),
+  };
+
+  const portfolioAfterYen = Math.round(endYen.equity + endYen.bond + endYen.reit + endYen.cash);
+  const portfolioLossYen = Math.max(0, baseAssetsYen - portfolioAfterYen);
+  const weightedChange =
+    (norm.equity * sc.shocks.equity +
+      norm.bond * sc.shocks.bond +
+      norm.reit * sc.shocks.reit +
+      norm.cash * sc.shocks.cash) /
+    100;
+  const portfolioDrawdownPct = Math.round(weightedChange * 1000) / 10;
+
+  const equity100AfterYen = Math.round(baseAssetsYen * (1 + sc.shocks.equity));
+  const equity100LossYen = Math.max(0, baseAssetsYen - equity100AfterYen);
+  const equity100DrawdownPct = Math.round(sc.shocks.equity * 1000) / 10;
+
+  const cushionDefenseYen = Math.max(0, equity100LossYen - portfolioLossYen);
+
+  let postAllocationPct = { equity: norm.equity, bond: norm.bond, reit: norm.reit, cash: norm.cash };
+  if (portfolioAfterYen > 0) {
+    const eqP = Math.round((endYen.equity / portfolioAfterYen) * 1000) / 10;
+    const bdP = Math.round((endYen.bond / portfolioAfterYen) * 1000) / 10;
+    const rtP = Math.round((endYen.reit / portfolioAfterYen) * 1000) / 10;
+    const csP = Math.max(0, Math.round((100 - eqP - bdP - rtP) * 10) / 10);
+    postAllocationPct = { equity: eqP, bond: bdP, reit: rtP, cash: csP };
+  }
+
+  const allocationDriftPt = {
+    equity: Math.round((postAllocationPct.equity - norm.equity) * 10) / 10,
+    bond: Math.round((postAllocationPct.bond - norm.bond) * 10) / 10,
+    reit: Math.round((postAllocationPct.reit - norm.reit) * 10) / 10,
+    cash: Math.round((postAllocationPct.cash - norm.cash) * 10) / 10,
+  };
+
+  return {
+    scenarioId: sc.id,
+    scenarioLabel: sc.label,
+    scenarioDescription: sc.description,
+    baseAssetsYen,
+    portfolioDrawdownPct,
+    portfolioLossYen,
+    portfolioAfterYen,
+    equity100DrawdownPct,
+    equity100LossYen,
+    equity100AfterYen,
+    cushionDefenseYen,
+    postAllocationPct,
+    allocationDriftPt,
+  };
+}

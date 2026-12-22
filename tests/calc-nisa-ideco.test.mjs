@@ -7,6 +7,11 @@ import {
   calculateNoSellRebalance,
   compareIdecoExitStrategies,
   simulateRetirementCashflow,
+  LIFECYCLE_ALLOCATION_PRESETS,
+  normalizeAllocation,
+  estimatePortfolioExpectedReturn,
+  buildMonthlyAllocationPlan,
+  simulateGeopoliticalStress,
   taxRules,
 } from '../src/lib/calc-nisa-ideco-core.mjs';
 
@@ -179,4 +184,82 @@ test('simulateRetirementCashflow detects depletion in fixed mode and stays finit
   assert.equal(rateCf.nisaDepletionAge, null);
   assert.ok(rateCf.finalNisaBalanceYen > 0);
   assert.ok(rateCf.avgMonthlyCashflowAge65to84Yen > 0);
+});
+
+test('lifecycle allocation presets sum to 100% and expected returns decrease with age', () => {
+  const order = ['age20_30', 'age40', 'age50', 'age60'];
+  const returns = [];
+  for (const id of order) {
+    const p = LIFECYCLE_ALLOCATION_PRESETS[id];
+    assert.ok(p);
+    assert.equal(p.equity + p.bond + p.reit + p.cash, 100);
+    returns.push(estimatePortfolioExpectedReturn(p));
+  }
+  assert.ok(returns[0] > returns[1] && returns[1] > returns[2] && returns[2] > returns[3]);
+
+  const norm = normalizeAllocation({ equity: 60, bond: 20, reit: 0, cash: 0 });
+  assert.equal(norm.isNormalized, true);
+  assert.equal(norm.equity, 75);
+  assert.equal(norm.bond, 25);
+  assert.equal(norm.cash, 0);
+});
+
+test('buildMonthlyAllocationPlan prioritizes equity in NISA, keeps cash outside tax accounts, and matches totals', () => {
+  const plan = buildMonthlyAllocationPlan({
+    nisaMonthlyYen: 50000,
+    idecoMonthlyYen: 23000,
+    cashMonthlyYen: 10000,
+    allocation: LIFECYCLE_ALLOCATION_PRESETS.age40,
+  });
+
+  assert.equal(plan.totalMonthlyYen, 83000);
+  assert.equal(plan.accounts.nisa.cash, 0);
+  assert.equal(plan.accounts.ideco.cash, 0);
+  assert.equal(plan.accounts.cash.cash, 10000);
+  assert.equal(
+    plan.accounts.nisa.equity + plan.accounts.nisa.bond + plan.accounts.nisa.reit,
+    50000
+  );
+  assert.equal(
+    plan.accounts.ideco.equity + plan.accounts.ideco.bond + plan.accounts.ideco.reit,
+    23000
+  );
+  assert.equal(
+    plan.totalsByAsset.equity + plan.totalsByAsset.bond + plan.totalsByAsset.reit + plan.totalsByAsset.cash,
+    83000
+  );
+  assert.ok(plan.accounts.nisa.equity >= plan.accounts.nisa.bond);
+
+  const zeroPlan = buildMonthlyAllocationPlan({
+    nisaMonthlyYen: 0,
+    idecoMonthlyYen: 0,
+    cashMonthlyYen: 0,
+    allocation: LIFECYCLE_ALLOCATION_PRESETS.age40,
+  });
+  assert.equal(zeroPlan.totalMonthlyYen, 0);
+  assert.equal(zeroPlan.cashGapYen, 0);
+});
+
+test('simulateGeopoliticalStress computes cushion defense, stagflation bond drop, and post-shock drift', () => {
+  const alloc = LIFECYCLE_ALLOCATION_PRESETS.age40;
+  const mild = simulateGeopoliticalStress({ baseAssetsYen: 10000000, allocation: alloc, scenario: 'mild' });
+  const severe = simulateGeopoliticalStress({ baseAssetsYen: 10000000, allocation: alloc, scenario: 'severe' });
+  const stag = simulateGeopoliticalStress({ baseAssetsYen: 10000000, allocation: alloc, scenario: 'stagflation' });
+
+  assert.ok(severe.portfolioLossYen > mild.portfolioLossYen);
+  assert.ok(severe.cushionDefenseYen > 0);
+  assert.equal(severe.equity100LossYen - severe.portfolioLossYen, severe.cushionDefenseYen);
+  // stagflationでは債券(-10%)も下落するため、bond=+2%のsevereよりbond比率が高い場合の防御余地が縮小する
+  assert.ok(stag.portfolioLossYen > 0 && stag.cushionDefenseYen > 0);
+  const sumPost =
+    severe.postAllocationPct.equity +
+    severe.postAllocationPct.bond +
+    severe.postAllocationPct.reit +
+    severe.postAllocationPct.cash;
+  assert.ok(Math.abs(sumPost - 100) <= 0.2);
+
+  const zero = simulateGeopoliticalStress({ baseAssetsYen: 0, allocation: alloc, scenario: 'severe' });
+  assert.equal(zero.portfolioLossYen, 0);
+  assert.equal(zero.cushionDefenseYen, 0);
+  assert.ok(Number.isFinite(zero.portfolioDrawdownPct));
 });

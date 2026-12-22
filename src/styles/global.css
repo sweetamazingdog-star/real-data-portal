@@ -1017,6 +1017,77 @@ tr:hover td {
   font-weight: 700;
 }
 
+/* Lifecycle Allocation Vision & Geopolitical Stress Test */
+.vision-divider {
+  border: 0;
+  border-top: 1px solid var(--rdl-border);
+  margin: 22px 0 18px;
+}
+
+.alloc-preset-btn.active,
+.stress-btn.active {
+  background: var(--rdl-secondary);
+  border-color: var(--rdl-secondary);
+  color: #ffffff;
+}
+
+.alloc-bar {
+  display: flex;
+  width: 100%;
+  height: 22px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--rdl-border);
+  margin-top: 12px;
+  background: var(--rdl-surface-sub);
+}
+
+.alloc-seg-equity { background: #1d4ed8; }
+.alloc-seg-bond { background: #0f766e; }
+.alloc-seg-reit { background: #d97706; }
+.alloc-seg-cash { background: #64748b; }
+
+.stress-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.stress-card {
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 14px 16px;
+}
+
+.stress-card.is-portfolio {
+  background: var(--rdl-primary-soft);
+  border-color: #bfdbfe;
+}
+
+.stress-card.is-equity100 {
+  background: var(--rdl-danger-soft);
+  border-color: #fecaca;
+}
+
+.stress-defense-banner {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-secondary-soft);
+  border: 1px solid #99f6e4;
+  color: #115e59;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .stress-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
 .btn-pdf-action {
   border: 1px solid var(--rdl-border-strong);
   background: var(--rdl-surface);

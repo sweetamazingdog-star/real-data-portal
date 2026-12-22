@@ -11,10 +11,27 @@ import {
   calculateNoSellRebalance,
   compareIdecoExitStrategies,
   simulateRetirementCashflow,
+  ASSET_EXPECTED_RETURNS_PCT,
+  LIFECYCLE_ALLOCATION_PRESETS,
+  GEOPOLITICAL_STRESS_SCENARIOS,
+  normalizeAllocation,
+  estimatePortfolioExpectedReturn,
+  buildMonthlyAllocationPlan,
+  simulateGeopoliticalStress,
   taxRules,
   formatMan,
   formatYen,
 } from './calc-nisa-ideco-core.mjs';
+
+export type LifecyclePresetId = 'age20_30' | 'age40' | 'age50' | 'age60' | 'custom';
+export type StressScenarioId = 'mild' | 'severe' | 'stagflation';
+
+export interface AssetAllocation {
+  equity: number;
+  bond: number;
+  reit: number;
+  cash: number;
+}
 
 export interface RebalanceCategoryInput {
   name: string;
@@ -84,6 +101,13 @@ export {
   calculateNoSellRebalance,
   compareIdecoExitStrategies,
   simulateRetirementCashflow,
+  ASSET_EXPECTED_RETURNS_PCT,
+  LIFECYCLE_ALLOCATION_PRESETS,
+  GEOPOLITICAL_STRESS_SCENARIOS,
+  normalizeAllocation,
+  estimatePortfolioExpectedReturn,
+  buildMonthlyAllocationPlan,
+  simulateGeopoliticalStress,
   taxRules,
   formatMan,
   formatYen,
