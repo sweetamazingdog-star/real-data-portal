@@ -22,6 +22,7 @@ import {
   DEFAULT_IDECO_ANNUAL_FEE_YEN,
   compareIdecoContributionTiers,
   calculateIdecoNetTaxBenefit,
+  estimatePastBenefit,
   buildObjectiveSummary,
   taxRules,
 } from '../src/lib/calc-nisa-ideco-core.mjs';
@@ -678,4 +679,45 @@ test('buildObjectiveSummary decisionPillars calculates gain across modes, 3 risk
   assert.equal(flagged.decisionPillars.actions.isBalanced, false);
   assert.ok(flagged.decisionPillars.actions.items.length >= 1 && flagged.decisionPillars.actions.items.length <= 3);
   assert.match(flagged.decisionPillars.risks.items[2].text, /10年／20年ルール重複/);
+});
+
+test('estimatePastBenefit calculates historical principal, gain, and tax savings and handles 0-month start', () => {
+  const past = estimatePastBenefit({
+    accountMode: 'ideco',
+    idecoCurrentMan: 230.2,
+    idecoMonthlyYen: 23000,
+    idecoPastMonths: 76,
+    annualIdecoTaxSavingYen: 82800,
+  });
+  assert.equal(past.hasPastRecord, true);
+  assert.equal(past.idecoPrincipalYen, 1748000);
+  assert.equal(past.idecoGainYen, 554000);
+  assert.equal(past.totalPrincipalYen, 1748000);
+  assert.equal(past.totalGainYen, 554000);
+  assert.equal(past.pastGrowthTaxSavedYen, Math.round(554000 * 0.20315));
+  assert.equal(past.pastIdecoTaxSavingYen, Math.round((82800 * 76) / 12));
+  assert.equal(past.pastTotalTaxBenefitYen, past.pastIdecoTaxSavingYen + past.pastGrowthTaxSavedYen);
+
+  const fresh = estimatePastBenefit({
+    accountMode: 'both',
+    nisaCurrentMan: 0,
+    nisaMonthlyMan: 5,
+    nisaPastMonths: 0,
+    idecoCurrentMan: 0,
+    idecoMonthlyYen: 23000,
+    idecoPastMonths: 0,
+    annualIdecoTaxSavingYen: 82800,
+  });
+  assert.equal(fresh.hasPastRecord, false);
+  assert.equal(fresh.totalPrincipalYen, 0);
+  assert.equal(fresh.totalGainYen, 0);
+  assert.equal(fresh.pastTotalTaxBenefitYen, 0);
+
+  const sumWithPast = buildObjectiveSummary({ accountMode: 'ideco', pastBenefit: past });
+  assert.equal(sumWithPast.decisionPillars.gain.past.hasPastRecord, true);
+  assert.match(sumWithPast.decisionPillars.gain.past.totalGainLabel, /\+55\.4万円/);
+
+  const sumFresh = buildObjectiveSummary({ accountMode: 'both', pastBenefit: fresh });
+  assert.equal(sumFresh.decisionPillars.gain.past.hasPastRecord, false);
+  assert.equal(sumFresh.decisionPillars.gain.past.totalGainLabel, 'これからスタート');
 });

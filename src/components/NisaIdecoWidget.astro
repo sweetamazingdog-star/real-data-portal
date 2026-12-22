@@ -13,6 +13,7 @@ import {
   classifyVixStatus,
   compareIdecoContributionTiers,
   calculateIdecoNetTaxBenefit,
+  estimatePastBenefit,
   buildObjectiveSummary,
   formatMonthsAsYearsMonths,
   calcIdecoContributionDuration,
@@ -115,6 +116,16 @@ const initCf = simulateRetirementCashflow({
   publicPensionStartAge: def.publicPensionStartAge,
 });
 const initNisaGainYen = Math.max(0, initAcc.nisaNominalYen - (def.nisaCurrentYen + initAcc.nisaContributedYen));
+const initPastBenefit = estimatePastBenefit({
+  accountMode: 'both',
+  nisaCurrentMan: def.nisaCurrentYen / 10000,
+  nisaMonthlyMan: def.nisaMonthlyYen / 10000,
+  nisaPastMonths: def.nisaPastMonths,
+  idecoCurrentMan: def.idecoCurrentYen / 10000,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  idecoPastMonths: def.idecoPastMonths,
+  annualIdecoTaxSavingYen: initAcc.annualIdecoTaxSavingYen,
+});
 const initObjectiveSummary = buildObjectiveSummary({
   accountMode: 'both',
   costRatePct: def.trustFeePct,
@@ -126,6 +137,7 @@ const initObjectiveSummary = buildObjectiveSummary({
   inflationPct: def.inflationPct,
   receiveAge: initAcc.receiveAge,
   baseAssetsForCostYen: def.nisaCurrentYen + def.idecoCurrentYen,
+  pastBenefit: initPastBenefit,
   idecoMonthlyYen: def.idecoMonthlyYen,
   annualIncomeMan: def.annualIncomeYen / 10000,
   netTaxBenefit: initNetBenefit,
@@ -1147,15 +1159,42 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   <div class="decision-pillars-grid">
     <article class="decision-card is-gain">
       <div class="decision-card-head">{initObjectiveSummary.decisionPillars.gain.title}</div>
-      <div
-        id="ni-pillar-gain-val"
-        class={`decision-gain-hero ${initObjectiveSummary.decisionPillars.gain.totalTaxBenefitYen < 0 ? 'is-negative' : ''}`}
-      >
-        {initObjectiveSummary.decisionPillars.gain.headlineValue}
+
+      <div class="decision-subblock">
+        <div class="decision-subblock-label">これまでの実績（過去分・概算）</div>
+        <div class="decision-past-row">
+          <span>運用損益</span>
+          <span
+            id="ni-pillar-past-gain"
+            class={`decision-past-val ${initObjectiveSummary.decisionPillars.gain.past.totalGainYen < 0 ? 'is-negative' : ''}`}
+          >
+            {initObjectiveSummary.decisionPillars.gain.past.totalGainLabel}
+          </span>
+        </div>
+        <div class="decision-past-row" id="ni-pillar-past-tax-row" hidden={!initObjectiveSummary.decisionPillars.gain.past.hasPastRecord}>
+          <span>税制メリット概算</span>
+          <span id="ni-pillar-past-tax" class="decision-past-val">
+            {initObjectiveSummary.decisionPillars.gain.past.pastTaxBenefitLabel}
+          </span>
+        </div>
+        <div id="ni-pillar-past-detail" class="decision-past-detail">
+          {initObjectiveSummary.decisionPillars.gain.past.detailLine}
+        </div>
       </div>
-      <div id="ni-pillar-gain-sub" class="decision-gain-sub">
-        {initObjectiveSummary.decisionPillars.gain.subtitle}
+
+      <div class="decision-subblock">
+        <div class="decision-subblock-label">これからの見込み（将来分）</div>
+        <div
+          id="ni-pillar-gain-val"
+          class={`decision-gain-hero ${initObjectiveSummary.decisionPillars.gain.totalTaxBenefitYen < 0 ? 'is-negative' : ''}`}
+        >
+          {initObjectiveSummary.decisionPillars.gain.headlineValue}
+        </div>
+        <div id="ni-pillar-gain-sub" class="decision-gain-sub">
+          {initObjectiveSummary.decisionPillars.gain.subtitle}
+        </div>
       </div>
+
       <div id="ni-pillar-gain-bal" class="decision-meta-line">
         {initObjectiveSummary.decisionPillars.gain.balanceLine}
       </div>
@@ -1190,7 +1229,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   </div>
 
   <p style="margin:12px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.6;">
-    ※本まとめは入力値に基づく試算上の客観的な整理であり、特定商品の推奨や投資・税務の助言ではありません。
+    ※本まとめは入力値に基づく試算上の客観的な整理であり、特定商品の推奨や投資・税務の助言ではありません。過去の運用損益・節税額は入力された現在残高・積立月数・現在の掛金および年収からの概算です。
   </p>
 </section>
 
@@ -1207,6 +1246,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     simulateGeopoliticalStress,
     compareIdecoContributionTiers,
     calculateIdecoNetTaxBenefit,
+    estimatePastBenefit,
     buildObjectiveSummary,
     formatMonthsAsYearsMonths,
     calcIdecoContributionDuration,
@@ -1893,6 +1933,16 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         effIdecoMonthlyYen,
       });
       const { tierRes, net } = renderIdecoTierAndNetBenefit(acc, best, effIdecoMonthlyYen, effIdecoBalYen);
+      const pastBenefit = estimatePastBenefit({
+        accountMode,
+        nisaCurrentMan: effNisaBalYen / 10000,
+        nisaMonthlyMan: effNisaMonthlyYen / 10000,
+        nisaPastMonths: nisaPastMonthsVal,
+        idecoCurrentMan: effIdecoBalYen / 10000,
+        idecoMonthlyYen: effIdecoMonthlyYen,
+        idecoPastMonths: idecoPastMonthsVal,
+        annualIdecoTaxSavingYen: acc.annualIdecoTaxSavingYen,
+      });
       renderObjectiveSummary({
         accountMode,
         costRatePct: feePctVal,
@@ -1904,6 +1954,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         inflationPct: infPctVal,
         receiveAge: acc.receiveAge,
         baseAssetsForCostYen: effNisaBalYen + effIdecoBalYen,
+        pastBenefit,
         idecoMonthlyYen: effIdecoMonthlyYen,
         annualIncomeMan: num('ni-income-man', 700),
         netTaxBenefit: net,
@@ -1917,6 +1968,18 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     function renderObjectiveSummary(params: Parameters<typeof buildObjectiveSummary>[0]) {
       const summary = buildObjectiveSummary(params);
       const { gain, risks, actions } = summary.decisionPillars;
+
+      const pastGainEl = document.getElementById('ni-pillar-past-gain');
+      if (pastGainEl) {
+        pastGainEl.textContent = gain.past.totalGainLabel;
+        pastGainEl.classList.toggle('is-negative', gain.past.totalGainYen < 0);
+      }
+      const pastTaxRow = document.getElementById('ni-pillar-past-tax-row');
+      if (pastTaxRow) pastTaxRow.hidden = !gain.past.hasPastRecord;
+      const pastTaxEl = document.getElementById('ni-pillar-past-tax');
+      if (pastTaxEl) pastTaxEl.textContent = gain.past.pastTaxBenefitLabel;
+      const pastDetailEl = document.getElementById('ni-pillar-past-detail');
+      if (pastDetailEl) pastDetailEl.textContent = gain.past.detailLine;
 
       const gainValEl = document.getElementById('ni-pillar-gain-val');
       if (gainValEl) {

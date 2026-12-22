@@ -1288,6 +1288,87 @@ export function calculateIdecoNetTaxBenefit(params) {
 }
 
 /**
+ * これまでの実績（過去分の運用損益・過去iDeCo所得控除節税・過去運用益非課税メリット概算）
+ * @param {{
+ *   accountMode?: 'nisa' | 'ideco' | 'both',
+ *   nisaCurrentMan?: number,
+ *   nisaMonthlyMan?: number,
+ *   nisaPastMonths?: number,
+ *   nisaPastPrincipalMan?: number,
+ *   idecoCurrentMan?: number,
+ *   idecoMonthlyYen?: number,
+ *   idecoPastMonths?: number,
+ *   idecoPastPrincipalMan?: number,
+ *   annualIdecoTaxSavingYen?: number,
+ * }} params
+ */
+export function estimatePastBenefit(params = {}) {
+  const accountMode =
+    params.accountMode === 'nisa' || params.accountMode === 'ideco' ? params.accountMode : 'both';
+  const useNisa = accountMode !== 'ideco';
+  const useIdeco = accountMode !== 'nisa';
+
+  const nPastMo = useNisa ? Math.max(0, Math.round(Number(params.nisaPastMonths ?? 0) || 0)) : 0;
+  const iPastMo = useIdeco ? Math.max(0, Math.round(Number(params.idecoPastMonths ?? 0) || 0)) : 0;
+
+  const hasNisaPrincipalOverride =
+    useNisa &&
+    params.nisaPastPrincipalMan !== undefined &&
+    params.nisaPastPrincipalMan !== null &&
+    Number.isFinite(Number(params.nisaPastPrincipalMan));
+  const hasIdecoPrincipalOverride =
+    useIdeco &&
+    params.idecoPastPrincipalMan !== undefined &&
+    params.idecoPastPrincipalMan !== null &&
+    Number.isFinite(Number(params.idecoPastPrincipalMan));
+
+  const nisaBalYen = useNisa ? Math.max(0, Math.round((Number(params.nisaCurrentMan ?? 0) || 0) * 10000)) : 0;
+  const idecoBalYen = useIdeco ? Math.max(0, Math.round((Number(params.idecoCurrentMan ?? 0) || 0) * 10000)) : 0;
+
+  const nisaPrincipalYen = hasNisaPrincipalOverride
+    ? Math.max(0, Math.round(Number(params.nisaPastPrincipalMan) * 10000))
+    : nPastMo > 0
+      ? Math.max(0, Math.round((Number(params.nisaMonthlyMan ?? 0) || 0) * 10000 * nPastMo))
+      : 0;
+  const idecoPrincipalYen = hasIdecoPrincipalOverride
+    ? Math.max(0, Math.round(Number(params.idecoPastPrincipalMan) * 10000))
+    : iPastMo > 0
+      ? Math.max(0, Math.round((Number(params.idecoMonthlyYen ?? 0) || 0) * iPastMo))
+      : 0;
+
+  const nisaGainYen = useNisa && (nPastMo > 0 || hasNisaPrincipalOverride) ? nisaBalYen - nisaPrincipalYen : 0;
+  const idecoGainYen = useIdeco && (iPastMo > 0 || hasIdecoPrincipalOverride) ? idecoBalYen - idecoPrincipalYen : 0;
+
+  const taxRate = taxRules.nisa.capital_gains_tax_rate;
+  const pastGrowthTaxSavedYen =
+    Math.round(Math.max(0, nisaGainYen) * taxRate) + Math.round(Math.max(0, idecoGainYen) * taxRate);
+  const pastIdecoTaxSavingYen =
+    iPastMo > 0
+      ? Math.round(Math.max(0, Number(params.annualIdecoTaxSavingYen ?? 0) || 0) * (iPastMo / 12))
+      : 0;
+
+  const totalPrincipalYen = nisaPrincipalYen + idecoPrincipalYen;
+  const totalGainYen = nisaGainYen + idecoGainYen;
+  const pastTotalTaxBenefitYen = pastIdecoTaxSavingYen + pastGrowthTaxSavedYen;
+  const hasPastRecord = nPastMo > 0 || iPastMo > 0;
+
+  return {
+    hasPastRecord,
+    nisaPastMonths: nPastMo,
+    idecoPastMonths: iPastMo,
+    nisaPrincipalYen,
+    idecoPrincipalYen,
+    totalPrincipalYen,
+    nisaGainYen,
+    idecoGainYen,
+    totalGainYen,
+    pastGrowthTaxSavedYen,
+    pastIdecoTaxSavingYen,
+    pastTotalTaxBenefitYen,
+  };
+}
+
+/**
  * 試算結果の4軸客観的まとめ＋優先確認ポイント（特定商品推奨・売買指示なし）
  * @param {{
  *   accountMode?: 'nisa' | 'ideco' | 'both',
@@ -1300,6 +1381,7 @@ export function calculateIdecoNetTaxBenefit(params) {
  *   inflationPct?: number,
  *   receiveAge?: number,
  *   baseAssetsForCostYen?: number,
+ *   pastBenefit?: ReturnType<typeof estimatePastBenefit> | null,
  *   idecoMonthlyYen?: number,
  *   annualIncomeMan?: number,
  *   netTaxBenefit?: { netTaxBenefitYen?: number } | null,
@@ -1583,8 +1665,35 @@ export function buildObjectiveSummary(params = {}) {
         ? `iDeCo実質月額負担：${formatYen(tierBurdenYen)}（約${tierDiscountPct.toFixed(1)}%オフ目安）`
         : 'iDeCo掛金は現在0円です（掛金を設定すると実質月額負担を試算します）';
 
+  const pastRef = params.pastBenefit ?? null;
+  const pastPillar =
+    pastRef && pastRef.hasPastRecord
+      ? {
+          hasPastRecord: true,
+          totalPrincipalYen: Math.round(Number(pastRef.totalPrincipalYen ?? 0) || 0),
+          totalGainYen: Math.round(Number(pastRef.totalGainYen ?? 0) || 0),
+          totalGainLabel: `${(Number(pastRef.totalGainYen ?? 0) || 0) >= 0 ? '+' : '-'}${formatMan(Math.abs(Math.round(Number(pastRef.totalGainYen ?? 0) || 0)))}`,
+          pastIdecoTaxSavingYen: Math.round(Number(pastRef.pastIdecoTaxSavingYen ?? 0) || 0),
+          pastGrowthTaxSavedYen: Math.round(Number(pastRef.pastGrowthTaxSavedYen ?? 0) || 0),
+          pastTotalTaxBenefitYen: Math.round(Number(pastRef.pastTotalTaxBenefitYen ?? 0) || 0),
+          pastTaxBenefitLabel: `+${formatMan(Math.max(0, Math.round(Number(pastRef.pastTotalTaxBenefitYen ?? 0) || 0)))}`,
+          detailLine: `概算拠出元本 ${formatMan(Math.round(Number(pastRef.totalPrincipalYen ?? 0) || 0))}（過去iDeCo節税 ${formatMan(Math.round(Number(pastRef.pastIdecoTaxSavingYen ?? 0) || 0))} ＋ 過去非課税効果 ${formatMan(Math.round(Number(pastRef.pastGrowthTaxSavedYen ?? 0) || 0))}）`,
+        }
+      : {
+          hasPastRecord: false,
+          totalPrincipalYen: 0,
+          totalGainYen: 0,
+          totalGainLabel: 'これからスタート',
+          pastIdecoTaxSavingYen: 0,
+          pastGrowthTaxSavedYen: 0,
+          pastTotalTaxBenefitYen: 0,
+          pastTaxBenefitLabel: '—',
+          detailLine: 'これまでの積立月数が0ヶ月（新規スタート）の設定です。',
+        };
+
   const gainPillar = {
     title: '1. それで、どれだけ得なのか？',
+    past: pastPillar,
     totalTaxBenefitYen,
     nisaTaxSavedYen: nisaTaxSavedVal,
     idecoNetBenefitYen: idecoNetBenefitVal,

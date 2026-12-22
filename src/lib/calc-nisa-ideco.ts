@@ -25,6 +25,7 @@ import {
   DEFAULT_IDECO_ANNUAL_FEE_YEN,
   compareIdecoContributionTiers,
   calculateIdecoNetTaxBenefit,
+  estimatePastBenefit,
   buildObjectiveSummary,
   taxRules,
   formatMan,
@@ -100,6 +101,17 @@ export interface ExitStrategyResult {
 export interface DecisionPillars {
   gain: {
     title: string;
+    past: {
+      hasPastRecord: boolean;
+      totalPrincipalYen: number;
+      totalGainYen: number;
+      totalGainLabel: string;
+      pastIdecoTaxSavingYen: number;
+      pastGrowthTaxSavedYen: number;
+      pastTotalTaxBenefitYen: number;
+      pastTaxBenefitLabel: string;
+      detailLine: string;
+    };
     totalTaxBenefitYen: number;
     nisaTaxSavedYen: number;
     idecoNetBenefitYen: number;
@@ -147,6 +159,7 @@ export {
   DEFAULT_IDECO_ANNUAL_FEE_YEN,
   compareIdecoContributionTiers,
   calculateIdecoNetTaxBenefit,
+  estimatePastBenefit,
   buildObjectiveSummary,
   taxRules,
   formatMan,

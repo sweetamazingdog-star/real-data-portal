@@ -1820,6 +1820,49 @@ tr:hover td {
   color: #15803d;
 }
 
+.decision-subblock {
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.decision-subblock-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #166534;
+  letter-spacing: 0.02em;
+}
+
+.decision-past-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--rdl-ink-muted);
+}
+
+.decision-past-val {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #15803d;
+  font-variant-numeric: tabular-nums;
+}
+
+.decision-past-val.is-negative {
+  color: #b91c1c;
+}
+
+.decision-past-detail {
+  font-size: 0.72rem;
+  color: var(--rdl-ink-subtle);
+  line-height: 1.45;
+}
+
 .btn-pdf-action {
   border: 1px solid var(--rdl-border-strong);
   background: var(--rdl-surface);
