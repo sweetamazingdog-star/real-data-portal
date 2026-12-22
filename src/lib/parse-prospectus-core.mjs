@@ -23,33 +23,19 @@ export const ASSET_CLASSES = [
   'バランス・その他',
 ];
 
+const FUND_NAME_SYMBOL_START_RE = /^[●○◯◎■□▲△▼▽◆◇★☆※・•‣▪▫\-–—>＞【\[]/;
+
+const FUND_NAME_BOILERPLATE_RE =
+  /金融商品取引法|第13条|投資信託説明書|交付目論見書|請求目論見書|使用開始日|ご購入に際しては|本書は|この目論見書|委託会社|受託会社|販売会社|商品分類|属性区分|設定日|信託期間|決算日|追加型投信|単位型投信|ファンドの目的|ファンドの特色|ファンドの費用|ファンドの仕組み|ファンドの総経費率|投資リスク|運用実績|手続・手数料|お申込み|照会先|ホームページ|フリーダイヤル/;
+
 const FUND_NAME_SKIP_PATTERNS = [
-  /^投資信託説明書/,
-  /^交付目論見書/,
-  /^請求目論見書/,
-  /^使用開始日/,
-  /^設定日/,
-  /^作成日/,
-  /^追加型投信/,
-  /^単位型投信/,
-  /^商品分類/,
-  /^属性区分/,
-  /^ご購入に際しては/,
-  /^本書は/,
-  /^この目論見書/,
-  /^委託会社/,
-  /^受託会社/,
-  /^販売会社/,
-  /^ファンドの目的/,
-  /^ファンドの特色/,
-  /^手続・手数料/,
-  /^投資リスク/,
-  /^運用実績/,
-  /^お申込み/,
-  /^金融商品取引法/,
   /^\d{4}[年./-]\d{1,2}[月./-]\d{1,2}日?$/,
   /^[\d\s\-./:()]+$/,
+  /(?:。|です|ます|ください)$/,
 ];
+
+const FUND_NAME_HINT_RE =
+  /ファンド|インデックス|eMAXIS|ニッセイ|三井住友|野村|大和|SBI|楽天|たわら|つみたて|オール・カントリー|オルカン|S&P|TOPIX|日経|リート|REIT|オープン|株式|債券|バランス|先進国|新興国|全世界|米国/i;
 
 /**
  * 全角数字・記号・改行を正規化
@@ -86,19 +72,26 @@ function extractFundName(normalized, fallbackFileName) {
   const lines = normalized
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter((line) => line.length >= 2);
+    .filter((line) => line.length >= 3);
 
-  for (const line of lines.slice(0, 25)) {
+  let fallbackCandidate = '';
+
+  for (const line of lines.slice(0, 35)) {
+    if (FUND_NAME_SYMBOL_START_RE.test(line)) continue;
+    if (FUND_NAME_BOILERPLATE_RE.test(line)) continue;
     if (FUND_NAME_SKIP_PATTERNS.some((re) => re.test(line))) continue;
-    // 極端に長い本文説明行を除外
-    if (line.length > 90) continue;
-    if (/。$/.test(line) && line.length > 40) continue;
-    // 会社名単独行を除外
+    if (line.length > 75) continue;
     if (/^(三菱UFJ|ニッセイ|三井住友DS|野村|大和|SBI|楽天|アセットマネジメント|アセマネ).*(株式会社)$/.test(line)) continue;
-    return line;
+
+    if (FUND_NAME_HINT_RE.test(line)) {
+      return line;
+    }
+    if (!fallbackCandidate && line.length >= 4 && line.length <= 60) {
+      fallbackCandidate = line;
+    }
   }
 
-  return stripFileExtension(fallbackFileName) || '名称未検出ファンド';
+  return fallbackCandidate || stripFileExtension(fallbackFileName) || '名称未検出ファンド';
 }
 
 function mapRegionAndAsset(region, asset) {
@@ -181,13 +174,27 @@ function isValidFeePct(val) {
 function extractTrustFeePct(normalized) {
   const keywordRe = /運用管理費用|信託報酬|実質的な負担/g;
   let match;
+  let best = null;
 
   while ((match = keywordRe.exec(normalized)) !== null) {
+    const kw = match[0];
+    const afterKw = normalized.slice(match.index + kw.length, Math.min(normalized.length, match.index + kw.length + 24));
+    // 運用実績グラフの注記・乖離要因説明などの誤爆コンテキストを除外
+    if (/^\s*(?:控除後|控除前|を控除|等の|などの|が含まれ)/.test(afterKw)) {
+      continue;
+    }
+
+    const beforeWindow = normalized.slice(Math.max(0, match.index - 100), match.index);
     const rawWindow = normalized.slice(match.index, Math.min(normalized.length, match.index + 320));
-    // 総経費率・監査費用・その他費用のセクションへ侵入する手前で切り詰める
-    const cutIdx = rawWindow.search(/総経費率|その他の費用|監査費用|購入時手数料|信託財産留保額/);
+    // 総経費率・監査費用・その他費用・支払先内訳の手前で切り詰める
+    const cutIdx = rawWindow.search(/総経費率|その他の費用|監査費用|購入時手数料|信託財産留保額|支払先|配分/);
     const bounded = cutIdx > 12 ? rawWindow.slice(0, cutIdx) : rawWindow;
     const cleaned = stripTaxExcludedParens(bounded);
+
+    const hasFeeContext =
+      kw === '運用管理費用' ||
+      /純資産総額|年率|年\s*\d|税込|税抜|以内|程度|かけた額|乗じて得た額/.test(bounded);
+    if (!hasFeeContext) continue;
 
     const rangeRe = /(?:年率?|年)?\s*([0-4]\.\d{1,5})\s*%\s*〜\s*(?:年率?|年)?\s*([0-4]\.\d{1,5})\s*%/;
     const singleRe = /(?:年率?|年)?\s*([0-4]\.\d{1,5})\s*%/;
@@ -195,18 +202,42 @@ function extractTrustFeePct(normalized) {
     const rm = cleaned.match(rangeRe);
     const sm = cleaned.match(singleRe);
 
+    let candidateVal = null;
+    let matchedText = '';
     if (rm && (!sm || rm.index <= sm.index + 1)) {
       const a = Number(rm[1]);
       const b = Number(rm[2]);
       const hi = Math.max(a, b);
-      if (isValidFeePct(hi)) return roundPct(hi);
-    }
-    if (sm) {
+      if (isValidFeePct(hi)) {
+        candidateVal = roundPct(hi);
+        matchedText = rm[0];
+      }
+    } else if (sm) {
       const v = Number(sm[1]);
-      if (isValidFeePct(v)) return roundPct(v);
+      if (isValidFeePct(v)) {
+        candidateVal = roundPct(v);
+        matchedText = sm[0];
+      }
+    }
+
+    if (candidateVal === null) continue;
+
+    let score = 0;
+    if (/純資産総額(?:に対(?:し|して)|に)[^%\n]{0,40}(?:年率?|年)\s*[0-4]\.\d+/.test(cleaned)) {
+      score += 50;
+    }
+    if (kw === '運用管理費用') score += 35;
+    if (/ファンドの費用|間接的に負担する費用/.test(beforeWindow)) score += 25;
+    if (/^(?:年率?|年)/.test(matchedText.trim())) score += 20;
+    if (/税込|税抜/.test(bounded)) score += 15;
+    if (/以内|かけた額|乗じて得た額/.test(cleaned)) score += 10;
+
+    if (!best || score > best.score) {
+      best = { value: candidateVal, score };
     }
   }
-  return null;
+
+  return best ? best.value : null;
 }
 
 function extractTotalExpenseRatioPct(normalized) {

@@ -23,6 +23,9 @@ export async function extractTextFromPdfFile(file: File): Promise<string> {
 
   const loadingTask = pdfjsLib.getDocument({
     data: bytes,
+    cMapUrl: '/pdfjs/cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: '/pdfjs/standard_fonts/',
     isEvalSupported: false,
     disableFontFace: true,
   });

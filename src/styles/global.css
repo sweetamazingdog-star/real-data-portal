@@ -880,6 +880,17 @@ tr:hover td {
   margin-top: 12px;
 }
 
+.pdf-reb-hint {
+  font-size: 0.78rem;
+  margin-top: 6px;
+  color: var(--rdl-amber);
+}
+
+.pdf-reb-hint.is-ready {
+  color: var(--rdl-secondary);
+  font-weight: 600;
+}
+
 .btn-pdf-action {
   border: 1px solid var(--rdl-border-strong);
   background: var(--rdl-surface);

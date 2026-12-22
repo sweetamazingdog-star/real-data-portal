@@ -5,7 +5,9 @@
   "type": "module",
   "description": "実態データ診断ラボ（RealData Lab）— 公的統計ベース・マルチツール自動診断ポータル",
   "scripts": {
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs",

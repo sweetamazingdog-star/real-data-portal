@@ -193,3 +193,47 @@ test('summarizePortfolioCosts computes weighted average, simple average, asset t
   assert.equal(slots[3].name, 'バランス・その他');
   assert.equal(slots[3].currentYen, 1500000);
 });
+
+test('skips boilerplate notice lines starting with symbols like ●本書は… when extracting fund name', () => {
+  const sample = `
+●本書は、金融商品取引法第13条の規定に基づく目論見書です。
+●ファンドに関する投資信託説明書（請求目論見書）を含む詳細な情報は委託会社のホームページで閲覧できます。
+投資信託説明書（交付目論見書）
+使用開始日 2026年1月25日
+※ご購入に際しては、本書の内容を十分にお読みください。
+三菱UFJアセットマネジメント株式会社
+eMAXIS Slim 全世界株式（オール・カントリー）
+商品分類：追加型投信／内外／株式／インデックス型
+ファンドの費用
+運用管理費用（信託報酬）
+ファンドの純資産総額に対して年率0.05775%〜0.05753%（税抜0.0525%〜0.0523%）をかけた額
+総経費率 0.07%
+`;
+  const res = parseProspectusText(sample, 'emaxis_slim_ac.pdf');
+  assert.equal(res.fundName, 'eMAXIS Slim 全世界株式(オール・カントリー)');
+  assert.equal(res.assetClass, '海外株式');
+  assert.equal(res.trustFeePct, 0.05775);
+  assert.equal(res.totalExpenseRatioPct, 0.07);
+});
+
+test('prefers statutory trust fee sentence over unrelated 0.9% mentions in body text', () => {
+  const sample = `
+交付目論見書
+＜購入・換金手数料なし＞ニッセイ日経平均インデックスファンド
+商品分類：追加型投信／国内／株式／インデックス型
+運用実績
+信託報酬控除後の騰落率は0.9%となっています。
+また、信託報酬等の影響によりベンチマークと0.9%の乖離が生じる場合があります。
+ファンドの費用・税金
+運用管理費用（信託報酬）
+ファンドの純資産総額に年率0.143%（税抜0.13%）をかけた額を日々負担します。
+総経費率 0.14%
+`;
+  const res = parseProspectusText(sample, 'nissay_nikkei225.pdf');
+  assert.equal(res.fundName, '＜購入・換金手数料なし＞ニッセイ日経平均インデックスファンド');
+  assert.equal(res.assetClass, '国内株式');
+  assert.equal(res.trustFeePct, 0.143);
+  assert.equal(res.totalExpenseRatioPct, 0.14);
+  assert.equal(res.costTier, 'low');
+  assert.equal(res.status, 'complete');
+});

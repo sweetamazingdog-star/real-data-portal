@@ -211,6 +211,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     <button type="button" class="btn-pdf-action" id="ni-pdf-apply-reb" disabled>残高をノーセル・リバランスへ反映</button>
     <span id="ni-pdf-message" style="font-size:0.8rem;color:var(--rdl-ink-muted);" aria-live="polite"></span>
   </div>
+  <div id="ni-pdf-reb-hint" class="pdf-reb-hint" aria-live="polite" hidden></div>
 
   <div id="ni-pdf-summary" class="grid-3 section-gap" hidden>
     <div class="kpi">
@@ -1038,6 +1039,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     const btnAddManual = document.getElementById('ni-pdf-add-manual') as HTMLButtonElement | null;
     const btnApplyFee = document.getElementById('ni-pdf-apply-fee') as HTMLButtonElement | null;
     const btnApplyReb = document.getElementById('ni-pdf-apply-reb') as HTMLButtonElement | null;
+    const rebHint = document.getElementById('ni-pdf-reb-hint') as HTMLElement | null;
 
     function getEffectiveRate(row: PdfFundRow): { value: number | null; basis: string; tier: 'unknown' | 'low' | 'medium' | 'high' } {
       const value =
@@ -1082,7 +1084,28 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       if (pdfSummaryWrap) pdfSummaryWrap.hidden = !hasRows;
       if (pdfTableWrap) pdfTableWrap.hidden = !hasRows;
       if (btnApplyFee) btnApplyFee.disabled = summary.averageCostPct === null;
-      if (btnApplyReb) btnApplyReb.disabled = summary.totalBalanceYen <= 0;
+      if (btnApplyReb) {
+        const canApplyReb = hasRows && summary.totalBalanceYen > 0;
+        btnApplyReb.disabled = !canApplyReb;
+        if (!hasRows) {
+          btnApplyReb.removeAttribute('title');
+          if (rebHint) rebHint.hidden = true;
+        } else if (!canApplyReb) {
+          btnApplyReb.title = '各ファンドの現在残高（万円）を入力すると有効になります';
+          if (rebHint) {
+            rebHint.hidden = false;
+            rebHint.classList.remove('is-ready');
+            rebHint.textContent = '※各ファンドの現在残高（万円）を入力すると「ノーセル・リバランスへ反映」が有効になります';
+          }
+        } else {
+          btnApplyReb.removeAttribute('title');
+          if (rebHint) {
+            rebHint.hidden = false;
+            rebHint.classList.add('is-ready');
+            rebHint.textContent = `合計 ${formatMan(summary.totalBalanceYen)} をノーセル・リバランスへ反映可能です`;
+          }
+        }
+      }
 
       const avgLabel = document.getElementById('ni-pdf-avg-label');
       const avgVal = document.getElementById('ni-pdf-avg-val');
