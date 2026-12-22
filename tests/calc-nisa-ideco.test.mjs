@@ -14,6 +14,7 @@ import {
   simulateRetirementCashflow,
   LIFECYCLE_ALLOCATION_PRESETS,
   normalizeAllocation,
+  combineInvestAndCashAllocation,
   estimatePortfolioExpectedReturn,
   buildMonthlyAllocationPlan,
   simulateGeopoliticalStress,
@@ -814,4 +815,69 @@ test('buildObjectiveSummary tailors crash risk and allocation review copy for bo
       '債券クッション（30.0%）は確保されていますが、手元現金（5%〜）を口座外で別管理できているか確認'
     )
   );
+});
+
+test('combineInvestAndCashAllocation computes effective 4-asset ratio and eliminates contradictory cash-zero warning', () => {
+  const combined = combineInvestAndCashAllocation({
+    equity: 60,
+    bond: 30,
+    reit: 10,
+    investMonthlyYen: 23000,
+    cashMonthlyYen: 30000,
+  });
+
+  assert.equal(combined.totalMonthlyYen, 53000);
+  assert.equal(combined.household.cash, 56.6);
+  const totalPct =
+    Math.round(
+      (combined.household.equity +
+        combined.household.bond +
+        combined.household.reit +
+        combined.household.cash) *
+        10
+    ) / 10;
+  assert.equal(totalPct, 100.0);
+
+  const base = {
+    accountMode: 'ideco',
+    costRatePct: 0.1,
+    idecoMonthlyYen: 23000,
+    annualIncomeMan: 700,
+    netTaxBenefit: { netTaxBenefitYen: 1000000 },
+    currentTierSummary: { effectiveMonthlyBurdenYen: 16500, effectiveDiscountPct: 28.3 },
+    totalNominalYen: 10000000,
+    totalRealYen: 8000000,
+    inflationPct: 2.0,
+    receiveAge: 65,
+    exitComparison: {
+      bestStrategyId: 'lump_sum',
+      maxSavingsVsWorstYen: 0,
+      overlapInfo: { type: 'no_corp', label: '企業退職金なし' },
+      strategies: [{ id: 'lump_sum', title: 'パターン1：全額一時金受取', idecoNetYen: 10000000 }],
+    },
+  };
+
+  // 手元現金30,000円（56.6%）あり -> 「別管理できているか確認」は絶対に出ず、現金比率高め確認が出る
+  const highCashSum = buildObjectiveSummary({
+    ...base,
+    allocation: combined.household,
+    cashMonthlyYen: 30000,
+  });
+  assert.ok(!highCashSum.decisionPillars.actions.items.some((t) => t.includes('別管理できているか確認')));
+  assert.ok(highCashSum.decisionPillars.actions.items.some((t) => t.includes('手元現金の比率が高め')));
+
+  // 手元現金0円のときだけ「別管理できているか確認」が出る
+  const zeroCashCombined = combineInvestAndCashAllocation({
+    equity: 60,
+    bond: 30,
+    reit: 10,
+    investMonthlyYen: 23000,
+    cashMonthlyYen: 0,
+  });
+  const zeroCashSum = buildObjectiveSummary({
+    ...base,
+    allocation: zeroCashCombined.household,
+    cashMonthlyYen: 0,
+  });
+  assert.ok(zeroCashSum.decisionPillars.actions.items.some((t) => t.includes('別管理できているか確認')));
 });

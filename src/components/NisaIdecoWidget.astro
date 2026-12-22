@@ -7,6 +7,7 @@ import {
   simulateRetirementCashflow,
   LIFECYCLE_ALLOCATION_PRESETS,
   GEOPOLITICAL_STRESS_SCENARIOS,
+  combineInvestAndCashAllocation,
   estimatePortfolioExpectedReturn,
   buildMonthlyAllocationPlan,
   simulateGeopoliticalStress,
@@ -79,9 +80,23 @@ const idecoOccupationPresets = [
   { label: '会社員・企業年金なし（2.3万円）', yen: 23000 },
   { label: '自営業・フリーランス（6.8万円）', yen: 68000 },
 ];
-const initAlloc = LIFECYCLE_ALLOCATION_PRESETS.age40;
+const investModelPresets = [
+  { id: 'age20_30', shortLabel: '20〜30代', equity: 74, bond: 16, reit: 10, targetCashPct: 5 },
+  { id: 'age40', shortLabel: '40代（現金5%目安）', equity: 58, bond: 29, reit: 13, targetCashPct: 5 },
+  { id: 'age50', shortLabel: '50代', equity: 47, bond: 40, reit: 13, targetCashPct: 5 },
+  { id: 'age60', shortLabel: '60代〜（現金10%目安）', equity: 39, bond: 44, reit: 17, targetCashPct: 10 },
+];
+const initInvestPreset = investModelPresets[1];
+const initCashMonthlyYen = 4000;
+const initCombinedAlloc = combineInvestAndCashAllocation({
+  equity: initInvestPreset.equity,
+  bond: initInvestPreset.bond,
+  reit: initInvestPreset.reit,
+  investMonthlyYen: def.nisaMonthlyYen + def.idecoMonthlyYen,
+  cashMonthlyYen: initCashMonthlyYen,
+});
+const initAlloc = initCombinedAlloc.household;
 const initAllocReturnPct = estimatePortfolioExpectedReturn(initAlloc);
-const initCashMonthlyYen = 10000;
 const initPlan = buildMonthlyAllocationPlan({
   nisaMonthlyYen: def.nisaMonthlyYen,
   idecoMonthlyYen: def.idecoMonthlyYen,
@@ -138,6 +153,7 @@ const initObjectiveSummary = buildObjectiveSummary({
   inflationPct: def.inflationPct,
   receiveAge: initAcc.receiveAge,
   baseAssetsForCostYen: def.nisaCurrentYen + def.idecoCurrentYen,
+  cashMonthlyYen: initCashMonthlyYen,
   pastBenefit: initPastBenefit,
   idecoMonthlyYen: def.idecoMonthlyYen,
   annualIncomeMan: def.annualIncomeYen / 10000,
@@ -502,50 +518,56 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     </div>
   </div>
 
-  <!-- 現在の積立比率（％）：メイン入力直下に常時表示 -->
+  <!-- 現在の積立比率（％）：投資口座内3資産＋口座外手元現金（円） -->
   <div class="allocation-card" id="ni-allocation-card">
     <h3 class="card-title" style="margin-bottom:8px;">
-      <span>現在の積立比率（％）：株式／債券／REIT／現金</span>
-      <span class="badge badge-tag" id="ni-alloc-sum-badge">合計 100.0%</span>
+      <span>現在の積立比率（％）：株式／債券／REIT（投資口座内）</span>
+      <span class="badge badge-tag" id="ni-alloc-sum-badge">投資内合計 100.0%</span>
     </h3>
 
     <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;">
       <span class="preset-label">年代別モデル配分をワンクリックで試す：</span>
-      {Object.values(LIFECYCLE_ALLOCATION_PRESETS).map((preset) => (
+      {investModelPresets.map((preset) => (
         <button
           type="button"
           class={`btn-preset alloc-preset-btn ${preset.id === 'age40' ? 'active' : ''}`}
           data-preset-id={preset.id}
-          data-equity={preset.equity}
-          data-bond={preset.bond}
-          data-reit={preset.reit}
-          data-cash={preset.cash}
+          data-inv-equity={preset.equity}
+          data-inv-bond={preset.bond}
+          data-inv-reit={preset.reit}
+          data-target-cash-pct={preset.targetCashPct}
         >
           {preset.shortLabel}
         </button>
       ))}
     </div>
 
-    <div class="controls-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px;">
-      <div class="field">
-        <label for="ni-alloc-equity">株式（%）</label>
-        <input id="ni-alloc-equity" type="number" min="0" max="100" step="0.5" value={initAlloc.equity} />
+    <div class="alloc-input-split">
+      <div class="alloc-invest-box">
+        <div class="alloc-subbox-title">投資口座内の配分（合計100%）</div>
+        <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <div class="field">
+            <label for="ni-alloc-equity">株式（%）</label>
+            <input id="ni-alloc-equity" type="number" min="0" max="100" step="0.5" value={initInvestPreset.equity} />
+          </div>
+          <div class="field">
+            <label for="ni-alloc-bond">債券（%）</label>
+            <input id="ni-alloc-bond" type="number" min="0" max="100" step="0.5" value={initInvestPreset.bond} />
+          </div>
+          <div class="field">
+            <label for="ni-alloc-reit">REIT（%）</label>
+            <input id="ni-alloc-reit" type="number" min="0" max="100" step="0.5" value={initInvestPreset.reit} />
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label for="ni-alloc-bond">債券（%）</label>
-        <input id="ni-alloc-bond" type="number" min="0" max="100" step="0.5" value={initAlloc.bond} />
-      </div>
-      <div class="field">
-        <label for="ni-alloc-reit">REIT（%）</label>
-        <input id="ni-alloc-reit" type="number" min="0" max="100" step="0.5" value={initAlloc.reit} />
-      </div>
-      <div class="field">
-        <label for="ni-alloc-cash">現金（%）</label>
-        <input id="ni-alloc-cash" type="number" min="0" max="100" step="0.5" value={initAlloc.cash} />
-      </div>
-      <div class="field">
-        <label for="ni-cash-mo-yen">毎月の手元現金積立（円）</label>
-        <input id="ni-cash-mo-yen" type="number" min="0" max="500000" step="1000" value={initCashMonthlyYen} />
+
+      <div class="alloc-cash-box">
+        <div class="alloc-subbox-title">口座外の手元現金（別枠）</div>
+        <div class="field">
+          <label for="ni-cash-mo-yen">口座外の手元現金積立（円）</label>
+          <input id="ni-cash-mo-yen" type="number" min="0" max="500000" step="1000" value={initCashMonthlyYen} />
+          <p class="alloc-cash-hint">※生活防衛・暴落クッション用の銀行預金など（全体積立の5〜10%が一般的な目安）</p>
+        </div>
       </div>
     </div>
 
@@ -597,7 +619,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
           <div class="alloc-monthly-item-val" id="ni-mo-amt-reit">{formatYen(initPlan.totalsByAsset.reit)}</div>
         </div>
         <div class="alloc-monthly-item">
-          <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-cash"></span><span id="ni-leg-cash">現金 {initAlloc.cash}%</span></div>
+          <div class="alloc-monthly-item-label"><span class="svg-swatch alloc-seg-cash"></span><span id="ni-leg-cash">口座外現金 {initAlloc.cash.toFixed(1)}%</span></div>
           <div class="alloc-monthly-item-val" id="ni-mo-amt-cash">{formatYen(initPlan.totalsByAsset.cash)}</div>
         </div>
       </div>
@@ -661,9 +683,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       </table>
     </div>
     <p id="ni-cash-gap-note" class="pdf-reb-hint is-ready" style="margin-top:6px;">
-      {initPlan.cashGapYen >= 0
-        ? `目標の現金配分（月 ${formatYen(initPlan.recommendedCashMonthlyYen)}）を手元預金で確保できています。`
-        : `目標現金配分は月 ${formatYen(initPlan.recommendedCashMonthlyYen)} です（手元現金が月 ${formatYen(-initPlan.cashGapYen)} 不足目安）。口座手数料回避のため現金枠は預金での確保が一般的です。`}
+      全体積立（月 {formatYen(initCombinedAlloc.totalMonthlyYen)}）のうち、口座外の手元現金は {initAlloc.cash.toFixed(1)}%（月 {formatYen(initCashMonthlyYen)}）です。
     </p>
   </div>
 
@@ -1333,7 +1353,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     calculateNoSellRebalance,
     compareIdecoExitStrategies,
     simulateRetirementCashflow,
-    normalizeAllocation,
+    combineInvestAndCashAllocation,
     estimatePortfolioExpectedReturn,
     buildMonthlyAllocationPlan,
     simulateGeopoliticalStress,
@@ -1565,18 +1585,21 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       acc: { totalNominalYen: number },
       eff: { effNisaBalYen: number; effIdecoBalYen: number; effNisaMonthlyYen: number; effIdecoMonthlyYen: number }
     ) {
-      const rawAlloc = {
-        equity: num('ni-alloc-equity', 55),
-        bond: num('ni-alloc-bond', 27.5),
-        reit: num('ni-alloc-reit', 12.5),
-        cash: num('ni-alloc-cash', 5),
-      };
-      const norm = normalizeAllocation(rawAlloc);
+      const cashMonthlyYen = Math.max(0, Math.round(num('ni-cash-mo-yen', initCashMonthlyYen)));
+      const investMonthlyYen = eff.effNisaMonthlyYen + eff.effIdecoMonthlyYen;
+      const combined = combineInvestAndCashAllocation({
+        equity: num('ni-alloc-equity', 58),
+        bond: num('ni-alloc-bond', 29),
+        reit: num('ni-alloc-reit', 13),
+        investMonthlyYen,
+        cashMonthlyYen,
+      });
+      const norm = combined.household;
       const estRet = estimatePortfolioExpectedReturn(norm);
 
-      $('ni-alloc-sum-badge').textContent = norm.isNormalized
-        ? `合計 ${norm.rawSumPct.toFixed(1)}%（100%になるよう自動換算して計算します）`
-        : '合計 100.0%';
+      $('ni-alloc-sum-badge').textContent = combined.invest.isNormalized
+        ? `投資内合計 ${combined.invest.rawSumPct.toFixed(1)}%（100%に自動換算中）`
+        : '投資内合計 100.0%';
 
       $('ni-alloc-seg-equity').style.width = `${norm.equity}%`;
       $('ni-alloc-seg-bond').style.width = `${norm.bond}%`;
@@ -1586,13 +1609,13 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       $('ni-leg-equity').textContent = `株式 ${norm.equity.toFixed(1)}%`;
       $('ni-leg-bond').textContent = `債券 ${norm.bond.toFixed(1)}%`;
       $('ni-leg-reit').textContent = `REIT ${norm.reit.toFixed(1)}%`;
-      $('ni-leg-cash').textContent = `現金 ${norm.cash.toFixed(1)}%`;
+      $('ni-leg-cash').textContent = `口座外現金 ${norm.cash.toFixed(1)}%`;
       $('ni-alloc-ret-est').textContent = `${estRet.toFixed(2)}%`;
 
       const plan = buildMonthlyAllocationPlan({
         nisaMonthlyYen: eff.effNisaMonthlyYen,
         idecoMonthlyYen: eff.effIdecoMonthlyYen,
-        cashMonthlyYen: num('ni-cash-mo-yen', 10000),
+        cashMonthlyYen,
         allocation: norm,
       });
 
@@ -1665,12 +1688,18 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       });
 
       const gapNote = $('ni-cash-gap-note');
-      if (plan.cashGapYen >= 0) {
-        gapNote.className = 'pdf-reb-hint is-ready';
-        gapNote.textContent = `目標の現金配分（月 ${formatYen(plan.recommendedCashMonthlyYen)}）を手元預金で確保できています。`;
-      } else {
+      if (combined.totalMonthlyYen <= 0) {
         gapNote.className = 'pdf-reb-hint';
-        gapNote.textContent = `目標現金配分は月 ${formatYen(plan.recommendedCashMonthlyYen)} です（手元現金が月 ${formatYen(-plan.cashGapYen)} 不足目安）。口座手数料回避のため現金枠は預金での確保が一般的です。`;
+        gapNote.textContent = '毎月の積立額（NISA / iDeCo / 手元現金）を入力すると家計全体の実効4資産比率を自動算出します。';
+      } else if (cashMonthlyYen === 0) {
+        gapNote.className = 'pdf-reb-hint';
+        gapNote.textContent = `口座外の手元現金積立が 0円 です。全体積立の5〜10%を目安に生活防衛資金を銀行預金等で別管理する考え方が一般的です。`;
+      } else if (norm.cash >= 50) {
+        gapNote.className = 'pdf-reb-hint';
+        gapNote.textContent = `全体積立（月 ${formatYen(combined.totalMonthlyYen)}）のうち口座外の手元現金は ${norm.cash.toFixed(1)}%（月 ${formatYen(cashMonthlyYen)}）です。`;
+      } else {
+        gapNote.className = 'pdf-reb-hint is-ready';
+        gapNote.textContent = `全体積立（月 ${formatYen(combined.totalMonthlyYen)}）のうち口座外の手元現金は ${norm.cash.toFixed(1)}%（月 ${formatYen(cashMonthlyYen)}）を確保できています。`;
       }
 
       // 地政学ショック・ストレステスト
@@ -1703,7 +1732,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
               allocation: norm,
               scenario: 'severe',
             });
-      return { norm, stressSevere };
+      return { norm, cashMonthlyYen, stressSevere };
     }
 
     function update() {
@@ -2035,7 +2064,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         trustFeePct: feePctVal,
       });
       renderGrowthAdvantageSvg(growthSeries);
-      const { norm, stressSevere } = renderAllocationAndStress(acc, {
+      const { norm, cashMonthlyYen, stressSevere } = renderAllocationAndStress(acc, {
         effNisaBalYen,
         effIdecoBalYen,
         effNisaMonthlyYen,
@@ -2063,6 +2092,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         inflationPct: infPctVal,
         receiveAge: acc.receiveAge,
         baseAssetsForCostYen: effNisaBalYen + effIdecoBalYen,
+        cashMonthlyYen,
         pastBenefit,
         idecoMonthlyYen: effIdecoMonthlyYen,
         annualIncomeMan: num('ni-income-man', 700),
@@ -2573,30 +2603,45 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       btn.addEventListener('click', () => {
         document.querySelectorAll('.alloc-preset-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        $in('ni-alloc-equity').value = btn.dataset.equity ?? '55';
-        $in('ni-alloc-bond').value = btn.dataset.bond ?? '27.5';
-        $in('ni-alloc-reit').value = btn.dataset.reit ?? '12.5';
-        $in('ni-alloc-cash').value = btn.dataset.cash ?? '5';
+        $in('ni-alloc-equity').value = btn.dataset.invEquity ?? '58';
+        $in('ni-alloc-bond').value = btn.dataset.invBond ?? '29';
+        $in('ni-alloc-reit').value = btn.dataset.invReit ?? '13';
+
+        const targetCashPct = Number(btn.dataset.targetCashPct ?? '5');
+        const effNisaMo = accountMode === 'ideco' ? 0 : num('ni-nisa-mo-man', 5) * 10000;
+        const effIdecoMo = accountMode === 'nisa' ? 0 : num('ni-ideco-mo-yen', 23000);
+        const invMo = effNisaMo + effIdecoMo;
+        if (invMo > 0 && targetCashPct > 0 && targetCashPct < 100) {
+          const suggested = Math.max(
+            1000,
+            Math.round(((invMo * targetCashPct) / (100 - targetCashPct)) / 1000) * 1000
+          );
+          $in('ni-cash-mo-yen').value = String(suggested);
+        }
         update();
       });
     });
 
-    ['ni-alloc-equity', 'ni-alloc-bond', 'ni-alloc-reit', 'ni-alloc-cash'].forEach((id) => {
+    ['ni-alloc-equity', 'ni-alloc-bond', 'ni-alloc-reit', 'ni-cash-mo-yen'].forEach((id) => {
       document.getElementById(id)?.addEventListener('input', () => {
         document.querySelectorAll('.alloc-preset-btn').forEach((b) => b.classList.remove('active'));
       });
     });
 
     document.getElementById('ni-apply-alloc-return')?.addEventListener('click', () => {
-      const estRet = estimatePortfolioExpectedReturn({
-        equity: num('ni-alloc-equity', 55),
-        bond: num('ni-alloc-bond', 27.5),
-        reit: num('ni-alloc-reit', 12.5),
-        cash: num('ni-alloc-cash', 5),
+      const effNisaMo = accountMode === 'ideco' ? 0 : num('ni-nisa-mo-man', 5) * 10000;
+      const effIdecoMo = accountMode === 'nisa' ? 0 : num('ni-ideco-mo-yen', 23000);
+      const combined = combineInvestAndCashAllocation({
+        equity: num('ni-alloc-equity', 58),
+        bond: num('ni-alloc-bond', 29),
+        reit: num('ni-alloc-reit', 13),
+        investMonthlyYen: effNisaMo + effIdecoMo,
+        cashMonthlyYen: Math.max(0, Math.round(num('ni-cash-mo-yen', initCashMonthlyYen))),
       });
+      const estRet = estimatePortfolioExpectedReturn(combined.household);
       $in('ni-ret-pct').value = estRet.toFixed(2);
       update();
-      showApplyToast(`配分モデルの想定年率リターン（${estRet.toFixed(2)}%）を積立試算へ反映しました。`);
+      showApplyToast(`家計全体の実効配分リターン（${estRet.toFixed(2)}%）を積立試算へ反映しました。`);
     });
 
     document.querySelectorAll<HTMLButtonElement>('.stress-btn').forEach((btn) => {

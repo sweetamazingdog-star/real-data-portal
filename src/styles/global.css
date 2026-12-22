@@ -1762,6 +1762,43 @@ tr:hover td {
   color: var(--rdl-ink);
 }
 
+.alloc-input-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 10px;
+  align-items: stretch;
+}
+
+.alloc-invest-box {
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 10px 12px;
+}
+
+.alloc-cash-box {
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #64748b;
+  border-radius: var(--rdl-radius-sm);
+  background: #f8fafc;
+  padding: 10px 12px;
+}
+
+.alloc-subbox-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--rdl-ink-muted);
+  margin-bottom: 8px;
+}
+
+.alloc-cash-hint {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--rdl-ink-subtle);
+  line-height: 1.45;
+}
+
 /* 3-Pillar Decision Cards */
 .decision-pillars-grid {
   display: grid;
@@ -2005,7 +2042,8 @@ tr:hover td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .grid-3,
-  .decision-pillars-grid {
+  .decision-pillars-grid,
+  .alloc-input-split {
     grid-template-columns: 1fr;
   }
   .strategy-grid {

@@ -1006,6 +1006,66 @@ export function normalizeAllocation(allocation) {
 }
 
 /**
+ * 投資口座内3資産比率（株式・債券・REIT＝100%）と口座外の手元現金積立（円）から
+ * 家計全体（4資産）の実効比率を算出する
+ * @param {{ equity?: number, bond?: number, reit?: number, investMonthlyYen?: number, cashMonthlyYen?: number }} params
+ */
+export function combineInvestAndCashAllocation(params = {}) {
+  const eqRaw = Math.max(0, Number(params.equity ?? 0) || 0);
+  const bdRaw = Math.max(0, Number(params.bond ?? 0) || 0);
+  const rtRaw = Math.max(0, Number(params.reit ?? 0) || 0);
+  const rawSum = eqRaw + bdRaw + rtRaw;
+
+  let invEq;
+  let invBd;
+  let invRt;
+  let isNormalized;
+  if (rawSum <= 0) {
+    invEq = 58;
+    invBd = 29;
+    invRt = 13;
+    isNormalized = true;
+  } else {
+    isNormalized = Math.abs(rawSum - 100) > 0.05;
+    invEq = Math.round((eqRaw / rawSum) * 1000) / 10;
+    invBd = Math.round((bdRaw / rawSum) * 1000) / 10;
+    invRt = Math.max(0, Math.round((100 - invEq - invBd) * 10) / 10);
+  }
+
+  const investMonthlyYen = Math.max(0, Math.round(Number(params.investMonthlyYen ?? 0) || 0));
+  const cashMonthlyYen = Math.max(0, Math.round(Number(params.cashMonthlyYen ?? 0) || 0));
+  const totalMonthlyYen = investMonthlyYen + cashMonthlyYen;
+
+  let household;
+  if (totalMonthlyYen <= 0 || cashMonthlyYen <= 0) {
+    household = { equity: invEq, bond: invBd, reit: invRt, cash: 0 };
+  } else if (investMonthlyYen <= 0) {
+    household = { equity: 0, bond: 0, reit: 0, cash: 100 };
+  } else {
+    const cashPct = Math.round((cashMonthlyYen / totalMonthlyYen) * 1000) / 10;
+    const investShare = Math.max(0, Math.round((100 - cashPct) * 10) / 10);
+    const eq = Math.round((investShare * (invEq / 100)) * 10) / 10;
+    const bd = Math.round((investShare * (invBd / 100)) * 10) / 10;
+    const rt = Math.max(0, Math.round((investShare - eq - bd) * 10) / 10);
+    household = { equity: eq, bond: bd, reit: rt, cash: cashPct };
+  }
+
+  return {
+    invest: {
+      equity: invEq,
+      bond: invBd,
+      reit: invRt,
+      rawSumPct: Math.round(rawSum * 10) / 10,
+      isNormalized,
+    },
+    household,
+    investMonthlyYen,
+    cashMonthlyYen,
+    totalMonthlyYen,
+  };
+}
+
+/**
  * 4資産配分に応じた長期一般的な想定年率リターン（目安・名目%）を算出
  * @param {{ equity?: number, bond?: number, reit?: number, cash?: number }} allocation
  * @returns {number}
@@ -1381,6 +1441,7 @@ export function estimatePastBenefit(params = {}) {
  *   inflationPct?: number,
  *   receiveAge?: number,
  *   baseAssetsForCostYen?: number,
+ *   cashMonthlyYen?: number,
  *   pastBenefit?: ReturnType<typeof estimatePastBenefit> | null,
  *   idecoMonthlyYen?: number,
  *   annualIncomeMan?: number,
@@ -1779,7 +1840,17 @@ export function buildObjectiveSummary(params = {}) {
   if (accountMode !== 'nisa' && idecoMonthlyVal === 0 && annualIncomeManVal >= 300) {
     actionCandidates.push('iDeCo の所得控除枠の活用余地を確認（掛金0円→少額拠出で比較）');
   }
-  if (norm.equity <= 10 && cushionRatioPct >= 80) {
+  const hasExplicitCash = params.cashMonthlyYen !== undefined && params.cashMonthlyYen !== null;
+  const cashMoVal = hasExplicitCash ? Math.max(0, Math.round(Number(params.cashMonthlyYen) || 0)) : 0;
+  const isCashHeavy =
+    norm.cash >= 50 && !(norm.equity <= 10 && norm.bond >= 80) && (!hasExplicitCash || cashMoVal > 0);
+
+  if (isCashHeavy) {
+    const cashDetail = hasExplicitCash && cashMoVal > 0 ? `・月 ${formatYen(cashMoVal)}` : '';
+    actionCandidates.push(
+      `毎月の積立のうち手元現金の比率が高め（全体の ${norm.cash.toFixed(1)}%${cashDetail}）です。生活防衛資金が確保済みなら、インフレ対策として運用枠との配分バランスも確認`
+    );
+  } else if (norm.equity <= 10 && cushionRatioPct >= 80) {
     actionCandidates.push(
       `債券・現金に偏った配分（株式 ${norm.equity.toFixed(1)}%）のため、長期のインフレ目減りを抑える成長資産（株式等）の比率を確認`
     );
@@ -1787,7 +1858,7 @@ export function buildObjectiveSummary(params = {}) {
     actionCandidates.push(
       `債券・現金クッションが少なめ（計 ${cushionRatioPct.toFixed(1)}%）のため、暴落時の下落幅に耐えられる配分か確認（株式100%比との差を比較）`
     );
-  } else if (norm.cash < 5) {
+  } else if (norm.cash === 0 || (hasExplicitCash && cashMoVal === 0)) {
     actionCandidates.push(
       `債券クッション（${norm.bond.toFixed(1)}%）は確保されていますが、手元現金（5%〜）を口座外で別管理できているか確認`
     );
