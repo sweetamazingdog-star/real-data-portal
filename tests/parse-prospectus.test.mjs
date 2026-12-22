@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseProspectusText,
+  summarizePortfolioCosts,
+  mapAssetTotalsToRebalanceSlots,
+  calcCompoundCostImpact,
+} from '../src/lib/parse-prospectus-core.mjs';
+
+test('parses eMAXIS Slim style prospectus with range trust fee and total expense ratio', () => {
+  const sample = `
+投資信託説明書（交付目論見書）
+使用開始日 2026年1月25日
+eMAXIS Slim 全世界株式（オール・カントリー）
+追加型投信／海外／株式／インデックス型
+商品分類
+追加型投信 海外 株式 インデックス型
+ファンドの費用・税金
+運用管理費用（信託報酬）
+ファンドの日々の純資産総額に対して、年率0.05775％〜0.05753％（税抜 年率0.0525％〜0.0523％）をかけた額
+総経費率（①＋②） 0.07％ ①運用管理費用の比率 0.06％ ②その他費用の比率 0.01％
+`;
+  const res = parseProspectusText(sample, 'emaxis_all_country.pdf');
+  assert.equal(res.fundName, 'eMAXIS Slim 全世界株式(オール・カントリー)');
+  assert.equal(res.assetClass, '海外株式');
+  assert.equal(res.assetClassDetected, true);
+  assert.equal(res.trustFeePct, 0.05775);
+  assert.equal(res.totalExpenseRatioPct, 0.07);
+  assert.equal(res.effectiveCostRate, 0.07);
+  assert.equal(res.costBasis, '総経費率');
+  assert.equal(res.isHighCost, false);
+  assert.equal(res.status, 'complete');
+});
+
+test('parses Nissay domestic equity and J-REIT prospectuses accurately', () => {
+  const stockSample = `
+交付目論見書
+＜購入・換金手数料なし＞ニッセイTOPIXインデックスファンド
+商品分類：追加型投信／国内／株式／インデックス型
+運用管理費用（信託報酬） 年率0.143%（税抜0.13%）以内
+総経費率 0.14%
+`;
+  const stock = parseProspectusText(stockSample, 'nissay_topix.pdf');
+  assert.equal(stock.assetClass, '国内株式');
+  assert.equal(stock.trustFeePct, 0.143);
+  assert.equal(stock.totalExpenseRatioPct, 0.14);
+  assert.equal(stock.effectiveCostRate, 0.14);
+  assert.equal(stock.isHighCost, false);
+  assert.equal(stock.status, 'complete');
+
+  const reitSample = `
+投資信託説明書（交付目論見書）
+＜購入・換金手数料なし＞ニッセイJリートインデックスファンド
+商品分類
+追加型投信 国内 不動産投信 インデックス型
+運用管理費用（信託報酬） 年率0.275%（税抜0.25%）
+総経費率 0.28%
+`;
+  const reit = parseProspectusText(reitSample, 'nissay_jreit.pdf');
+  assert.equal(reit.assetClass, '国内REIT');
+  assert.equal(reit.trustFeePct, 0.275);
+  assert.equal(reit.totalExpenseRatioPct, 0.28);
+  assert.equal(reit.effectiveCostRate, 0.28);
+  assert.equal(reit.isHighCost, false);
+});
+
+test('parses Sumitomo Mitsui DS style range trust fee and overseas REIT', () => {
+  const sample = `
+投資信託説明書（交付目論見書）
+三井住友・グローバル・REIT・インデックス・オープン
+商品分類
+追加型投信／海外／不動産投信／インデックス型
+運用管理費用（信託報酬）
+年0.297％〜0.264％（税抜0.27％〜0.24％）
+ファンドの総経費率 0.33％
+`;
+  const res = parseProspectusText(sample, 'smds_global_reit.pdf');
+  assert.equal(res.assetClass, '海外REIT');
+  assert.equal(res.trustFeePct, 0.297);
+  assert.equal(res.totalExpenseRatioPct, 0.33);
+  assert.equal(res.effectiveCostRate, 0.33);
+  assert.equal(res.isHighCost, false);
+  assert.equal(res.status, 'complete');
+});
+
+test('detects high-cost band at exact 1.00% boundary and above', () => {
+  const high = parseProspectusText(
+    `サンプルアクティブ投信\n商品分類：追加型投信／海外／株式\n信託報酬 年1.54%（税込）\n総経費率 1.65%`,
+    'high.pdf'
+  );
+  assert.equal(high.trustFeePct, 1.54);
+  assert.equal(high.totalExpenseRatioPct, 1.65);
+  assert.equal(high.effectiveCostRate, 1.65);
+  assert.equal(high.isHighCost, true);
+
+  const below = parseProspectusText(
+    `境界テスト099\n商品分類：追加型投信／国内／債券\n信託報酬 年0.99%（税込）`,
+    'b099.pdf'
+  );
+  assert.equal(below.effectiveCostRate, 0.99);
+  assert.equal(below.costBasis, '信託報酬');
+  assert.equal(below.isHighCost, false);
+
+  const exact = parseProspectusText(
+    `境界テスト100\n商品分類：追加型投信／国内／債券\n信託報酬 年1.00%（税込）`,
+    'b100.pdf'
+  );
+  assert.equal(exact.effectiveCostRate, 1.0);
+  assert.equal(exact.isHighCost, true);
+});
+
+test('safely falls back for empty or scanned-PDF text', () => {
+  const empty = parseProspectusText('', 'scan_document.pdf');
+  assert.equal(empty.fundName, 'scan_document');
+  assert.equal(empty.trustFeePct, null);
+  assert.equal(empty.totalExpenseRatioPct, null);
+  assert.equal(empty.effectiveCostRate, null);
+  assert.equal(empty.costBasis, '未検出');
+  assert.equal(empty.isHighCost, false);
+  assert.equal(empty.status, 'unreadable');
+});
+
+test('summarizePortfolioCosts computes weighted average, simple average, asset totals, and 20y impact', () => {
+  const weighted = summarizePortfolioCosts([
+    { assetClass: '海外株式', trustFeePct: 0.06, totalExpenseRatioPct: 0.07, balanceYen: 3000000 },
+    { assetClass: '国内株式', trustFeePct: 1.2, totalExpenseRatioPct: 1.3, balanceYen: 1000000 },
+    { assetClass: '海外株式', trustFeePct: 0.1, totalExpenseRatioPct: null, balanceYen: 1000000 },
+  ]);
+  // (0.07*3 + 1.3*1 + 0.1*1) / 5 = 1.61 / 5 = 0.322
+  assert.equal(weighted.averageMethod, '残高加重平均');
+  assert.equal(weighted.averageCostPct, 0.322);
+  assert.equal(weighted.highCostCount, 1);
+  assert.equal(weighted.totalBalanceYen, 5000000);
+  assert.equal(weighted.assetClassTotals['海外株式'], 4000000);
+  assert.equal(weighted.assetClassTotals['国内株式'], 1000000);
+  assert.ok(weighted.compoundImpact20y.diffYen > 0);
+  assert.ok(weighted.compoundImpact20y.diffPct > 0);
+
+  const simple = summarizePortfolioCosts([
+    { assetClass: '海外株式', trustFeePct: 0.1, totalExpenseRatioPct: null, balanceYen: 0 },
+    { assetClass: '国内債券', trustFeePct: 1.5, totalExpenseRatioPct: null, balanceYen: 0 },
+  ]);
+  assert.equal(simple.averageMethod, '単純平均');
+  assert.equal(simple.averageCostPct, 0.8);
+  assert.equal(simple.highCostCount, 1);
+
+  assert.equal(calcCompoundCostImpact(null), null);
+
+  const slots = mapAssetTotalsToRebalanceSlots({
+    '海外株式': 5000000,
+    '国内株式': 2000000,
+    '国内債券': 1500000,
+    '海外REIT': 800000,
+    '国内REIT': 700000,
+  });
+  assert.equal(slots.length, 4);
+  assert.equal(slots[3].name, 'バランス・その他');
+  assert.equal(slots[3].currentYen, 1500000);
+});

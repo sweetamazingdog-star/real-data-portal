@@ -751,6 +751,141 @@ tr:hover td {
   color: var(--rdl-ink-muted);
 }
 
+/* Prospectus PDF Reader Panel */
+.prospectus-panel summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--rdl-ink);
+}
+
+.prospectus-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.prospectus-panel summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--rdl-secondary);
+  transition: transform 0.15s ease;
+}
+
+.prospectus-panel[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.prospectus-privacy {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-secondary-soft);
+  border: 1px solid #99f6e4;
+  font-size: 0.82rem;
+  color: #115e59;
+}
+
+.pdf-dropzone {
+  border: 2px dashed var(--rdl-border-strong);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pdf-dropzone:hover,
+.pdf-dropzone.is-dragover {
+  border-color: var(--rdl-secondary);
+  background: var(--rdl-secondary-soft);
+}
+
+.cost-high-row td {
+  background: var(--rdl-danger-soft);
+}
+
+.cost-high-val {
+  color: var(--rdl-danger);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-high-cost {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.pdf-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.btn-pdf-action {
+  border: 1px solid var(--rdl-border-strong);
+  background: var(--rdl-surface);
+  color: var(--rdl-ink);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-pdf-action:hover {
+  background: var(--rdl-surface-sub);
+}
+
+.btn-pdf-action.is-primary {
+  background: var(--rdl-secondary);
+  border-color: var(--rdl-secondary);
+  color: #ffffff;
+}
+
+.btn-pdf-action.is-primary:hover {
+  background: #0d5e57;
+}
+
+.btn-pdf-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-row-del {
+  border: 1px solid var(--rdl-border-strong);
+  background: #fff;
+  color: var(--rdl-ink-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.76rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-row-del:hover {
+  border-color: var(--rdl-danger);
+  color: var(--rdl-danger);
+  background: var(--rdl-danger-soft);
+}
+
 @media (max-width: 960px) {
   .controls-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

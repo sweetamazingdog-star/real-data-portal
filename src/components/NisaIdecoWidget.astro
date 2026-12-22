@@ -185,6 +185,73 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   </div>
 </section>
 
+<details class="card section-gap prospectus-panel" id="ni-pdf-panel">
+  <summary>
+    <span>目論見書PDFからコスト・資産クラスを自動読み取り（任意・ブラウザ内完結）</span>
+    <span class="badge badge-live">サーバー送信ゼロ</span>
+  </summary>
+
+  <div class="prospectus-privacy">
+    <strong>プライバシー・処理方針：</strong>
+    選択した PDF はサーバーに送信されず、お使いのブラウザ内だけで処理されます（解析後、PDF データは保持しません）。
+    PDF の本文・図表等は一切表示・転載せず、ファンド名・商品分類・信託報酬・総経費率の数値データのみを抽出します。
+  </div>
+
+  <div class="pdf-dropzone" id="ni-pdf-dropzone" role="button" tabindex="0" aria-label="交付目論見書PDFを選択またはドロップ">
+    <input id="ni-pdf-input" type="file" accept="application/pdf,.pdf" multiple hidden />
+    <div style="font-weight:700;font-size:0.92rem;">交付目論見書 PDF をドラッグ＆ドロップ、またはクリックして選択</div>
+    <div style="font-size:0.78rem;color:var(--rdl-ink-subtle);margin-top:4px;">
+      最大10ファイル・1ファイル20MBまで（複数ファンド同時読み込み対応／スキャン画像PDFは手入力で補完可能）
+    </div>
+  </div>
+
+  <div class="pdf-actions-row">
+    <button type="button" class="btn-pdf-action" id="ni-pdf-add-manual">＋ 手入力でファンド行を追加</button>
+    <button type="button" class="btn-pdf-action is-primary" id="ni-pdf-apply-fee" disabled>平均コストを積立試算に反映</button>
+    <button type="button" class="btn-pdf-action" id="ni-pdf-apply-reb" disabled>残高をノーセル・リバランスへ反映</button>
+    <span id="ni-pdf-message" style="font-size:0.8rem;color:var(--rdl-ink-muted);" aria-live="polite"></span>
+  </div>
+
+  <div id="ni-pdf-summary" class="grid-3 section-gap" hidden>
+    <div class="kpi">
+      <div class="kpi-label" id="ni-pdf-avg-label">平均実効コスト（年率）</div>
+      <div class="kpi-value" id="ni-pdf-avg-val">—</div>
+      <div class="kpi-sub" id="ni-pdf-avg-sub">読み込みファンドなし</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">高コスト帯（年1.0%以上）件数</div>
+      <div class="kpi-value" id="ni-pdf-high-cnt">0件</div>
+      <div class="kpi-sub" id="ni-pdf-total-bal">合計入力残高 0.0万円</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">年0.10%水準比・20年複利の理論コスト影響</div>
+      <div class="kpi-value" id="ni-pdf-impact-val">—</div>
+      <div class="kpi-sub" id="ni-pdf-impact-sub">年率リターン5.0%仮定・一般的試算値</div>
+    </div>
+  </div>
+
+  <div id="ni-pdf-table-wrap" class="table-scroll section-gap" hidden>
+    <table>
+      <thead>
+        <tr>
+          <th style="min-width:190px;">ファンド名（編集可）</th>
+          <th style="min-width:130px;">資産クラス</th>
+          <th class="num" style="min-width:86px;">信託報酬(%)</th>
+          <th class="num" style="min-width:86px;">総経費率(%)</th>
+          <th class="num" style="min-width:128px;">採用コスト(%)</th>
+          <th class="num" style="min-width:96px;">現在残高(万円)</th>
+          <th style="min-width:110px;">状態 / 操作</th>
+        </tr>
+      </thead>
+      <tbody id="ni-pdf-tbody"></tbody>
+    </table>
+  </div>
+
+  <p class="notice-box" id="ni-pdf-high-note" style="margin-top:12px;">
+    ※アクティブファンド等は運用方針により年1.0%以上となる場合があります。本表示は一般的なコスト水準の目安であり、個別商品の評価・売買推奨ではありません。
+  </p>
+</details>
+
 <div class="tab-bar" role="tablist" aria-label="シミュレーター機能切替">
   <button type="button" class="tab-btn active" role="tab" id="ni-tab-acc" aria-selected="true" aria-controls="ni-panel-acc" data-tab="acc">
     1. 積立・運用試算
@@ -572,6 +639,14 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     formatMan,
     formatYen,
   } from '../lib/calc-nisa-ideco-core.mjs';
+  import {
+    ASSET_CLASSES,
+    HIGH_COST_THRESHOLD_PCT,
+    parseProspectusText,
+    summarizePortfolioCosts,
+    mapAssetTotalsToRebalanceSlots,
+  } from '../lib/parse-prospectus-core.mjs';
+  import { extractTextFromPdfFile } from '../lib/pdf-browser-extract';
 
   const root = document.getElementById('ni-simulator');
   if (root) {
@@ -906,9 +981,11 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       renderCashflowSvg(cf.points);
     }
 
-    root.parentElement?.querySelectorAll('input, select').forEach((el) => {
-      el.addEventListener('input', update);
-      el.addEventListener('change', update);
+    Object.values(tabPanels).forEach((panel) => {
+      panel.querySelectorAll('input, select').forEach((el) => {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
     });
 
     document.querySelectorAll<HTMLButtonElement>('.ni-preset').forEach((btn) => {
@@ -934,5 +1011,415 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     });
 
     update();
+
+    // ---- 目論見書PDF（完全ブラウザ内処理・サーバー送信ゼロ）----
+    interface PdfFundRow {
+      id: string;
+      fundName: string;
+      assetClass: string;
+      trustFeePct: number | null;
+      totalExpenseRatioPct: number | null;
+      balanceMan: number;
+      status: string;
+      statusLabel: string;
+    }
+
+    const MAX_PDF_FILES = 10;
+    const MAX_PDF_BYTES = 20 * 1024 * 1024;
+    let pdfFunds: PdfFundRow[] = [];
+    let pdfSeq = 1;
+
+    const dropzone = document.getElementById('ni-pdf-dropzone') as HTMLElement | null;
+    const pdfInput = document.getElementById('ni-pdf-input') as HTMLInputElement | null;
+    const pdfMsg = document.getElementById('ni-pdf-message') as HTMLElement | null;
+    const pdfSummaryWrap = document.getElementById('ni-pdf-summary') as HTMLElement | null;
+    const pdfTableWrap = document.getElementById('ni-pdf-table-wrap') as HTMLElement | null;
+    const pdfTbody = document.getElementById('ni-pdf-tbody') as HTMLElement | null;
+    const btnAddManual = document.getElementById('ni-pdf-add-manual') as HTMLButtonElement | null;
+    const btnApplyFee = document.getElementById('ni-pdf-apply-fee') as HTMLButtonElement | null;
+    const btnApplyReb = document.getElementById('ni-pdf-apply-reb') as HTMLButtonElement | null;
+
+    function getEffectiveRate(row: PdfFundRow): { value: number | null; basis: string; isHigh: boolean } {
+      const value =
+        row.totalExpenseRatioPct !== null && Number.isFinite(row.totalExpenseRatioPct)
+          ? row.totalExpenseRatioPct
+          : row.trustFeePct !== null && Number.isFinite(row.trustFeePct)
+            ? row.trustFeePct
+            : null;
+      const basis =
+        row.totalExpenseRatioPct !== null && Number.isFinite(row.totalExpenseRatioPct)
+          ? '総経費率'
+          : row.trustFeePct !== null && Number.isFinite(row.trustFeePct)
+            ? '信託報酬'
+            : '未検出';
+      const isHigh = value !== null && value >= HIGH_COST_THRESHOLD_PCT;
+      return { value, basis, isHigh };
+    }
+
+    function setPdfMsg(text: string, isError = false) {
+      if (!pdfMsg) return;
+      pdfMsg.textContent = text;
+      pdfMsg.style.color = isError ? 'var(--rdl-danger)' : 'var(--rdl-ink-muted)';
+    }
+
+    function updatePdfSummaryAndButtons() {
+      const summary = summarizePortfolioCosts(
+        pdfFunds.map((f) => ({
+          assetClass: f.assetClass,
+          trustFeePct: f.trustFeePct,
+          totalExpenseRatioPct: f.totalExpenseRatioPct,
+          balanceYen: Math.max(0, f.balanceMan) * 10000,
+        }))
+      );
+
+      const hasRows = pdfFunds.length > 0;
+      if (pdfSummaryWrap) pdfSummaryWrap.hidden = !hasRows;
+      if (pdfTableWrap) pdfTableWrap.hidden = !hasRows;
+      if (btnApplyFee) btnApplyFee.disabled = summary.averageCostPct === null;
+      if (btnApplyReb) btnApplyReb.disabled = summary.totalBalanceYen <= 0;
+
+      const avgLabel = document.getElementById('ni-pdf-avg-label');
+      const avgVal = document.getElementById('ni-pdf-avg-val');
+      const avgSub = document.getElementById('ni-pdf-avg-sub');
+      const highCnt = document.getElementById('ni-pdf-high-cnt');
+      const totalBal = document.getElementById('ni-pdf-total-bal');
+      const impactVal = document.getElementById('ni-pdf-impact-val');
+      const impactSub = document.getElementById('ni-pdf-impact-sub');
+
+      if (avgLabel) avgLabel.textContent = `平均実効コスト（${summary.averageMethod}）`;
+      if (avgVal) {
+        avgVal.textContent = summary.averageCostPct === null ? '—' : `${summary.averageCostPct.toFixed(3)}%`;
+        avgVal.classList.toggle('cost-high-val', summary.averageCostPct !== null && summary.averageCostPct >= HIGH_COST_THRESHOLD_PCT);
+      }
+      if (avgSub) avgSub.textContent = `登録 ${summary.fundCount}件（コスト判明 ${summary.costKnownCount}件）`;
+      if (highCnt) {
+        highCnt.textContent = `${summary.highCostCount}件`;
+        highCnt.classList.toggle('cost-high-val', summary.highCostCount > 0);
+      }
+      if (totalBal) totalBal.textContent = `合計入力残高 ${formatMan(summary.totalBalanceYen)}`;
+
+      if (impactVal && impactSub) {
+        const imp = summary.compoundImpact20y;
+        if (!imp) {
+          impactVal.textContent = '—';
+          impactSub.textContent = 'コスト入力後に20年試算を表示';
+        } else {
+          const sign = imp.diffYen >= 0 ? '-' : '+';
+          const absYen = Math.abs(imp.diffYen);
+          const absPct = Math.abs(imp.diffPct);
+          impactVal.textContent = `${sign}${absPct.toFixed(1)}%（${formatMan(absYen)}）`;
+          impactVal.classList.toggle('cost-high-val', imp.avgCostPct >= HIGH_COST_THRESHOLD_PCT);
+          impactSub.textContent = `元本${formatMan(imp.principalYen)}・年率5%・20年複利で年0.10%水準と比較`;
+        }
+      }
+    }
+
+    function updateSingleRowCostCell(row: PdfFundRow, tr: HTMLTableRowElement, costTd: HTMLTableCellElement) {
+      const eff = getEffectiveRate(row);
+      tr.classList.toggle('cost-high-row', eff.isHigh);
+      while (costTd.firstChild) costTd.removeChild(costTd.firstChild);
+
+      const valSpan = document.createElement('span');
+      valSpan.className = eff.isHigh ? 'cost-high-val' : 'tabular';
+      valSpan.textContent = eff.value === null ? '未検出' : `${eff.value.toFixed(3)}%`;
+      costTd.appendChild(valSpan);
+
+      const basisSpan = document.createElement('div');
+      basisSpan.style.cssText = 'font-size:0.7rem;color:var(--rdl-ink-subtle);';
+      basisSpan.textContent = eff.basis;
+      costTd.appendChild(basisSpan);
+
+      if (eff.isHigh) {
+        const badge = document.createElement('span');
+        badge.className = 'badge-high-cost';
+        badge.style.marginTop = '3px';
+        badge.textContent = '高コスト帯（年1.0%以上）';
+        costTd.appendChild(badge);
+      }
+    }
+
+    function renderPdfTable() {
+      if (!pdfTbody) return;
+      while (pdfTbody.firstChild) pdfTbody.removeChild(pdfTbody.firstChild);
+
+      pdfFunds.forEach((row) => {
+        const tr = document.createElement('tr');
+        const costTd = document.createElement('td');
+        costTd.className = 'num';
+
+        // ファンド名
+        const nameTd = document.createElement('td');
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'rebalance-input';
+        nameInput.value = row.fundName;
+        nameInput.setAttribute('aria-label', 'ファンド名');
+        nameInput.addEventListener('input', () => {
+          row.fundName = nameInput.value;
+        });
+        nameTd.appendChild(nameInput);
+        tr.appendChild(nameTd);
+
+        // 資産クラス
+        const clsTd = document.createElement('td');
+        const clsSel = document.createElement('select');
+        clsSel.className = 'rebalance-input';
+        clsSel.setAttribute('aria-label', '資産クラス');
+        ASSET_CLASSES.forEach((ac) => {
+          const opt = document.createElement('option');
+          opt.value = ac;
+          opt.textContent = ac;
+          if (ac === row.assetClass) opt.selected = true;
+          clsSel.appendChild(opt);
+        });
+        clsSel.addEventListener('change', () => {
+          row.assetClass = clsSel.value;
+          updatePdfSummaryAndButtons();
+        });
+        clsTd.appendChild(clsSel);
+        tr.appendChild(clsTd);
+
+        // 信託報酬
+        const trustTd = document.createElement('td');
+        trustTd.className = 'num';
+        const trustInput = document.createElement('input');
+        trustInput.type = 'number';
+        trustInput.min = '0';
+        trustInput.max = '5';
+        trustInput.step = '0.001';
+        trustInput.className = 'rebalance-input num-input';
+        trustInput.placeholder = '—';
+        trustInput.value = row.trustFeePct === null ? '' : String(row.trustFeePct);
+        trustInput.setAttribute('aria-label', '信託報酬（年率%）');
+        trustInput.addEventListener('input', () => {
+          const parsed = trustInput.value.trim() === '' ? null : Number(trustInput.value);
+          row.trustFeePct = parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+          updateSingleRowCostCell(row, tr, costTd);
+          updatePdfSummaryAndButtons();
+        });
+        trustTd.appendChild(trustInput);
+        tr.appendChild(trustTd);
+
+        // 総経費率
+        const terTd = document.createElement('td');
+        terTd.className = 'num';
+        const terInput = document.createElement('input');
+        terInput.type = 'number';
+        terInput.min = '0';
+        terInput.max = '5';
+        terInput.step = '0.01';
+        terInput.className = 'rebalance-input num-input';
+        terInput.placeholder = '任意';
+        terInput.value = row.totalExpenseRatioPct === null ? '' : String(row.totalExpenseRatioPct);
+        terInput.setAttribute('aria-label', '総経費率（年率%）');
+        terInput.addEventListener('input', () => {
+          const parsed = terInput.value.trim() === '' ? null : Number(terInput.value);
+          row.totalExpenseRatioPct = parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+          updateSingleRowCostCell(row, tr, costTd);
+          updatePdfSummaryAndButtons();
+        });
+        terTd.appendChild(terInput);
+        tr.appendChild(terTd);
+
+        // 採用コスト
+        updateSingleRowCostCell(row, tr, costTd);
+        tr.appendChild(costTd);
+
+        // 残高（万円）
+        const balTd = document.createElement('td');
+        balTd.className = 'num';
+        const balInput = document.createElement('input');
+        balInput.type = 'number';
+        balInput.min = '0';
+        balInput.step = '10';
+        balInput.className = 'rebalance-input num-input';
+        balInput.value = String(row.balanceMan);
+        balInput.setAttribute('aria-label', '現在残高（万円）');
+        balInput.addEventListener('input', () => {
+          const v = Number(balInput.value);
+          row.balanceMan = Number.isFinite(v) && v >= 0 ? v : 0;
+          updatePdfSummaryAndButtons();
+        });
+        balTd.appendChild(balInput);
+        tr.appendChild(balTd);
+
+        // 状態 / 削除
+        const opTd = document.createElement('td');
+        const stBadge = document.createElement('span');
+        stBadge.className = `badge ${row.status === 'complete' ? 'badge-live' : row.status === 'unreadable' ? 'badge-c' : 'badge-tag'}`;
+        stBadge.textContent = row.statusLabel;
+        opTd.appendChild(stBadge);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-row-del';
+        delBtn.style.marginLeft = '6px';
+        delBtn.textContent = '削除';
+        delBtn.addEventListener('click', () => {
+          pdfFunds = pdfFunds.filter((item) => item.id !== row.id);
+          renderPdfTable();
+          updatePdfSummaryAndButtons();
+        });
+        opTd.appendChild(delBtn);
+        tr.appendChild(opTd);
+
+        pdfTbody.appendChild(tr);
+      });
+
+      updatePdfSummaryAndButtons();
+    }
+
+    async function handlePdfFiles(fileList: FileList | null) {
+      if (!fileList || fileList.length === 0) return;
+      const files = Array.from(fileList);
+      if (pdfFunds.length + files.length > MAX_PDF_FILES) {
+        setPdfMsg(`読み込み上限は最大${MAX_PDF_FILES}ファイルです。不要な行を削除してください。`, true);
+        return;
+      }
+
+      setPdfMsg(`${files.length}件のPDFをブラウザ内で解析中...`);
+      let okCount = 0;
+      let errCount = 0;
+
+      for (const file of files) {
+        if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+          setPdfMsg(`PDF以外のファイルはスキップしました：${file.name}`, true);
+          errCount += 1;
+          continue;
+        }
+        if (file.size > MAX_PDF_BYTES) {
+          setPdfMsg(`20MB超のファイルはスキップしました：${file.name}`, true);
+          errCount += 1;
+          continue;
+        }
+        try {
+          const text = await extractTextFromPdfFile(file);
+          const parsed = parseProspectusText(text, file.name);
+          pdfFunds.push({
+            id: `pdf-${pdfSeq++}`,
+            fundName: parsed.fundName,
+            assetClass: parsed.assetClass,
+            trustFeePct: parsed.trustFeePct,
+            totalExpenseRatioPct: parsed.totalExpenseRatioPct,
+            balanceMan: 0,
+            status: parsed.status,
+            statusLabel: parsed.statusLabel,
+          });
+          okCount += 1;
+        } catch {
+          pdfFunds.push({
+            id: `pdf-${pdfSeq++}`,
+            fundName: file.name.replace(/\.pdf$/i, ''),
+            assetClass: 'バランス・その他',
+            trustFeePct: null,
+            totalExpenseRatioPct: null,
+            balanceMan: 0,
+            status: 'unreadable',
+            statusLabel: 'テキスト抽出不可（手入力可）',
+          });
+          errCount += 1;
+        }
+      }
+
+      if (pdfInput) pdfInput.value = '';
+      renderPdfTable();
+      if (errCount > 0) {
+        setPdfMsg(`${okCount}件解析・${errCount}件は手入力での補完が必要です。`);
+      } else {
+        setPdfMsg(`${okCount}件のPDFを解析しました（PDFデータは破棄済み）。`);
+      }
+    }
+
+    if (dropzone && pdfInput) {
+      dropzone.addEventListener('click', () => pdfInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pdfInput.click();
+        }
+      });
+      pdfInput.addEventListener('change', () => {
+        void handlePdfFiles(pdfInput.files);
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('is-dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        void handlePdfFiles(e.dataTransfer?.files ?? null);
+      });
+    }
+
+    btnAddManual?.addEventListener('click', () => {
+      if (pdfFunds.length >= MAX_PDF_FILES) {
+        setPdfMsg(`登録上限は最大${MAX_PDF_FILES}件です。`, true);
+        return;
+      }
+      pdfFunds.push({
+        id: `manual-${pdfSeq++}`,
+        fundName: `手入力ファンド ${pdfFunds.length + 1}`,
+        assetClass: '海外株式',
+        trustFeePct: null,
+        totalExpenseRatioPct: null,
+        balanceMan: 0,
+        status: 'partial',
+        statusLabel: '手入力',
+      });
+      renderPdfTable();
+      setPdfMsg('手入力行を追加しました。コスト・残高を入力してください。');
+    });
+
+    btnApplyFee?.addEventListener('click', () => {
+      const summary = summarizePortfolioCosts(
+        pdfFunds.map((f) => ({
+          assetClass: f.assetClass,
+          trustFeePct: f.trustFeePct,
+          totalExpenseRatioPct: f.totalExpenseRatioPct,
+          balanceYen: Math.max(0, f.balanceMan) * 10000,
+        }))
+      );
+      if (summary.averageCostPct === null) {
+        setPdfMsg('反映できるコスト数値がありません。', true);
+        return;
+      }
+      $in('ni-fee-pct').value = summary.averageCostPct.toFixed(3);
+      update();
+      setPdfMsg(`平均コスト ${summary.averageCostPct.toFixed(3)}%（${summary.averageMethod}）を積立試算へ反映しました。`);
+    });
+
+    btnApplyReb?.addEventListener('click', () => {
+      const summary = summarizePortfolioCosts(
+        pdfFunds.map((f) => ({
+          assetClass: f.assetClass,
+          trustFeePct: f.trustFeePct,
+          totalExpenseRatioPct: f.totalExpenseRatioPct,
+          balanceYen: Math.max(0, f.balanceMan) * 10000,
+        }))
+      );
+      if (summary.totalBalanceYen <= 0) {
+        setPdfMsg('各ファンドの現在残高（万円）を入力してから反映してください。', true);
+        return;
+      }
+      const slots = mapAssetTotalsToRebalanceSlots(summary.assetClassTotals, 4);
+      const nameInputs = Array.from(document.querySelectorAll<HTMLInputElement>('.ni-reb-name'));
+      const curInputs = Array.from(document.querySelectorAll<HTMLInputElement>('.ni-reb-cur'));
+      for (let i = 0; i < nameInputs.length; i++) {
+        if (slots[i]) {
+          nameInputs[i].value = slots[i].name;
+          curInputs[i].value = String(slots[i].currentYen);
+        } else {
+          curInputs[i].value = '0';
+        }
+      }
+      // タブ2（ノーセル・リバランス）へ切替
+      const rebBtn = document.getElementById('ni-tab-reb') as HTMLButtonElement | null;
+      rebBtn?.click();
+      update();
+      setPdfMsg(`資産クラス別残高（計${formatMan(summary.totalBalanceYen)}）をノーセル・リバランスへ反映しました。`);
+    });
   }
 </script>
