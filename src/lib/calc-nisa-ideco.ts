@@ -97,6 +97,29 @@ export interface ExitStrategyResult {
   isBest: boolean;
 }
 
+export interface DecisionPillars {
+  gain: {
+    title: string;
+    totalTaxBenefitYen: number;
+    nisaTaxSavedYen: number;
+    idecoNetBenefitYen: number;
+    headlineValue: string;
+    subtitle: string;
+    balanceLine: string;
+    burdenLine: string;
+  };
+  risks: {
+    title: string;
+    items: Array<{ key: string; label: string; text: string }>;
+  };
+  actions: {
+    title: string;
+    isBalanced: boolean;
+    count: number;
+    items: string[];
+  };
+}
+
 export {
   NISA_IDECO_DEFAULTS,
   calcRetirementDeduction,

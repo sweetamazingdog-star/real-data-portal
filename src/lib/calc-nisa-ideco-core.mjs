@@ -1295,6 +1295,11 @@ export function calculateIdecoNetTaxBenefit(params) {
  *   pdfSummary?: { averageCostPct?: number | null, highCostCount?: number, compoundImpact20y?: { diffPct?: number | null } | null, impact20yDragPct?: number | null } | null,
  *   nisaGainYen?: number,
  *   cashflow?: { nisaDepletionAge?: number | null, finalNisaBalanceYen?: number, avgMonthlyCashflowAge65to84Yen?: number } | null,
+ *   totalNominalYen?: number,
+ *   totalRealYen?: number,
+ *   inflationPct?: number,
+ *   receiveAge?: number,
+ *   baseAssetsForCostYen?: number,
  *   idecoMonthlyYen?: number,
  *   annualIncomeMan?: number,
  *   netTaxBenefit?: { netTaxBenefitYen?: number } | null,
@@ -1541,6 +1546,136 @@ export function buildObjectiveSummary(params = {}) {
           text: balancedText,
         };
 
+  // 3つの核心（①どれだけ得か／②どんなリスクがあるか／③何を見直すか）
+  const nisaGainVal = Math.max(0, Math.round(Number(params.nisaGainYen ?? 0) || 0));
+  const nisaTaxSavedVal = Math.round(nisaGainVal * taxRules.nisa.capital_gains_tax_rate);
+  const idecoNetBenefitVal = Math.round(Number(params.netTaxBenefit?.netTaxBenefitYen ?? 0) || 0);
+  const totalTaxBenefitYen =
+    accountMode === 'nisa'
+      ? nisaTaxSavedVal
+      : accountMode === 'ideco'
+        ? idecoNetBenefitVal
+        : nisaTaxSavedVal + idecoNetBenefitVal;
+
+  const totalNomYen = Math.max(0, Math.round(Number(params.totalNominalYen ?? 0) || 0));
+  const totalRealYenVal = Math.max(0, Math.round(Number(params.totalRealYen ?? totalNomYen) || 0));
+  const infPctVal = Number(params.inflationPct ?? NISA_IDECO_DEFAULTS.inflationPct) || 0;
+  const recAgeVal = Math.round(Number(params.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge) || NISA_IDECO_DEFAULTS.receiveAge);
+  const idecoMonthlyVal = Math.max(0, Math.round(Number(params.idecoMonthlyYen ?? 0) || 0));
+  const annualIncomeManVal = Math.max(0, Number(params.annualIncomeMan ?? 0) || 0);
+  const tierBurdenYen = Math.max(
+    0,
+    Math.round(Number(params.currentTierSummary?.effectiveMonthlyBurdenYen ?? idecoMonthlyVal) || 0)
+  );
+  const tierDiscountPct = Number(params.currentTierSummary?.effectiveDiscountPct ?? 0) || 0;
+
+  const benefitSign = totalTaxBenefitYen >= 0 ? '+' : '-';
+  const gainSubtitle =
+    accountMode === 'nisa'
+      ? '課税口座（20.315%）比のNISA非課税メリット合計'
+      : accountMode === 'ideco'
+        ? '課税口座比のiDeCo正味トータル税制メリット（入口＋運用中−出口−手数料）'
+        : '課税口座（20.315%）比のNISA＋iDeCoトータル税制メリット合計';
+  const gainBurdenLine =
+    accountMode === 'nisa'
+      ? 'NISAは売却益・分配金が非課税でいつでも引き出し可能です'
+      : idecoMonthlyVal > 0
+        ? `iDeCo実質月額負担：${formatYen(tierBurdenYen)}（約${tierDiscountPct.toFixed(1)}%オフ目安）`
+        : 'iDeCo掛金は現在0円です（掛金を設定すると実質月額負担を試算します）';
+
+  const gainPillar = {
+    title: '1. それで、どれだけ得なのか？',
+    totalTaxBenefitYen,
+    nisaTaxSavedYen: nisaTaxSavedVal,
+    idecoNetBenefitYen: idecoNetBenefitVal,
+    headlineValue: `${benefitSign}${formatMan(Math.abs(totalTaxBenefitYen))}`,
+    subtitle: gainSubtitle,
+    balanceLine: `受取開始時（${recAgeVal}歳）の想定残高：名目 ${formatMan(totalNomYen)} ／ 実質購買力 ${formatMan(totalRealYenVal)}`,
+    burdenLine: gainBurdenLine,
+  };
+
+  // ② どのようなリスクがあるのか？（暴落・インフレ・制度の3大リスク）
+  const drawdownPctVal = Number(severe.portfolioDrawdownPct ?? 0) || 0;
+  const inflationErosionYen = Math.max(0, totalNomYen - totalRealYenVal);
+  const exitCompRef = params.exitComparison ?? null;
+  const overlapTypeRef = String(exitCompRef?.overlapInfo?.type ?? 'no_corp');
+  const hasOverlapRef =
+    overlapTypeRef === 'overlap_10y' ||
+    overlapTypeRef === 'overlap_20y' ||
+    overlapTypeRef === 'same_year';
+  const exitSavingsRef = Math.max(0, Math.round(Number(exitCompRef?.maxSavingsVsWorstYen ?? 0) || 0));
+
+  const systemRiskText =
+    accountMode === 'nisa'
+      ? '元本割れリスクと、取り崩し期の相場下落（順序リスク）により資産寿命が変動する場合があります。'
+      : hasOverlapRef
+        ? '原則60歳まで引き出し不可です。加えて、企業退職金との10年／20年ルール重複により退職所得控除が縮小する可能性があります。'
+        : '原則60歳まで引き出し不可の資金拘束があります（住宅費や教育費などの手元予備費との切り分けが前提です）。';
+
+  const risksPillar = {
+    title: '2. どのようなリスクがあるのか？',
+    items: [
+      {
+        key: 'crash',
+        label: '暴落リスク',
+        text: `大規模ショック（VIX 30超相当）時は想定 -${formatMan(lossYen)}（${drawdownPctVal.toFixed(1)}%）の下落目安です。`,
+      },
+      {
+        key: 'inflation',
+        label: 'インフレ目減りリスク',
+        text: `想定インフレ率（年${infPctVal.toFixed(1)}%）により、名目残高と実質購買力の差は約${formatMan(inflationErosionYen)}ぶん価値が目減りする試算です。`,
+      },
+      {
+        key: 'system',
+        label: '制度・税制リスク',
+        text: systemRiskText,
+      },
+    ],
+  };
+
+  // ③ 何を見直すのか？（優先チェックリスト 1〜3件）
+  const actionCandidates = [];
+  if (effectiveCostPct >= 0.5) {
+    const costBaseYen = Math.max(
+      0,
+      Number(params.baseAssetsForCostYen ?? severe.baseAssetsYen ?? 0) || 1000000
+    );
+    const diffYen20 = Number.isFinite(pdfSummary?.compoundImpact20y?.diffYen)
+      ? Math.max(0, Math.round(Number(pdfSummary.compoundImpact20y.diffYen)))
+      : Math.max(0, Math.round(costBaseYen * (base20 - curr20)));
+    actionCandidates.push(
+      `信託報酬・総経費率（年${effectiveCostPct.toFixed(2)}%）を確認：年0.10%水準との20年複利差は試算上 約${formatMan(diffYen20)}`
+    );
+  }
+  if (accountMode !== 'nisa' && (hasOverlapRef || exitSavingsRef >= 300000)) {
+    actionCandidates.push(
+      `一時金・年金の併用比率や受取時期のずらしを確認（最不利比 ＋${formatMan(exitSavingsRef)}の差）`
+    );
+  }
+  if (accountMode !== 'nisa' && idecoMonthlyVal === 0 && annualIncomeManVal >= 300) {
+    actionCandidates.push('iDeCo の所得控除枠の活用余地を確認（掛金0円→少額拠出で比較）');
+  }
+  if (!hasCushion) {
+    actionCandidates.push(
+      `手元現金（5%〜）や債券クッションの割合を確認：株式100%比での下落抑制効果を比較（現在 現金${norm.cash.toFixed(1)}%・債券+現金${cushionRatioPct.toFixed(1)}%）`
+    );
+  }
+  if (accountMode === 'nisa' && Number.isFinite(params.cashflow?.nisaDepletionAge)) {
+    actionCandidates.push(
+      `NISAの取り崩し月額・定率設定を確認（${Number(params.cashflow.nisaDepletionAge)}歳時点で残高が枯渇見込）`
+    );
+  }
+
+  const isActionsBalanced = actionCandidates.length === 0;
+  const actionsPillar = {
+    title: '3. 何を見直すのか？',
+    isBalanced: isActionsBalanced,
+    count: actionCandidates.length,
+    items: isActionsBalanced
+      ? ['コスト・配分耐性・税制設計のいずれもバランス良好な試算条件です。年1回のリバランスと税制改正の確認だけで十分です。']
+      : actionCandidates.slice(0, 3),
+  };
+
   return {
     accountMode,
     axes,
@@ -1551,5 +1686,10 @@ export function buildObjectiveSummary(params = {}) {
       exit: exitAxis,
     },
     priorityAction,
+    decisionPillars: {
+      gain: gainPillar,
+      risks: risksPillar,
+      actions: actionsPillar,
+    },
   };
 }

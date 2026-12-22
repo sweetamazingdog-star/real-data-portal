@@ -618,3 +618,64 @@ test('calcIdecoContributionDuration computes remaining/total months and statutor
   assert.equal(acc.idecoTotalRemMonths, 4);
   assert.equal(acc.idecoDeductionYears, 30);
 });
+
+test('buildObjectiveSummary decisionPillars calculates gain across modes, 3 risks, and prioritized actions', () => {
+  const alloc = LIFECYCLE_ALLOCATION_PRESETS.age40;
+  const stressSevere = simulateGeopoliticalStress({
+    baseAssetsYen: 5000000,
+    allocation: alloc,
+    scenario: 'severe',
+  });
+  const baseParams = {
+    costRatePct: 0.1,
+    nisaGainYen: 4000000,
+    netTaxBenefit: { netTaxBenefitYen: 1500000 },
+    currentTierSummary: { effectiveMonthlyBurdenYen: 16500, effectiveDiscountPct: 28.3 },
+    totalNominalYen: 20000000,
+    totalRealYen: 13000000,
+    inflationPct: 2.0,
+    receiveAge: 65,
+    idecoMonthlyYen: 23000,
+    annualIncomeMan: 700,
+    allocation: alloc,
+    stressSevere,
+    exitComparison: {
+      bestStrategyId: 'lump_sum',
+      maxSavingsVsWorstYen: 100000,
+      overlapInfo: { type: 'no_corp', label: '企業退職金なし' },
+      strategies: [{ id: 'lump_sum', title: 'パターン1：全額一時金受取', idecoNetYen: 10000000 }],
+    },
+  };
+
+  const nisaRes = buildObjectiveSummary({ ...baseParams, accountMode: 'nisa' });
+  const idecoRes = buildObjectiveSummary({ ...baseParams, accountMode: 'ideco' });
+  const bothRes = buildObjectiveSummary({ ...baseParams, accountMode: 'both' });
+
+  assert.equal(nisaRes.decisionPillars.gain.totalTaxBenefitYen, Math.round(4000000 * 0.20315));
+  assert.equal(idecoRes.decisionPillars.gain.totalTaxBenefitYen, 1500000);
+  assert.equal(
+    bothRes.decisionPillars.gain.totalTaxBenefitYen,
+    nisaRes.decisionPillars.gain.totalTaxBenefitYen + idecoRes.decisionPillars.gain.totalTaxBenefitYen
+  );
+  assert.equal(bothRes.decisionPillars.risks.items.length, 3);
+  assert.equal(nisaRes.decisionPillars.risks.items.length, 3);
+  assert.equal(bothRes.decisionPillars.actions.isBalanced, true);
+  assert.match(bothRes.decisionPillars.actions.items[0], /バランス良好/);
+
+  const flagged = buildObjectiveSummary({
+    ...baseParams,
+    accountMode: 'both',
+    costRatePct: 1.2,
+    idecoMonthlyYen: 0,
+    allocation: { equity: 100, bond: 0, reit: 0, cash: 0 },
+    exitComparison: {
+      bestStrategyId: 'hybrid',
+      maxSavingsVsWorstYen: 500000,
+      overlapInfo: { type: 'overlap_10y', label: '10年ルール重複調整' },
+      strategies: [{ id: 'hybrid', title: 'パターン3：併用', idecoNetYen: 9000000 }],
+    },
+  });
+  assert.equal(flagged.decisionPillars.actions.isBalanced, false);
+  assert.ok(flagged.decisionPillars.actions.items.length >= 1 && flagged.decisionPillars.actions.items.length <= 3);
+  assert.match(flagged.decisionPillars.risks.items[2].text, /10年／20年ルール重複/);
+});

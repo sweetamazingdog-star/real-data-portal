@@ -91,18 +91,6 @@ const initStress = simulateGeopoliticalStress({
   allocation: initAlloc,
   scenario: 'severe',
 });
-const initObjectiveSummary = buildObjectiveSummary({
-  accountMode: 'both',
-  costRatePct: def.trustFeePct,
-  pdfSummary: null,
-  idecoMonthlyYen: def.idecoMonthlyYen,
-  annualIncomeMan: def.annualIncomeYen / 10000,
-  netTaxBenefit: initNetBenefit,
-  currentTierSummary: initIdecoTiers.currentSummary,
-  allocation: initAlloc,
-  stressSevere: initStress,
-  exitComparison: initExit,
-});
 const mkt = marketIndicators.indicators;
 const vixBadgeInfo = classifyVixStatus(mkt.vix.value);
 const vixBadgeClass =
@@ -125,6 +113,26 @@ const initCf = simulateRetirementCashflow({
   annuityYears: def.annuityYears,
   annualPublicPensionYen: def.annualPublicPensionYen,
   publicPensionStartAge: def.publicPensionStartAge,
+});
+const initNisaGainYen = Math.max(0, initAcc.nisaNominalYen - (def.nisaCurrentYen + initAcc.nisaContributedYen));
+const initObjectiveSummary = buildObjectiveSummary({
+  accountMode: 'both',
+  costRatePct: def.trustFeePct,
+  pdfSummary: null,
+  nisaGainYen: initNisaGainYen,
+  cashflow: initCf,
+  totalNominalYen: initAcc.totalNominalYen,
+  totalRealYen: initAcc.totalRealYen,
+  inflationPct: def.inflationPct,
+  receiveAge: initAcc.receiveAge,
+  baseAssetsForCostYen: def.nisaCurrentYen + def.idecoCurrentYen,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  annualIncomeMan: def.annualIncomeYen / 10000,
+  netTaxBenefit: initNetBenefit,
+  currentTierSummary: initIdecoTiers.currentSummary,
+  allocation: initAlloc,
+  stressSevere: initStress,
+  exitComparison: initExit,
 });
 
 const presets = [
@@ -1129,31 +1137,56 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
   </div>
 </section>
 
-<!-- あなたの試算から見えた客観的まとめ（4軸の結論カード） -->
-<section class="card section-gap" id="ni-objective-summary" aria-label="あなたの試算から見えた客観的まとめ">
+<!-- この試算の結論：3つの核心カード -->
+<section class="card section-gap" id="ni-objective-summary" aria-label="この試算の結論">
   <h2 class="card-title">
-    <span>あなたの試算から見えた客観的まとめ</span>
-    <span class="badge badge-tag">4軸チェック</span>
+    <span>この試算の結論：どれだけ得で、何に気をつけ、何を見直すか</span>
+    <span class="badge badge-tag">3つの核心</span>
   </h2>
 
-  <div
-    id="ni-summary-priority"
-    class={`summary-priority-box ${initObjectiveSummary.priorityAction.hasChecks ? 'has-checks' : 'is-balanced'}`}
-  >
-    {initObjectiveSummary.priorityAction.text}
-  </div>
+  <div class="decision-pillars-grid">
+    <article class="decision-card is-gain">
+      <div class="decision-card-head">{initObjectiveSummary.decisionPillars.gain.title}</div>
+      <div
+        id="ni-pillar-gain-val"
+        class={`decision-gain-hero ${initObjectiveSummary.decisionPillars.gain.totalTaxBenefitYen < 0 ? 'is-negative' : ''}`}
+      >
+        {initObjectiveSummary.decisionPillars.gain.headlineValue}
+      </div>
+      <div id="ni-pillar-gain-sub" class="decision-gain-sub">
+        {initObjectiveSummary.decisionPillars.gain.subtitle}
+      </div>
+      <div id="ni-pillar-gain-bal" class="decision-meta-line">
+        {initObjectiveSummary.decisionPillars.gain.balanceLine}
+      </div>
+      <div id="ni-pillar-gain-burden" class="decision-meta-line">
+        {initObjectiveSummary.decisionPillars.gain.burdenLine}
+      </div>
+    </article>
 
-  <div id="ni-summary-grid" class="objective-summary-grid">
-    {initObjectiveSummary.axes.map((item) => (
-      <article class={`objective-card is-${item.status}`}>
-        <div class="objective-card-head">
-          <span class="objective-card-title">{item.title}</span>
-          <span class={`summary-badge-${item.status}`}>{item.badge}</span>
-        </div>
-        <div class="objective-card-headline">{item.headline}</div>
-        <div class="objective-card-detail">{item.detail}</div>
-      </article>
-    ))}
+    <article class="decision-card is-risk">
+      <div class="decision-card-head">{initObjectiveSummary.decisionPillars.risks.title}</div>
+      <ul id="ni-pillar-risks-list" class="decision-list">
+        {initObjectiveSummary.decisionPillars.risks.items.map((r) => (
+          <li>
+            <span class="decision-risk-label">{r.label}</span>
+            <div>{r.text}</div>
+          </li>
+        ))}
+      </ul>
+    </article>
+
+    <article class="decision-card is-action">
+      <div class="decision-card-head">{initObjectiveSummary.decisionPillars.actions.title}</div>
+      <ul
+        id="ni-pillar-actions-list"
+        class={`decision-check-list ${initObjectiveSummary.decisionPillars.actions.isBalanced ? 'is-balanced' : ''}`}
+      >
+        {initObjectiveSummary.decisionPillars.actions.items.map((txt) => (
+          <li>{txt}</li>
+        ))}
+      </ul>
+    </article>
   </div>
 
   <p style="margin:12px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.6;">
@@ -1866,6 +1899,11 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         pdfSummary: latestPdfSummary,
         nisaGainYen,
         cashflow: cf,
+        totalNominalYen: acc.totalNominalYen,
+        totalRealYen: acc.totalRealYen,
+        inflationPct: infPctVal,
+        receiveAge: acc.receiveAge,
+        baseAssetsForCostYen: effNisaBalYen + effIdecoBalYen,
         idecoMonthlyYen: effIdecoMonthlyYen,
         annualIncomeMan: num('ni-income-man', 700),
         netTaxBenefit: net,
@@ -1878,46 +1916,46 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
     function renderObjectiveSummary(params: Parameters<typeof buildObjectiveSummary>[0]) {
       const summary = buildObjectiveSummary(params);
-      const priorityEl = document.getElementById('ni-summary-priority');
-      if (priorityEl) {
-        priorityEl.className = `summary-priority-box ${summary.priorityAction.hasChecks ? 'has-checks' : 'is-balanced'}`;
-        priorityEl.textContent = summary.priorityAction.text;
+      const { gain, risks, actions } = summary.decisionPillars;
+
+      const gainValEl = document.getElementById('ni-pillar-gain-val');
+      if (gainValEl) {
+        gainValEl.textContent = gain.headlineValue;
+        gainValEl.classList.toggle('is-negative', gain.totalTaxBenefitYen < 0);
+      }
+      const gainSubEl = document.getElementById('ni-pillar-gain-sub');
+      if (gainSubEl) gainSubEl.textContent = gain.subtitle;
+      const gainBalEl = document.getElementById('ni-pillar-gain-bal');
+      if (gainBalEl) gainBalEl.textContent = gain.balanceLine;
+      const gainBurdenEl = document.getElementById('ni-pillar-gain-burden');
+      if (gainBurdenEl) gainBurdenEl.textContent = gain.burdenLine;
+
+      const risksList = document.getElementById('ni-pillar-risks-list');
+      if (risksList) {
+        while (risksList.firstChild) risksList.removeChild(risksList.firstChild);
+        risks.items.forEach((r) => {
+          const li = document.createElement('li');
+          const lbl = document.createElement('span');
+          lbl.className = 'decision-risk-label';
+          lbl.textContent = r.label;
+          const body = document.createElement('div');
+          body.textContent = r.text;
+          li.appendChild(lbl);
+          li.appendChild(body);
+          risksList.appendChild(li);
+        });
       }
 
-      const grid = document.getElementById('ni-summary-grid');
-      if (!grid) return;
-      while (grid.firstChild) grid.removeChild(grid.firstChild);
-
-      summary.axes.forEach((item) => {
-        const card = document.createElement('article');
-        card.className = `objective-card is-${item.status}`;
-
-        const head = document.createElement('div');
-        head.className = 'objective-card-head';
-
-        const title = document.createElement('span');
-        title.className = 'objective-card-title';
-        title.textContent = item.title;
-        head.appendChild(title);
-
-        const badge = document.createElement('span');
-        badge.className = `summary-badge-${item.status}`;
-        badge.textContent = item.badge;
-        head.appendChild(badge);
-
-        const headline = document.createElement('div');
-        headline.className = 'objective-card-headline';
-        headline.textContent = item.headline;
-
-        const detail = document.createElement('div');
-        detail.className = 'objective-card-detail';
-        detail.textContent = item.detail;
-
-        card.appendChild(head);
-        card.appendChild(headline);
-        card.appendChild(detail);
-        grid.appendChild(card);
-      });
+      const actionsList = document.getElementById('ni-pillar-actions-list');
+      if (actionsList) {
+        actionsList.className = `decision-check-list ${actions.isBalanced ? 'is-balanced' : ''}`;
+        while (actionsList.firstChild) actionsList.removeChild(actionsList.firstChild);
+        actions.items.forEach((txt) => {
+          const li = document.createElement('li');
+          li.textContent = txt;
+          actionsList.appendChild(li);
+        });
+      }
     }
 
     function renderIdecoTierAndNetBenefit(

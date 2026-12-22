@@ -1681,6 +1681,145 @@ tr:hover td {
   color: var(--rdl-ink);
 }
 
+/* 3-Pillar Decision Cards */
+.decision-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.decision-card {
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  padding: 16px;
+  background: var(--rdl-surface-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.decision-card.is-gain {
+  border-color: #86efac;
+  border-top: 4px solid #15803d;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 68px);
+}
+
+.decision-card.is-risk {
+  border-color: #fcd34d;
+  border-top: 4px solid #b45309;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 68px);
+}
+
+.decision-card.is-action {
+  border-color: #bfdbfe;
+  border-top: 4px solid #1d4ed8;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 68px);
+}
+
+.decision-card-head {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.decision-card.is-gain .decision-card-head {
+  color: #166534;
+}
+
+.decision-card.is-risk .decision-card-head {
+  color: #92400e;
+}
+
+.decision-card.is-action .decision-card-head {
+  color: #1e40af;
+}
+
+.decision-gain-hero {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #15803d;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.decision-gain-hero.is-negative {
+  color: #b91c1c;
+}
+
+.decision-gain-sub {
+  font-size: 0.78rem;
+  color: var(--rdl-ink-muted);
+  line-height: 1.5;
+}
+
+.decision-meta-line {
+  font-size: 0.8rem;
+  color: var(--rdl-ink);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.55;
+}
+
+.decision-list,
+.decision-check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.decision-list li,
+.decision-check-list li {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--rdl-ink);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--rdl-border);
+}
+
+.decision-risk-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #991b1b;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-bottom: 4px;
+}
+
+.decision-check-list li {
+  border-color: #bfdbfe;
+  position: relative;
+  padding-left: 28px;
+}
+
+.decision-check-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-weight: 800;
+  color: #1d4ed8;
+}
+
+.decision-check-list.is-balanced li {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.decision-check-list.is-balanced li::before {
+  color: #15803d;
+}
+
 .btn-pdf-action {
   border: 1px solid var(--rdl-border-strong);
   background: var(--rdl-surface);
@@ -1741,7 +1880,8 @@ tr:hover td {
   .account-card-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid-3 {
+  .grid-3,
+  .decision-pillars-grid {
     grid-template-columns: 1fr;
   }
   .strategy-grid {
