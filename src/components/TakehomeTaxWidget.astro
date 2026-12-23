@@ -1,0 +1,738 @@
+---
+import {
+  TAKEHOME_DEFAULTS,
+  TAKEHOME_RULES,
+  AGE_GROUPS,
+  FAMILY_PRESETS,
+  IDECO_CHIPS_YEN,
+  calculateTakehome,
+  buildTakehomeQuickTable,
+  formatMan,
+  formatYen,
+} from '../lib/calc-takehome';
+
+const def = TAKEHOME_DEFAULTS;
+const initFam = FAMILY_PRESETS[def.familyPreset];
+const initRes = calculateTakehome({
+  annualIncomeYen: def.annualIncomeMan * 10000,
+  ageGroup: def.ageGroup,
+  bonusMonths: def.bonusMonths,
+  hasSpouseDeduction: initFam.hasSpouseDeduction,
+  depGeneral: initFam.depGeneral,
+  depSpecific: initFam.depSpecific,
+  hasChildUnder23: initFam.hasChildUnder23,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  lifeInsuranceDeductionYen: def.lifeInsuranceDeductionYen,
+  housingLoanCreditYen: def.housingLoanCreditYen,
+  specificRelativeSpecialItYen: def.specificRelativeSpecialItYen,
+});
+const initQuick = buildTakehomeQuickTable({
+  ageGroup: def.ageGroup,
+  bonusMonths: def.bonusMonths,
+  hasSpouseDeduction: initFam.hasSpouseDeduction,
+  depGeneral: initFam.depGeneral,
+  depSpecific: initFam.depSpecific,
+  hasChildUnder23: initFam.hasChildUnder23,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+});
+
+const donutR = 72;
+const donutCirc = 2 * Math.PI * donutR;
+const initSegments = [
+  { key: 'takehome', label: '手取り額', val: initRes.takeHomeAnnualYen, color: '#0f766e' },
+  { key: 'health', label: '健康保険', val: initRes.socialInsurance.healthYen, color: '#2563eb' },
+  { key: 'nursing', label: '介護保険', val: initRes.socialInsurance.nursingYen, color: '#3b82f6' },
+  { key: 'pension', label: '厚生年金', val: initRes.socialInsurance.pensionYen, color: '#475569' },
+  { key: 'emp', label: '雇用保険', val: initRes.socialInsurance.employmentYen, color: '#94a3b8' },
+  { key: 'it', label: '所得税', val: initRes.incomeTaxYen, color: '#d97706' },
+  { key: 'rt', label: '住民税', val: initRes.residentTaxYen, color: '#ea580c' },
+];
+let initOff = 0;
+const initDonut = initSegments
+  .filter((s) => s.val > 0 && initRes.annualIncomeYen > 0)
+  .map((s) => {
+    const len = (s.val / initRes.annualIncomeYen) * donutCirc;
+    const seg = { ...s, len, offset: -initOff };
+    initOff += len;
+    return seg;
+  });
+
+const familyList = Object.values(FAMILY_PRESETS);
+---
+
+<section class="card" id="th-simulator">
+  <div class="card-title">
+    <span>年収・家族・iDeCo を入力（リアルタイム自動計算）</span>
+    <span class="badge badge-live">{TAKEHOME_RULES.label}</span>
+  </div>
+
+  <div class="th-input-grid">
+    <!-- 1. 額面年収 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="th-income-man" class="th-input-title">1. 額面年収（万円）</label>
+        <span class="th-income-pill tabular" id="th-income-pill">{def.annualIncomeMan.toLocaleString('ja-JP')}万円</span>
+      </div>
+      <div class="th-income-row">
+        <input id="th-income-man" type="number" min="0" max="50000" step="10" value={def.annualIncomeMan} />
+        <span class="th-unit">万円</span>
+      </div>
+      <input
+        id="th-income-slider"
+        class="th-slider"
+        type="range"
+        min="100"
+        max="2000"
+        step="10"
+        value={def.annualIncomeMan}
+        aria-label="額面年収スライダー（万円）"
+      />
+      <div class="th-slider-marks">
+        <span>100万</span><span>500万</span><span>1,000万</span><span>1,500万</span><span>2,000万</span>
+      </div>
+    </div>
+
+    <!-- 2. 年齢区分 -->
+    <div class="th-input-card">
+      <div class="th-input-title">2. 年齢区分（介護保険判定）</div>
+      <div class="th-seg-group" id="th-age-group" role="group" aria-label="年齢区分">
+        {AGE_GROUPS.map((g) => (
+          <button
+            type="button"
+            class={`th-seg-btn ${g.id === def.ageGroup ? 'active' : ''}`}
+            data-age-group={g.id}
+            aria-pressed={g.id === def.ageGroup ? 'true' : 'false'}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+      <p class="field-hint-line" style="margin:0;">
+        40〜64歳は健康保険に介護保険料（協会けんぽ東京都目安 約0.80%）が自動加算されます。
+      </p>
+    </div>
+
+    <!-- 3. 家族構成プリセット -->
+    <div class="th-input-card">
+      <div class="th-input-title">3. 家族構成プリセット</div>
+      <div class="th-chip-grid" id="th-family-preset" role="group" aria-label="家族構成プリセット">
+        {familyList.map((f) => (
+          <button
+            type="button"
+            class={`th-chip-btn ${f.id === def.familyPreset ? 'active' : ''}`}
+            data-family-preset={f.id}
+            aria-pressed={f.id === def.familyPreset ? 'true' : 'false'}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <p class="field-hint-line" style="margin:0;">
+        配偶者控除（合計所得900万円超で逓減）および一般扶養・所得金額調整控除（850万円超＋子）を自動反映します。
+      </p>
+    </div>
+
+    <!-- 4. iDeCo月額掛金 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="th-ideco-mo-yen" class="th-input-title">4. iDeCo 月額掛金（円）</label>
+        <span class="badge badge-tag">2027年1月上限対応</span>
+      </div>
+      <div class="th-income-row">
+        <input id="th-ideco-mo-yen" type="number" min="0" max="75000" step="1000" value={def.idecoMonthlyYen} />
+        <span class="th-unit">円/月</span>
+      </div>
+      <div class="th-ideco-chips" role="group" aria-label="iDeCo月額クイック選択">
+        {IDECO_CHIPS_YEN.map((yen) => (
+          <button
+            type="button"
+            class={`btn-preset th-ideco-chip ${yen === def.idecoMonthlyYen ? 'active' : ''}`}
+            data-ideco-yen={yen}
+          >
+            {formatYen(yen)}
+          </button>
+        ))}
+      </div>
+      <p class="field-hint-line" id="th-ideco-hint" style="margin:0;">
+        掛金は全額が小規模企業共済等掛金控除となり、所得税・住民税を軽減します（第1号上限75,000円／第2号62,000円）。
+      </p>
+    </div>
+  </div>
+
+  <!-- 詳細設定アコーディオン -->
+  <details class="advanced-settings" id="th-advanced-details">
+    <summary>
+      <span>詳細設定（任意：賞与・生命保険・住宅ローン・扶養人数・特定親族特別控除）</span>
+      <span class="advanced-summary-inline" id="th-adv-summary">賞与0ヶ月・生保0円・住宅ローン0円</span>
+    </summary>
+
+    <div class="controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div class="field">
+        <label for="th-bonus-months">賞与比率（月給のヶ月分）</label>
+        <select id="th-bonus-months">
+          <option value="0" selected>0ヶ月（年俸12分割）</option>
+          <option value="2">2ヶ月分（夏冬計）</option>
+          <option value="3">3ヶ月分（夏冬計）</option>
+          <option value="4">4ヶ月分（夏冬計）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="th-life-ins">生命保険料控除（所得税ベース・円）</label>
+        <input id="th-life-ins" type="number" min="0" max="120000" step="10000" value={def.lifeInsuranceDeductionYen} />
+      </div>
+      <div class="field">
+        <label for="th-housing-loan">住宅ローン控除（年額目安・円）</label>
+        <input id="th-housing-loan" type="number" min="0" max="500000" step="10000" value={def.housingLoanCreditYen} />
+      </div>
+      <div class="field">
+        <label for="th-dep-general">一般扶養人数（16歳以上・19〜22歳除く）</label>
+        <input id="th-dep-general" type="number" min="0" max="6" step="1" value={def.depGeneral} />
+      </div>
+      <div class="field">
+        <label for="th-dep-specific">特定扶養人数（19〜22歳）</label>
+        <input id="th-dep-specific" type="number" min="0" max="4" step="1" value={def.depSpecific} />
+      </div>
+      <div class="field">
+        <label for="th-spec-rel-ded">特定親族特別控除（令和8年創設・19〜22歳）</label>
+        <select id="th-spec-rel-ded">
+          <option value="0" selected>適用なし（0円）</option>
+          <option value="630000">63万円（合計所得85万円以下目安）</option>
+          <option value="450000">45万円（合計所得100万円以下目安）</option>
+          <option value="260000">26万円（合計所得115万円以下目安）</option>
+          <option value="110000">11万円（合計所得123万円以下目安）</option>
+        </select>
+      </div>
+    </div>
+  </details>
+</section>
+
+<div id="th-toast" class="apply-toast" role="status" aria-live="polite" hidden></div>
+
+<!-- 結論ファースト：3本柱カード -->
+<section class="card section-gap" id="th-conclusion" aria-label="試算結果サマリー">
+  <h2 class="card-title">
+    <span>計算結果：3つの核心（リアルタイム自動試算）</span>
+    <span class="badge badge-tag" id="th-basic-ded-badge">基礎控除：所得税 {Math.round(initRes.basicDeductionItYen / 10000)}万 ／ 住民税 {Math.round(initRes.basicDeductionRtYen / 10000)}万</span>
+  </h2>
+
+  <div class="th-pillars-grid">
+    <article class="th-pillar is-takehome">
+      <div class="th-pillar-label">1. 年間手取り額</div>
+      <div class="th-pillar-val tabular" id="th-kpi-takehome">{formatYen(initRes.takeHomeAnnualYen)}</div>
+      <div class="th-pillar-sub" id="th-kpi-monthly">月換算 {formatYen(initRes.takeHomeMonthlyYen)}（手取り率 {initRes.takeHomeRatePct.toFixed(1)}%）</div>
+      <div class="th-pillar-meta" id="th-kpi-bonus">賞与0ヶ月（年俸12分割）換算</div>
+    </article>
+
+    <article class="th-pillar is-furusato">
+      <div class="th-pillar-label">2. ふるさと納税 上限目安</div>
+      <div class="th-pillar-val tabular" id="th-kpi-furusato">{formatYen(initRes.furusatoLimitYen)}</div>
+      <div class="th-pillar-sub" id="th-kpi-furusato-sub">自己負担2,000円・iDeCo反映後（1,000円未満切捨て）</div>
+      <div class="th-pillar-meta" id="th-kpi-furusato-rate">返礼品3割相当の目安：{formatYen(Math.round(initRes.furusatoLimitYen * 0.3))}</div>
+    </article>
+
+    <article class="th-pillar is-ideco">
+      <div class="th-pillar-label">3. iDeCo・控除の年間節税効果</div>
+      <div class="th-pillar-val tabular" id="th-kpi-ideco-saving">{formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}</div>
+      <div class="th-pillar-sub" id="th-kpi-ideco-sub">
+        {initRes.idecoComparison.isGuidePreview
+          ? `【試算ガイド】月23,000円なら年間約${formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}節税`
+          : `所得税 ${formatYen(initRes.idecoComparison.idecoIncomeTaxSavingYen)} ＋ 住民税 ${formatYen(initRes.idecoComparison.idecoResidentTaxSavingYen)} 軽減`}
+      </div>
+      <div class="th-pillar-meta" id="th-kpi-ideco-net">
+        ふるさと納税影響差引後の年間純効果：+{formatYen(initRes.idecoComparison.netCombinedBenefitYen)}
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 内訳ビジュアル（ドーナツSVG＋テーブル） -->
+<section class="card section-gap" id="th-breakdown-section">
+  <h2 class="card-title">
+    <span>手取り・社会保険料・税金の年間内訳</span>
+    <span class="badge badge-tag">協会けんぽ（東京都目安）</span>
+  </h2>
+
+  <div class="th-breakdown-layout">
+    <div class="donut-svg-wrap">
+      <svg id="th-donut-svg" viewBox="0 0 200 200" role="img" aria-label="額面年収の内訳ドーナツグラフ">
+        <circle cx="100" cy="100" r={donutR} fill="none" stroke="#e2e8f0" stroke-width="26" />
+        <g transform="rotate(-90 100 100)">
+          {initDonut.map((seg) => (
+            <circle
+              cx="100"
+              cy="100"
+              r={donutR}
+              fill="none"
+              stroke={seg.color}
+              stroke-width="26"
+              stroke-dasharray={`${seg.len.toFixed(2)} ${donutCirc.toFixed(2)}`}
+              stroke-dashoffset={seg.offset.toFixed(2)}
+            />
+          ))}
+        </g>
+        <text x="100" y="95" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">
+          手取り率 {initRes.takeHomeRatePct.toFixed(1)}%
+        </text>
+        <text x="100" y="116" text-anchor="middle" font-size="11" fill="#64748b">
+          {formatMan(initRes.takeHomeAnnualYen)}
+        </text>
+      </svg>
+    </div>
+
+    <div class="table-scroll" style="flex:1;">
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th class="num">年額（目安）</th>
+            <th class="num">月換算</th>
+            <th class="num">額面比</th>
+          </tr>
+        </thead>
+        <tbody id="th-breakdown-tbody">
+          {initSegments.map((s) => {
+            const pct = initRes.annualIncomeYen > 0 ? ((s.val / initRes.annualIncomeYen) * 100).toFixed(1) : '0.0';
+            return (
+              <tr>
+                <td><span class="svg-swatch" style={`background:${s.color};margin-right:6px;`}></span>{s.label}</td>
+                <td class="num"><strong>{formatYen(s.val)}</strong></td>
+                <td class="num">{formatYen(Math.round(s.val / 12))}</td>
+                <td class="num">{pct}%</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p style="margin:10px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+    ※社会保険料は会社員・協会けんぽ（東京都）の標準目安（健康保険4.955%・介護保険0.80%［40〜64歳］・厚生年金9.15%・雇用保険0.55%）で算出しています。
+    都道府県や加入している健康保険組合により料率が若干異なります。
+  </p>
+</section>
+
+<!-- キラー比較：iDeCo × ふるさと納税 同時最適化 -->
+<section class="card section-gap" id="th-ideco-furusato-panel">
+  <h2 class="card-title">
+    <span>iDeCo × ふるさと納税 どっちがお得？同時最適化比較</span>
+    <span class="badge badge-live" id="th-cmp-badge">
+      {initRes.idecoComparison.isGuidePreview ? '月23,000円 拠出時の試算例' : `月${formatYen(initRes.idecoComparison.comparedIdecoMonthlyYen)} 拠出時`}
+    </span>
+  </h2>
+
+  <div class="th-cmp-grid">
+    <div class="th-cmp-card is-plus">
+      <div class="th-cmp-label">① iDeCoによる年間節税額（プラス）</div>
+      <div class="th-cmp-val tabular" id="th-cmp-ideco-save">+{formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}</div>
+      <div class="th-cmp-sub" id="th-cmp-ideco-detail">
+        所得税 {formatYen(initRes.idecoComparison.idecoIncomeTaxSavingYen)} ＋ 住民税 {formatYen(initRes.idecoComparison.idecoResidentTaxSavingYen)}
+      </div>
+    </div>
+
+    <div class="th-cmp-card is-minus">
+      <div class="th-cmp-label">② ふるさと納税上限の減少分（返礼品3割換算）</div>
+      <div class="th-cmp-val tabular" id="th-cmp-furusato-impact">-{formatYen(initRes.idecoComparison.furusatoGiftImpactYen)}</div>
+      <div class="th-cmp-sub" id="th-cmp-furusato-detail">
+        上限 {formatYen(initRes.idecoComparison.furusatoLimitBeforeYen)} → {formatYen(initRes.idecoComparison.furusatoLimitAfterYen)}（差額 -{formatYen(initRes.idecoComparison.furusatoLimitDropYen)}）
+      </div>
+    </div>
+  </div>
+
+  <div class="net-benefit-total" id="th-cmp-total-wrap">
+    <div>
+      <div class="net-benefit-total-label">差し引き「トータル年間お得額」（① − ②）</div>
+      <div class="net-benefit-total-sub" id="th-cmp-total-sub">
+        iDeCo節税 +{formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)} − 返礼品相当減 -{formatYen(initRes.idecoComparison.furusatoGiftImpactYen)}
+      </div>
+    </div>
+    <span class="net-benefit-total-val tabular" id="th-cmp-net-val">
+      +{formatYen(initRes.idecoComparison.netCombinedBenefitYen)}
+    </span>
+  </div>
+  <p style="margin:8px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+    ※iDeCoの掛金は課税所得を減らすためふるさと納税上限は下がりますが、所得税・住民税の直接軽減額（①）が返礼品相当の減少分（②）を大きく上回るのが一般的な構造です。
+  </p>
+</section>
+
+<!-- 年収別 手取り＆ふるさと納税 早見表（300万〜1,500万円） -->
+<section class="card section-gap" id="th-quick-table-section">
+  <h2 class="card-title">
+    <span>年収別 手取り＆ふるさと納税 早見表（300万〜1,500万円）</span>
+    <span class="badge badge-tag">行をクリックで即反映</span>
+  </h2>
+  <p style="margin:0 0 10px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+    現在の年齢区分・家族構成・iDeCo設定・詳細設定を反映した早見表です。各年収ボタンをクリックするとフォームへ即反映されます。
+  </p>
+
+  <div class="table-scroll">
+    <table class="th-quick-table" id="th-quick-table">
+      <thead>
+        <tr>
+          <th style="min-width:110px;">額面年収</th>
+          <th class="num">年間手取り</th>
+          <th class="num">月換算</th>
+          <th class="num">手取り率</th>
+          <th class="num">社会保険料</th>
+          <th class="num">税合計</th>
+          <th class="num">ふるさと納税上限</th>
+        </tr>
+      </thead>
+      <tbody id="th-quick-tbody">
+        {initQuick.map((row) => (
+          <tr class={row.incomeMan === def.annualIncomeMan ? 'is-current-tier' : ''}>
+            <td>
+              <button type="button" class="th-quick-btn" data-income-man={row.incomeMan}>
+                {row.incomeMan.toLocaleString('ja-JP')}万円
+              </button>
+            </td>
+            <td class="num"><strong>{formatMan(row.takeHomeAnnualYen)}</strong></td>
+            <td class="num">{formatMan(row.takeHomeMonthlyYen)}</td>
+            <td class="num">{row.takeHomeRatePct.toFixed(1)}%</td>
+            <td class="num">{formatMan(row.socialInsuranceYen)}</td>
+            <td class="num">{formatMan(row.totalTaxYen)}</td>
+            <td class="num"><strong>{formatYen(row.furusatoLimitYen)}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 他ツールへの相互導線 -->
+<section class="grid-2 section-gap" id="th-cross-links">
+  <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+    <span class="badge badge-live">Tool #2 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1.02rem;">浮いた手取り・節税額をNISA・iDeCoで運用すると将来いくらになる？</h3>
+    <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+      現在の年収・iDeCo掛金をそのまま引き継いで、長期複利・再投資効果・出口税制まで一気通貫で試算できます。
+    </p>
+    <a id="th-link-tool2" href={`/tools/nisa-ideco-exit/?income=${def.annualIncomeMan}&ideco=${def.idecoMonthlyYen}`} class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">
+      NISA・iDeCoシミュレーターへ引き継ぐ →
+    </a>
+  </article>
+
+  <article class="card" style="border-top:4px solid var(--rdl-primary);">
+    <span class="badge badge-tag">Tool #1 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1.02rem;">同じ手取りでも住む街で可処分所得はこんなに違う（100自治体比較）</h3>
+    <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+      税・社保を引いたあとの「住居費・物価」まで差し引いた実質可処分余力を、全国主要100自治体で比較できます。
+    </p>
+    <a href="/" class="cta-btn" style="margin-top:0;">
+      2自治体比較診断を開く →
+    </a>
+  </article>
+</section>
+
+<script>
+  import {
+    TAKEHOME_DEFAULTS,
+    FAMILY_PRESETS,
+    calculateTakehome,
+    buildTakehomeQuickTable,
+    formatMan,
+    formatYen,
+    type AgeGroupId,
+    type FamilyPresetId,
+  } from '../lib/calc-takehome';
+
+  const root = document.getElementById('th-simulator');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const $in = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+
+    let ageGroup: AgeGroupId = TAKEHOME_DEFAULTS.ageGroup as AgeGroupId;
+    let familyPreset: FamilyPresetId = TAKEHOME_DEFAULTS.familyPreset as FamilyPresetId;
+
+    function num(id: string, fallback: number): number {
+      const el = $in(id);
+      if (!el) return fallback;
+      const v = Number(el.value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function readBaseInput() {
+      const incomeMan = Math.max(0, Math.min(50000, num('th-income-man', 500)));
+      const bonusMonths = Math.max(0, Number($sel('th-bonus-months')?.value) || 0);
+      const lifeIns = Math.max(0, Math.min(120000, num('th-life-ins', 0)));
+      const housingLoan = Math.max(0, Math.min(500000, num('th-housing-loan', 0)));
+      const depGeneral = Math.max(0, Math.round(num('th-dep-general', 0)));
+      const depSpecific = Math.max(0, Math.round(num('th-dep-specific', 0)));
+      const specRelIt = Math.max(0, Number($sel('th-spec-rel-ded')?.value) || 0);
+      const fam = FAMILY_PRESETS[familyPreset];
+      const idecoMonthlyYen = Math.max(0, num('th-ideco-mo-yen', 0));
+
+      return {
+        incomeMan,
+        annualIncomeYen: Math.round(incomeMan * 10000),
+        ageGroup,
+        bonusMonths,
+        hasSpouseDeduction: fam.hasSpouseDeduction,
+        depGeneral,
+        depSpecific,
+        hasChildUnder23: fam.hasChildUnder23 || depGeneral > 0 || depSpecific > 0,
+        specificRelativeSpecialItYen: specRelIt,
+        lifeInsuranceDeductionYen: lifeIns,
+        housingLoanCreditYen: housingLoan,
+        idecoMonthlyYen,
+      };
+    }
+
+    function renderDonut(segments: Array<{ val: number; color: string }>, gross: number, ratePct: number, takeHomeYen: number) {
+      const svg = document.getElementById('th-donut-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const r = 72;
+      const circ = 2 * Math.PI * r;
+      svg.appendChild(make('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 26 }));
+      if (gross > 0) {
+        const g = make('g', { transform: 'rotate(-90 100 100)' });
+        let off = 0;
+        segments.forEach((s) => {
+          if (s.val <= 0) return;
+          const len = (s.val / gross) * circ;
+          g.appendChild(
+            make('circle', {
+              cx: 100,
+              cy: 100,
+              r,
+              fill: 'none',
+              stroke: s.color,
+              'stroke-width': 26,
+              'stroke-dasharray': `${len.toFixed(2)} ${circ.toFixed(2)}`,
+              'stroke-dashoffset': (-off).toFixed(2),
+            })
+          );
+          off += len;
+        });
+        svg.appendChild(g);
+      }
+      const t1 = make('text', { x: 100, y: 95, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: '#0f172a' });
+      t1.textContent = `手取り率 ${ratePct.toFixed(1)}%`;
+      svg.appendChild(t1);
+      const t2 = make('text', { x: 100, y: 116, 'text-anchor': 'middle', 'font-size': 11, fill: '#64748b' });
+      t2.textContent = formatMan(takeHomeYen);
+      svg.appendChild(t2);
+    }
+
+    function showToast(msg: string) {
+      const el = document.getElementById('th-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = false;
+    }
+
+    function update() {
+      const inp = readBaseInput();
+      const res = calculateTakehome(inp);
+
+      // Sync UI buttons & labels
+      $('th-income-pill').textContent = `${inp.incomeMan.toLocaleString('ja-JP')}万円`;
+      const sliderVal = Math.max(100, Math.min(2000, inp.incomeMan));
+      $in('th-income-slider').value = String(sliderVal);
+
+      document.querySelectorAll<HTMLButtonElement>('#th-age-group .th-seg-btn').forEach((b) => {
+        const active = b.dataset.ageGroup === ageGroup;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('#th-family-preset .th-chip-btn').forEach((b) => {
+        const active = b.dataset.familyPreset === familyPreset;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('.th-ideco-chip').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.idecoYen) === Math.round(inp.idecoMonthlyYen));
+      });
+
+      const idecoHint = $('th-ideco-hint');
+      if (res.idecoCapExceeded) {
+        idecoHint.textContent = '※2027年1月改正の最大上限（第1号75,000円）を超えているため、試算上は月額75,000円上限で計算しています。';
+        idecoHint.style.color = 'var(--rdl-danger)';
+      } else {
+        idecoHint.textContent = '掛金は全額が小規模企業共済等掛金控除となり、所得税・住民税を軽減します（第1号上限75,000円／第2号62,000円）。';
+        idecoHint.style.color = '';
+      }
+
+      $('th-adv-summary').textContent = `賞与${inp.bonusMonths}ヶ月・生保${Math.round(inp.lifeInsuranceDeductionYen / 10000)}万・住宅ローン${Math.round(inp.housingLoanCreditYen / 10000)}万`;
+
+      // 3-pillar conclusions
+      $('th-basic-ded-badge').textContent = `基礎控除：所得税 ${Math.round(res.basicDeductionItYen / 10000)}万 ／ 住民税 ${Math.round(res.basicDeductionRtYen / 10000)}万`;
+      $('th-kpi-takehome').textContent = formatYen(res.takeHomeAnnualYen);
+      $('th-kpi-monthly').textContent = `月換算 ${formatYen(res.takeHomeMonthlyYen)}（手取り率 ${res.takeHomeRatePct.toFixed(1)}%）`;
+      $('th-kpi-bonus').textContent =
+        inp.bonusMonths > 0
+          ? `月給手取り目安 ${formatYen(res.monthlySalaryExBonusYen)} ／ 賞与計 ${formatYen(res.bonusTakeHomeTotalYen)}`
+          : '賞与0ヶ月（年俸12分割）換算';
+
+      $('th-kpi-furusato').textContent = formatYen(res.furusatoLimitYen);
+      $('th-kpi-furusato-sub').textContent = '自己負担2,000円・iDeCo反映後（1,000円未満切捨て）';
+      $('th-kpi-furusato-rate').textContent = `返礼品3割相当の目安：${formatYen(Math.round(res.furusatoLimitYen * 0.3))}`;
+
+      const cmp = res.idecoComparison;
+      $('th-kpi-ideco-saving').textContent = formatYen(cmp.idecoTaxSavingAnnualYen);
+      $('th-kpi-ideco-sub').textContent = cmp.isGuidePreview
+        ? `【試算ガイド】月23,000円なら年間約${formatYen(cmp.idecoTaxSavingAnnualYen)}節税`
+        : `所得税 ${formatYen(cmp.idecoIncomeTaxSavingYen)} ＋ 住民税 ${formatYen(cmp.idecoResidentTaxSavingYen)} 軽減`;
+      $('th-kpi-ideco-net').textContent = `ふるさと納税影響差引後の年間純効果：${cmp.netCombinedBenefitYen >= 0 ? '+' : '-'}${formatYen(Math.abs(cmp.netCombinedBenefitYen))}`;
+
+      // Breakdown donut & table
+      const segs = [
+        { label: '手取り額', val: res.takeHomeAnnualYen, color: '#0f766e' },
+        { label: '健康保険', val: res.socialInsurance.healthYen, color: '#2563eb' },
+        { label: '介護保険', val: res.socialInsurance.nursingYen, color: '#3b82f6' },
+        { label: '厚生年金', val: res.socialInsurance.pensionYen, color: '#475569' },
+        { label: '雇用保険', val: res.socialInsurance.employmentYen, color: '#94a3b8' },
+        { label: '所得税', val: res.incomeTaxYen, color: '#d97706' },
+        { label: '住民税', val: res.residentTaxYen, color: '#ea580c' },
+      ];
+      renderDonut(segs, res.annualIncomeYen, res.takeHomeRatePct, res.takeHomeAnnualYen);
+
+      const tbody = $('th-breakdown-tbody');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      segs.forEach((s) => {
+        const tr = document.createElement('tr');
+        const td0 = document.createElement('td');
+        const sw = document.createElement('span');
+        sw.className = 'svg-swatch';
+        sw.style.background = s.color;
+        sw.style.marginRight = '6px';
+        td0.appendChild(sw);
+        td0.appendChild(document.createTextNode(s.label));
+        tr.appendChild(td0);
+
+        const td1 = document.createElement('td');
+        td1.className = 'num';
+        const st = document.createElement('strong');
+        st.textContent = formatYen(s.val);
+        td1.appendChild(st);
+        tr.appendChild(td1);
+
+        const td2 = document.createElement('td');
+        td2.className = 'num';
+        td2.textContent = formatYen(Math.round(s.val / 12));
+        tr.appendChild(td2);
+
+        const td3 = document.createElement('td');
+        td3.className = 'num';
+        td3.textContent = res.annualIncomeYen > 0 ? `${((s.val / res.annualIncomeYen) * 100).toFixed(1)}%` : '0.0%';
+        tr.appendChild(td3);
+        tbody.appendChild(tr);
+      });
+
+      // iDeCo x Furusato panel
+      $('th-cmp-badge').textContent = cmp.isGuidePreview
+        ? '月23,000円 拠出時の試算例'
+        : `月${formatYen(cmp.comparedIdecoMonthlyYen)} 拠出時`;
+      $('th-cmp-ideco-save').textContent = `+${formatYen(cmp.idecoTaxSavingAnnualYen)}`;
+      $('th-cmp-ideco-detail').textContent = `所得税 ${formatYen(cmp.idecoIncomeTaxSavingYen)} ＋ 住民税 ${formatYen(cmp.idecoResidentTaxSavingYen)}`;
+      $('th-cmp-furusato-impact').textContent = `-${formatYen(cmp.furusatoGiftImpactYen)}`;
+      $('th-cmp-furusato-detail').textContent = `上限 ${formatYen(cmp.furusatoLimitBeforeYen)} → ${formatYen(cmp.furusatoLimitAfterYen)}（差額 -${formatYen(cmp.furusatoLimitDropYen)}）`;
+      $('th-cmp-total-sub').textContent = `iDeCo節税 +${formatYen(cmp.idecoTaxSavingAnnualYen)} − 返礼品相当減 -${formatYen(cmp.furusatoGiftImpactYen)}`;
+      $('th-cmp-net-val').textContent = `${cmp.netCombinedBenefitYen >= 0 ? '+' : '-'}${formatYen(Math.abs(cmp.netCombinedBenefitYen))}`;
+      $('th-cmp-total-wrap').classList.toggle('is-negative', cmp.netCombinedBenefitYen < 0);
+
+      // Quick table
+      const qt = buildTakehomeQuickTable(inp);
+      const qTbody = $('th-quick-tbody');
+      while (qTbody.firstChild) qTbody.removeChild(qTbody.firstChild);
+      qt.forEach((row) => {
+        const tr = document.createElement('tr');
+        if (Math.round(inp.incomeMan) === row.incomeMan) tr.className = 'is-current-tier';
+
+        const td0 = document.createElement('td');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'th-quick-btn';
+        btn.dataset.incomeMan = String(row.incomeMan);
+        btn.textContent = `${row.incomeMan.toLocaleString('ja-JP')}万円`;
+        btn.addEventListener('click', () => {
+          $in('th-income-man').value = String(row.incomeMan);
+          $in('th-income-slider').value = String(Math.min(2000, row.incomeMan));
+          update();
+          showToast(`年収 ${row.incomeMan.toLocaleString('ja-JP')}万円を反映しました。`);
+          document.getElementById('th-conclusion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        td0.appendChild(btn);
+        tr.appendChild(td0);
+
+        const cells: Array<[string, boolean]> = [
+          [formatMan(row.takeHomeAnnualYen), true],
+          [formatMan(row.takeHomeMonthlyYen), false],
+          [`${row.takeHomeRatePct.toFixed(1)}%`, false],
+          [formatMan(row.socialInsuranceYen), false],
+          [formatMan(row.totalTaxYen), false],
+          [formatYen(row.furusatoLimitYen), true],
+        ];
+        cells.forEach(([text, bold]) => {
+          const td = document.createElement('td');
+          td.className = 'num';
+          if (bold) {
+            const st = document.createElement('strong');
+            st.textContent = text;
+            td.appendChild(st);
+          } else {
+            td.textContent = text;
+          }
+          tr.appendChild(td);
+        });
+        qTbody.appendChild(tr);
+      });
+
+      // Cross-link to Tool #2 with query params
+      const link2 = document.getElementById('th-link-tool2') as HTMLAnchorElement | null;
+      if (link2) {
+        link2.href = `/tools/nisa-ideco-exit/?income=${Math.round(inp.incomeMan)}&ideco=${res.idecoMonthlyYen}`;
+      }
+    }
+
+    // Bind events
+    document.getElementById('th-income-man')?.addEventListener('input', () => {
+      update();
+    });
+    document.getElementById('th-income-slider')?.addEventListener('input', () => {
+      $in('th-income-man').value = $in('th-income-slider').value;
+      update();
+    });
+    document.querySelectorAll<HTMLButtonElement>('#th-age-group .th-seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.ageGroup;
+        ageGroup = g === '40_64' || g === '65_plus' ? g : 'under_40';
+        update();
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('#th-family-preset .th-chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.familyPreset;
+        if (f && Object.prototype.hasOwnProperty.call(FAMILY_PRESETS, f)) {
+          familyPreset = f as FamilyPresetId;
+          const prof = FAMILY_PRESETS[familyPreset];
+          $in('th-dep-general').value = String(prof.depGeneral);
+          $in('th-dep-specific').value = String(prof.depSpecific);
+        }
+        update();
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('.th-ideco-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('th-ideco-mo-yen').value = btn.dataset.idecoYen ?? '0';
+        update();
+      });
+    });
+    ['th-ideco-mo-yen', 'th-bonus-months', 'th-life-ins', 'th-housing-loan', 'th-dep-general', 'th-dep-specific', 'th-spec-rel-ded'].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', update);
+      el?.addEventListener('change', update);
+    });
+
+    update();
+  }
+</script>

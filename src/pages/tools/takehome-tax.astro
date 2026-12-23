@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TakehomeTaxWidget from '../../components/TakehomeTaxWidget.astro';
+import ContextualCta from '../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { taxRules, TAKEHOME_RULES } from '../../lib/calc-takehome';
+
+const title = `年収→手取り・社会保険・ふるさと納税上限 一発シミュレーター（令和8年12月改正対応）｜${SITE_CONFIG.name}`;
+const description =
+  '令和8年（2026年）12月1日施行の所得税基礎控除（最大104万円）・給与所得控除（最低74万円）に完全対応。額面年収から手取り額・社会保険料（40歳介護保険含む）・所得税・住民税・ふるさと納税上限目安・iDeCo併用時の純メリットを一発試算できます。';
+
+const faqs = [
+  {
+    q: '令和8年（2026年）12月施行の税制改正で何が変わりましたか？',
+    a: '所得税の基礎控除が合計所得金額に応じて最大104万円（489万円以下）へ引き上げられ、給与所得控除の最低保障額も65万円から74万円へ拡充されました。これにより、いわゆる「年収の壁」周辺を含め、中低所得層の所得税負担が軽減される構造へ変更されています。',
+  },
+  {
+    q: '所得税と住民税で「基礎控除」の金額が異なるのはなぜですか？',
+    a: '国税である所得税と地方税である住民税は別の法令で基礎控除額が定められているためです。令和8年改正後の所得税基礎控除は合計所得に応じて104万円・67万円・62万円等の7段階ですが、住民税の基礎控除は合計所得2,400万円以下で43万円と分離して計算されます。',
+  },
+  {
+    q: 'iDeCoを始めるとふるさと納税の上限は下がりますか？損になりませんか？',
+    a: 'iDeCoの掛金は全額が所得控除となり住民税所得割が下がるため、ふるさと納税の自己負担2,000円上限額は少し下がります。ただし、iDeCoによる所得税・住民税の直接軽減額（通常15%〜30%超）は、ふるさと納税の返礼品相当（上限減少分の約3割）の減少を大きく上回るため、多くのケースで差し引きプラスとなります。',
+  },
+  {
+    q: '住宅ローン控除とふるさと納税を併用するときの注意点は？',
+    a: 'ワンストップ特例を使うと全額が住民税から控除されるため、住宅ローン控除を所得税で引ききれず住民税へ繰り越している場合でも影響を抑えやすい傾向があります。確定申告を行う場合は、先に所得税からふるさと納税の寄附金控除が差し引かれるため、控除余力のバランス確認が重要です。',
+  },
+  {
+    q: '40歳になると手取りが減るのはなぜですか？',
+    a: '満40歳到達月（誕生日の前日が属する月）から64歳まで、健康保険料に加えて介護保険料（協会けんぽ東京都目安で労使折半後 約0.80%）の徴収が自動的に開始されるためです。65歳以降は給与からの天引きではなく、原則として年金等から別途納付する仕組みへ移行します。',
+  },
+];
+
+const canonicalUrl = `${SITE_CONFIG.url}/tools/takehome-tax/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'ツール一覧', item: `${SITE_CONFIG.url}/tools/` },
+      { '@type': 'ListItem', position: 3, name: '手取り・社会保険・ふるさと納税上限シミュレーター', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '年収→手取り・社会保険・ふるさと納税上限 一発シミュレーター',
+    url: canonicalUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    isAccessibleForFree: true,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    creator: { '@type': 'Organization', name: SITE_CONFIG.fullTitle },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/tools/takehome-tax/" structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/tools/">ツール一覧</a><span>/</span>
+    <span>手取り・社会保険・ふるさと納税上限シミュレーター</span>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-kicker">完全無料・登録不要・{TAKEHOME_RULES.label}</span>
+    <h1>年収→手取り・社会保険・<br />ふるさと納税上限 一発シミュレーター</h1>
+    <p>
+      額面年収・年齢区分・家族構成・iDeCo月額を入力するだけで、令和8年12月施行の最新税制改正を反映した
+      「年間手取り額」「社会保険料・税の内訳」「ふるさと納税2,000円上限」「iDeCo併用時の純メリット」を瞬時に算出します。
+    </p>
+  </section>
+
+  <TakehomeTaxWidget />
+
+  <ContextualCta
+    categories={['fp_consultation', 'securities_account']}
+    heading="手取り最適化・資産運用・家計見直しに役立つ外部サービス"
+  />
+
+  <section class="card section-gap">
+    <h2 class="card-title">計算前提・令和8年12月1日施行 税制改正ポイント</h2>
+    <div class="grid-2">
+      <div class="kpi">
+        <div class="kpi-label">所得税 基礎控除・給与所得控除（最新改正）</div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;color:var(--rdl-ink-muted);display:flex;flex-direction:column;gap:4px;">
+          <li>合計所得489万円以下：基礎控除 <strong>104万円</strong>（本則62万＋特例42万）</li>
+          <li>489万円超〜655万円以下：基礎控除 <strong>67万円</strong>（本則62万＋特例5万）</li>
+          <li>655万円超〜2,350万円以下：基礎控除 <strong>62万円</strong>（以後段階縮小〜0円）</li>
+          <li>給与所得控除：最低保障 <strong>74万円</strong>（収入190万円以下）〜上限195万円</li>
+          <li>特定親族特別控除（19〜22歳・合計所得62万超〜123万以下）：最大63万円</li>
+        </ul>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">住民税・社会保険料（標準モデル）・公式出典</div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;color:var(--rdl-ink-muted);display:flex;flex-direction:column;gap:4px;">
+          <li>住民税基礎控除：合計所得2,400万円以下 <strong>43万円</strong>（所得割10%＋均等割5,000円）</li>
+          <li>社会保険料（協会けんぽ東京都目安）：健康4.955%／介護0.80%（40〜64歳）／厚生年金9.15%／雇用0.55%</li>
+          <li>
+            公式出典：
+            <a href={taxRules.source_urls.nta_basic_deduction} target="_blank" rel="noopener noreferrer">国税庁 No.1199</a> ／
+            <a href={taxRules.source_urls.nta_salary_deduction} target="_blank" rel="noopener noreferrer">No.1410</a> ／
+            <a href={taxRules.source_urls.nta_income_tax} target="_blank" rel="noopener noreferrer">No.2260</a> ／
+            <a href={taxRules.source_urls.kyoukaikenpo_rates} target="_blank" rel="noopener noreferrer">協会けんぽ</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">よくある質問（FAQ）</h2>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    <strong>重要免責事項：</strong>
+    本ツールは令和8年（2026年）12月1日施行の税制改正および標準的な社会保険料率（協会けんぽ東京都目安）に基づく概算シミュレーションであり、個別の税務相談や確定申告額・手取り額の保証を行うものではありません。
+    都道府県・健康保険組合ごとの料率差、標準報酬月額の等級丸め、医療費控除や各種特別控除、前年の所得に基づく住民税のタイミング差等により実際の金額は異なります。
+    最終的な税務・控除の判断は勤務先・所轄税務署・自治体・税理士等の専門家へご確認ください。
+  </div>
+</BaseLayout>

@@ -51,6 +51,21 @@ export const PORTAL_TOOLS: PortalTool[] = [
     dataSources: ['国税庁 公表税率・退職/年金控除ルール', '金融庁 NISA制度公開情報', '厚生労働省 iDeCo制度情報'],
     accentColor: '#0f766e',
   },
+  {
+    id: 'takehome-tax',
+    slug: 'takehome-tax',
+    href: '/tools/takehome-tax/',
+    shortTitle: '手取り・ふるさと納税',
+    title: '年収→手取り・社会保険・ふるさと納税上限 一発シミュレーター',
+    category: '給与・税制・節税',
+    status: 'live',
+    statusLabel: '公開中',
+    summary:
+      '令和8年（2026年）12月1日施行の所得税基礎控除（最大104万円）・給与所得控除（最低74万円）に完全対応。手取り額・社会保険料・税の内訳・ふるさと納税2,000円上限とiDeCo併用時の年間純メリットを一発試算します。',
+    targetAudience: '会社員・共働き世帯・ふるさと納税やiDeCoを検討する20〜60代',
+    dataSources: ['国税庁 令和8年12月施行 税制改正公表値', '協会けんぽ 東京都目安料率', '総務省 地方税基準'],
+    accentColor: '#d97706',
+  },
 ];
 
 export const LIVE_TOOLS = PORTAL_TOOLS.filter((t) => t.status === 'live');

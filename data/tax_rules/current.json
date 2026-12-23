@@ -152,5 +152,82 @@
       { "max": 10000000, "type": "rate_plus", "rate": 0.05, "offset": 1455000 },
       { "max": 999999999, "type": "fixed", "value": 1955000 }
     ]
+  },
+  "takehome_2026": {
+    "effective_from": "2026-12-01",
+    "label": "令和8年（2026年）12月1日施行 税制改正対応",
+    "employment_income_deduction": [
+      { "max": 1900000, "type": "fixed_capped", "value": 740000 },
+      { "max": 2200000, "type": "rate_plus_min", "rate": 0.3, "offset": 80000, "min": 740000 },
+      { "max": 3600000, "type": "rate_plus", "rate": 0.3, "offset": 80000 },
+      { "max": 6600000, "type": "rate_plus", "rate": 0.2, "offset": 440000 },
+      { "max": 8500000, "type": "rate_plus", "rate": 0.1, "offset": 1100000 },
+      { "max": 999999999, "type": "fixed", "value": 1950000 }
+    ],
+    "income_adjustment_deduction": {
+      "threshold_yen": 8500000,
+      "max_excess_yen": 1500000,
+      "rate": 0.10,
+      "max_yen": 150000
+    },
+    "basic_deduction_income_tax": [
+      { "max": 4890000, "value": 1040000 },
+      { "max": 6550000, "value": 670000 },
+      { "max": 23500000, "value": 620000 },
+      { "max": 24000000, "value": 480000 },
+      { "max": 24500000, "value": 320000 },
+      { "max": 25000000, "value": 160000 },
+      { "max": 999999999, "value": 0 }
+    ],
+    "basic_deduction_resident_tax": [
+      { "max": 24000000, "value": 430000 },
+      { "max": 24500000, "value": 290000 },
+      { "max": 25000000, "value": 150000 },
+      { "max": 999999999, "value": 0 }
+    ],
+    "spouse_deduction_brackets": [
+      { "max": 9000000, "it": 380000, "rt": 330000 },
+      { "max": 9500000, "it": 260000, "rt": 220000 },
+      { "max": 10000000, "it": 130000, "rt": 110000 },
+      { "max": 999999999, "it": 0, "rt": 0 }
+    ],
+    "dependent_deduction": {
+      "general": { "it": 380000, "rt": 330000 },
+      "specific_19_22": { "it": 630000, "rt": 450000 },
+      "specific_relative_special_2026": {
+        "max_it": 630000,
+        "max_rt": 450000,
+        "income_min_yen": 620000,
+        "income_max_yen": 1230000
+      }
+    },
+    "resident_tax": {
+      "rate": 0.10,
+      "flat_yen": 5000,
+      "adjustment_credit_rate": 0.05,
+      "adjustment_basic_diff_yen": 50000,
+      "non_taxable_income_floor_yen": 450000,
+      "housing_loan_rt_cap_yen": 97500,
+      "housing_loan_rt_rate": 0.05
+    },
+    "social_insurance_tokyo_2026": {
+      "health_rate": 0.04955,
+      "health_monthly_cap_yen": 1390000,
+      "health_bonus_annual_cap_yen": 5730000,
+      "nursing_rate": 0.0080,
+      "pension_rate": 0.0915,
+      "pension_monthly_cap_yen": 650000,
+      "pension_bonus_per_payout_cap_yen": 1500000,
+      "pension_bonus_payouts_per_year": 2,
+      "employment_rate": 0.0055
+    },
+    "furusato": {
+      "self_burden_yen": 2000,
+      "resident_tax_ratio": 0.20,
+      "special_base_ratio": 0.90,
+      "rounding_unit_yen": 1000,
+      "gift_return_rate": 0.30
+    },
+    "ideco_chips_yen": [0, 12000, 20000, 23000, 62000]
   }
 }
