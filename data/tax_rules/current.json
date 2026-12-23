@@ -16,7 +16,9 @@
     "nta_retirement_overlap": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2732.htm",
     "nta_public_pension": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm",
     "fsa_nisa": "https://www.fsa.go.jp/policy/nisa2/index.html",
-    "mhlw_ideco": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/index.html"
+    "mhlw_ideco": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/index.html",
+    "mlit_housing_loan": "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk2_000017.html",
+    "nta_housing_loan": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm"
   },
   "employment_income_deduction": [
     { "max": 2200000, "type": "fixed", "value": 740000 },
@@ -294,6 +296,85 @@
       "default_end_age": 100,
       "default_swr_pct": 4.0,
       "taxable_gain_tax_rate": 0.20315
+    }
+  },
+  "mortgage_2026": {
+    "effective_from": "2026-01-01",
+    "effective_until": "2030-12-31",
+    "label": "令和8年度（2026〜2030年入居）住宅ローン減税対応",
+    "deduction_rate": 0.007,
+    "resident_tax_cap_yen": 97500,
+    "categories": {
+      "new_long_term": {
+        "id": "new_long_term",
+        "label": "長期優良・低炭素（新築）",
+        "limit_general_yen": 45000000,
+        "limit_child_yen": 50000000,
+        "years": 13,
+        "note": "新築の長期優良住宅・低炭素住宅（2026〜2030年入居）"
+      },
+      "new_zeh": {
+        "id": "new_zeh",
+        "label": "ZEH水準省エネ（新築）",
+        "limit_general_yen": 35000000,
+        "limit_child_yen": 45000000,
+        "years": 13,
+        "note": "新築のZEH水準省エネ住宅（2026〜2030年入居）"
+      },
+      "new_energy": {
+        "id": "new_energy",
+        "label": "省エネ基準適合（新築）",
+        "limit_general_yen": 20000000,
+        "limit_child_yen": 30000000,
+        "years": 13,
+        "note": "新築の省エネ基準適合住宅（2026〜2030年入居）"
+      },
+      "used_zeh_long": {
+        "id": "used_zeh_long",
+        "label": "長期優良・ZEH水準（中古・既存）",
+        "limit_general_yen": 35000000,
+        "limit_child_yen": 45000000,
+        "years": 13,
+        "note": "令和8年改正で拡充された中古・既存の長期優良／ZEH水準住宅"
+      },
+      "used_energy": {
+        "id": "used_energy",
+        "label": "省エネ基準適合（中古・既存）",
+        "limit_general_yen": 20000000,
+        "limit_child_yen": 30000000,
+        "years": 13,
+        "note": "令和8年改正で拡充された中古・既存の省エネ基準適合住宅"
+      },
+      "used_other": {
+        "id": "used_other",
+        "label": "その他の住宅（中古・既存）",
+        "limit_general_yen": 20000000,
+        "limit_child_yen": 20000000,
+        "years": 10,
+        "note": "省エネ基準を満たさない既存住宅（控除期間10年）"
+      },
+      "none": {
+        "id": "none",
+        "label": "住宅ローン控除なし（借換え・対象外）",
+        "limit_general_yen": 0,
+        "limit_child_yen": 0,
+        "years": 0,
+        "note": "控除期間終了後・借換え・対象外物件"
+      }
+    },
+    "defaults": {
+      "principal_man": 4000,
+      "years": 35,
+      "variable_rate_pct": 0.60,
+      "fixed_rate_pct": 1.90,
+      "stress_scenario": "gradual",
+      "housing_category": "new_zeh",
+      "is_child_household": false,
+      "prepay_lump_man": 300,
+      "prepay_monthly_man": 3,
+      "prepay_start_year": 5,
+      "nisa_return_pct": 5.0,
+      "household_income_man": 700
     }
   }
 }

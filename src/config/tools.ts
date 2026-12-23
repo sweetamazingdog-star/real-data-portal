@@ -81,6 +81,21 @@ export const PORTAL_TOOLS: PortalTool[] = [
     dataSources: ['厚労省 令和8年度年金額基準', '国税庁 公的年金等控除・基礎控除104万', '標準国保・介護モデル'],
     accentColor: '#4f46e5',
   },
+  {
+    id: 'mortgage-compare',
+    slug: 'mortgage-compare',
+    href: '/tools/mortgage-compare/',
+    shortTitle: '住宅ローン比較',
+    title: '住宅ローン（変動 vs 固定・金利上昇・繰上返済 vs 新NISA）シミュレーター',
+    category: '住宅ローン・減税・資産配分',
+    status: 'live',
+    statusLabel: '公開中',
+    summary:
+      '令和8年度住宅ローン減税改正に対応。借入条件・金利上昇ストレス想定から「実質負担総額差」「5年後損益分岐金利」「繰上返済 vs 新NISA運用の優劣」「手取り返済負担率」を一発試算します。',
+    targetAudience: 'マイホーム検討者・既存住宅ローン保有者・借換え検討層',
+    dataSources: ['国土交通省 令和8年住宅ローン減税基準', '国税庁 No.1211-1', '新NISA制度基準'],
+    accentColor: '#0284c7',
+  },
 ];
 
 export const LIVE_TOOLS = PORTAL_TOOLS.filter((t) => t.status === 'live');

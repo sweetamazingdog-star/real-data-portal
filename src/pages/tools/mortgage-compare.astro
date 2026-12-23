@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MortgageCompareWidget from '../../components/MortgageCompareWidget.astro';
+import ContextualCta from '../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { taxRules, MORTGAGE_RULES, HOUSING_CATEGORY_LIST, formatMan } from '../../lib/calc-mortgage';
+
+const title = `住宅ローン（変動 vs 固定・金利上昇・繰上返済 vs 新NISA）シミュレーター｜${SITE_CONFIG.name}`;
+const description =
+  '令和8年度（2026〜2030年入居）の住宅ローン減税改正に対応。借入額・返済期間・変動/固定金利・金利上昇ストレス想定から「実質負担総額差」「5年後損益分岐金利」「繰上返済 vs 新NISA運用の優劣」「手取り返済負担率」を一発試算します。';
+
+const faqs = [
+  {
+    q: '令和8年度（2026〜2030年入居）の住宅ローン減税は何が変わりましたか？',
+    a: '控除率0.7%・住民税控除上限97,500円/年を基本に、既存（中古）住宅の省エネ性能に応じた控除拡充が行われ、長期優良・ZEH水準の中古住宅は一般3,500万円・子育て等4,500万円（13年）、省エネ基準適合の中古住宅は一般2,000万円・子育て等3,000万円（13年）が基準となっています。',
+  },
+  {
+    q: '「変動金利 vs 全期間固定金利」は何を目安に判断すればよいですか？',
+    a: '表面の金利差だけでなく、5年後以降に金利が何%上昇すると固定金利の実質総額を上回るか（損益分岐金利）と、金利上昇時に最大月額返済額が手取りの25〜30%以内に収まるか（家計の耐久力）を合わせて確認する方法が一般的です。',
+  },
+  {
+    q: '住宅ローン控除期間中の繰上返済が「逆ザヤ」になるとはどういう意味ですか？',
+    a: '年末ローン残高に対して年0.7%の税額控除が受けられる期間中に、適用金利が0.7%を下回っている状態で繰上返済すると、「減る利息額」よりも「減る控除額」の方が大きくなり、実質的な損益がマイナスになりやすい現象を指します。',
+  },
+  {
+    q: '繰上返済より新NISA運用を優先する場合のリスクはありますか？',
+    a: '新NISA運用は長期の非課税複利が期待できる反面、元本保証ではなく相場下落リスクがあります。また住宅ローンは金利上昇リスクを伴うため、生活防衛資金を確保したうえで金利水準・控除期間・団信保障の有無を総合的に比較することが大切です。',
+  },
+  {
+    q: '本ツールでは「5年ルール・125%ルール」も反映されていますか？',
+    a: '本ツールは総利息と実質負担総額の差を正確に把握するため、金利改定のタイミングで返済額を元利均等で再計算する厳密モデルを採用しています。実際の金融機関の「5年ルール・125%ルール」は毎月の返済額変動を緩める仕組みですが、未払利息や元本返済の遅れが生じる場合があります。',
+  },
+];
+
+const canonicalUrl = `${SITE_CONFIG.url}/tools/mortgage-compare/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'ツール一覧', item: `${SITE_CONFIG.url}/tools/` },
+      { '@type': 'ListItem', position: 3, name: '住宅ローン比較シミュレーター', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '住宅ローン（変動 vs 固定・金利上昇・繰上返済 vs 新NISA）シミュレーター',
+    url: canonicalUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    isAccessibleForFree: true,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    creator: { '@type': 'Organization', name: SITE_CONFIG.fullTitle },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/tools/mortgage-compare/" structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/tools/">ツール一覧</a><span>/</span>
+    <span>住宅ローン比較シミュレーター</span>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-kicker" style="background:#e0f2fe;color:#0369a1;">完全無料・登録不要・{MORTGAGE_RULES.label}</span>
+    <h1>住宅ローン（変動 vs 固定・金利上昇・<br />繰上返済 vs 新NISA運用）シミュレーター</h1>
+    <p>
+      借入金額・返済期間・金利上昇ストレス想定から、「実質負担総額の差」「5年後に固定が逆転する損益分岐金利」
+      「繰上返済 vs 新NISA運用のどちらが有利か」「手取り返済負担率」を一発で比較できます。
+    </p>
+  </section>
+
+  <MortgageCompareWidget />
+
+  <ContextualCta
+    categories={['mortgage', 'fp_consultation', 'internet']}
+    heading="住宅ローン見直し・家計相談・入居時の固定費（光回線）チェック"
+  />
+
+  <section class="card section-gap">
+    <h2 class="card-title">令和8年度（2026〜2030年入居）住宅ローン減税 借入限度額一覧</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>住宅区分</th>
+            <th class="num">一般世帯 限度額</th>
+            <th class="num">子育て・若者夫婦世帯</th>
+            <th class="num">控除期間</th>
+            <th class="num">控除率</th>
+          </tr>
+        </thead>
+        <tbody>
+          {HOUSING_CATEGORY_LIST.map((cat) => (
+            <tr>
+              <td>{cat.label}</td>
+              <td class="num">{cat.limit_general_yen > 0 ? formatMan(cat.limit_general_yen) : '対象外'}</td>
+              <td class="num">{cat.limit_child_yen > 0 ? formatMan(cat.limit_child_yen) : '対象外'}</td>
+              <td class="num">{cat.years > 0 ? `${cat.years}年` : '—'}</td>
+              <td class="num">{cat.years > 0 ? '0.7%' : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:8px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+      ※住民税からの控除上限：年97,500円。所得税額・住民税額が控除上限に満たない場合、実際の控除額は計算値より少なくなることがあります。
+      公式出典：
+      <a href={taxRules.source_urls.mlit_housing_loan} target="_blank" rel="noopener noreferrer">国土交通省 住宅ローン減税</a> ／
+      <a href={taxRules.source_urls.nta_housing_loan} target="_blank" rel="noopener noreferrer">国税庁 No.1211-1</a>
+    </p>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">よくある質問（FAQ）</h2>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    <strong>重要免責事項：</strong>
+    本ツールは令和8年度（2026〜2030年入居）公表の住宅ローン減税基準および元利均等返済の概算モデルに基づくシミュレーションです。
+    実際の借入金利・事務手数料・保証料・団信上乗せ金利・将来の変動金利・NISA運用成果・確定税額を保証するものではありません。
+    最終的な借入・借換え・繰上返済・税務判断は金融機関・税理士等の専門家へご確認ください。
+  </div>
+</BaseLayout>

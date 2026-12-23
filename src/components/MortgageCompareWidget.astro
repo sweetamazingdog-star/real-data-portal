@@ -1,0 +1,818 @@
+---
+import {
+  MORTGAGE_DEFAULTS,
+  MORTGAGE_PRESETS,
+  MORTGAGE_RULES,
+  STRESS_SCENARIOS,
+  HOUSING_CATEGORY_LIST,
+  simulateMortgageCompare,
+  formatMan,
+  formatYen,
+} from '../lib/calc-mortgage';
+
+const def = MORTGAGE_DEFAULTS;
+const initRes = simulateMortgageCompare({
+  principalYen: def.principalMan * 10000,
+  years: def.years,
+  variableRatePct: def.variableRatePct,
+  fixedRatePct: def.fixedRatePct,
+  stressScenario: def.stressScenario,
+  housingCategory: def.housingCategory,
+  isChildHousehold: def.isChildHousehold,
+  prepayLumpYen: def.prepayLumpMan * 10000,
+  prepayMonthlyYen: def.prepayMonthlyMan * 10000,
+  prepayStartYear: def.prepayStartYear,
+  nisaReturnPct: def.nisaReturnPct,
+  annualIncomeYen: def.householdIncomeMan * 10000,
+});
+
+const diffAbsYen = Math.abs(initRes.netDiffFixedMinusVarYen);
+const advAbsYen = Math.abs(initRes.prepayVsNisa.netAdvantageYen);
+const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ?? STRESS_SCENARIOS[1];
+---
+
+<section class="card" id="mc-simulator">
+  <div class="card-title">
+    <span>住宅ローン条件を入力（変動 vs 固定・繰上返済 vs 新NISA）</span>
+    <span class="badge badge-live">{MORTGAGE_RULES.label}</span>
+  </div>
+
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;">
+    <span class="preset-label">モデルケース：</span>
+    {MORTGAGE_PRESETS.map((p) => (
+      <button
+        type="button"
+        class="btn-preset mc-preset-btn"
+        data-principal-man={p.principalMan}
+        data-years={p.years}
+        data-var-rate={p.variableRatePct}
+        data-fix-rate={p.fixedRatePct}
+        data-category={p.housingCategory}
+        data-child={p.isChildHousehold ? '1' : '0'}
+        data-stress={p.stressScenario}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="th-input-grid">
+    <!-- 1. 借入金額 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="mc-principal-man" class="th-input-title">1. 借入金額（万円）</label>
+        <span class="th-income-pill tabular" id="mc-principal-pill">{def.principalMan.toLocaleString('ja-JP')}万円</span>
+      </div>
+      <div class="th-income-row">
+        <input id="mc-principal-man" type="number" min="0" max="20000" step="100" value={def.principalMan} />
+        <span class="th-unit">万円</span>
+      </div>
+      <input
+        id="mc-principal-slider"
+        class="th-slider"
+        type="range"
+        min="500"
+        max="12000"
+        step="100"
+        value={def.principalMan}
+        aria-label="借入金額スライダー（万円）"
+      />
+      <div class="th-slider-marks">
+        <span>500万</span><span>3,000万</span><span>6,000万</span><span>9,000万</span><span>1.2億</span>
+      </div>
+    </div>
+
+    <!-- 2. 返済期間 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="mc-years" class="th-input-title">2. 返済期間（年）</label>
+        <span class="th-income-pill tabular" id="mc-years-pill">{def.years}年（{def.years * 12}回）</span>
+      </div>
+      <div class="th-income-row">
+        <input id="mc-years" type="number" min="5" max="50" step="1" value={def.years} />
+        <span class="th-unit">年</span>
+      </div>
+      <input
+        id="mc-years-slider"
+        class="th-slider"
+        type="range"
+        min="10"
+        max="50"
+        step="1"
+        value={def.years}
+        aria-label="返済期間スライダー（年）"
+      />
+      <div class="th-slider-marks">
+        <span>10年</span><span>20年</span><span>30年</span><span>40年</span><span>50年</span>
+      </div>
+    </div>
+
+    <!-- 3. 変動金利 vs 固定金利 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <span class="th-input-title">3. 適用金利（年率%）</span>
+        <span class="badge badge-tag tabular" id="mc-rate-gap-badge">金利差 {(def.fixedRatePct - def.variableRatePct).toFixed(2)}%</span>
+      </div>
+      <div class="mc-rate-grid">
+        <div>
+          <label for="mc-var-rate" class="mc-mini-label">変動（初期金利）</label>
+          <div class="th-income-row">
+            <input id="mc-var-rate" type="number" min="0" max="10" step="0.05" value={def.variableRatePct.toFixed(2)} />
+            <span class="th-unit">%</span>
+          </div>
+        </div>
+        <div>
+          <label for="mc-fix-rate" class="mc-mini-label">全期間固定</label>
+          <div class="th-income-row">
+            <input id="mc-fix-rate" type="number" min="0" max="10" step="0.05" value={def.fixedRatePct.toFixed(2)} />
+            <span class="th-unit">%</span>
+          </div>
+        </div>
+      </div>
+      <p class="field-hint-line" style="margin:0;">
+        ※元利均等返済で試算。変動金利は5年・10年等の上昇タイミングで返済額を再計算します。
+      </p>
+    </div>
+
+    <!-- 4. 金利上昇ストレス想定 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <span class="th-input-title">4. 変動金利の上昇ストレス想定</span>
+        <span class="badge badge-tag" id="mc-stress-badge">{scenarioObj.shortLabel}</span>
+      </div>
+      <div class="mc-stress-chips" id="mc-stress-group" role="group" aria-label="金利上昇ストレス想定">
+        {STRESS_SCENARIOS.map((s) => (
+          <button
+            type="button"
+            class={`btn-preset mc-stress-btn ${s.id === def.stressScenario ? 'active' : ''}`}
+            data-stress={s.id}
+            aria-pressed={s.id === def.stressScenario ? 'true' : 'false'}
+          >
+            {s.shortLabel}
+          </button>
+        ))}
+      </div>
+      <p class="field-hint-line" style="margin:0;" id="mc-stress-note">{scenarioObj.note}</p>
+    </div>
+  </div>
+
+  <!-- 詳細設定アコーディオン -->
+  <details class="advanced-settings" id="mc-advanced-details">
+    <summary>
+      <span>詳細設定（住宅ローン減税区分・繰上返済 vs 新NISA・世帯年収）</span>
+      <span class="advanced-summary-inline" id="mc-adv-summary">
+        {initRes.policy.label}・一般・繰上300万+月3万(5年目)・NISA5.0%・年収700万
+      </span>
+    </summary>
+
+    <div class="mc-adv-grid">
+      <div class="field">
+        <label for="mc-housing-category">住宅区分（令和8年改正 控除額）</label>
+        <select id="mc-housing-category">
+          {HOUSING_CATEGORY_LIST.map((cat) => (
+            <option value={cat.id} selected={cat.id === def.housingCategory}>
+              {cat.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="mc-child-household">世帯区分（子育て・若者夫婦優遇）</label>
+        <select id="mc-child-household">
+          <option value="0" selected={!def.isChildHousehold}>一般世帯</option>
+          <option value="1" selected={def.isChildHousehold}>子育て・若者夫婦世帯（限度額上乗せ）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mc-income-man">世帯年収（万円・返済負担率用）</label>
+        <input id="mc-income-man" type="number" min="0" max="5000" step="50" value={def.householdIncomeMan} />
+      </div>
+      <div class="field">
+        <label for="mc-prepay-lump-man">一括繰上／一括NISA資金（万円）</label>
+        <input id="mc-prepay-lump-man" type="number" min="0" max="5000" step="50" value={def.prepayLumpMan} />
+      </div>
+      <div class="field">
+        <label for="mc-prepay-monthly-man">毎月繰上／毎月NISA積立（万円）</label>
+        <input id="mc-prepay-monthly-man" type="number" min="0" max="50" step="0.5" value={def.prepayMonthlyMan} />
+      </div>
+      <div class="field">
+        <label for="mc-prepay-start-year">実施開始タイミング（年目）</label>
+        <input id="mc-prepay-start-year" type="number" min="1" max="50" step="1" value={def.prepayStartYear} />
+      </div>
+      <div class="field">
+        <label for="mc-nisa-return">新NISA 想定年利（%）</label>
+        <input id="mc-nisa-return" type="number" min="0" max="12" step="0.5" value={def.nisaReturnPct} />
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 結論ファースト：3本柱カード -->
+<section class="card section-gap" id="mc-conclusion" aria-label="住宅ローン比較シミュレーション結論">
+  <h2 class="card-title">
+    <span>試算結果：3つの核心（リアルタイム自動試算）</span>
+    <span class={initRes.burden.badgeClass} id="mc-burden-badge">
+      手取り負担率 最大 {initRes.burden.maxRatioPct.toFixed(1)}%・{initRes.burden.label}
+    </span>
+  </h2>
+
+  <div class="th-pillars-grid">
+    <article class="th-pillar is-takehome">
+      <div class="th-pillar-label">1. 変動 vs 固定の実質総額差</div>
+      <div class="th-pillar-val tabular" id="mc-kpi-diff">
+        {initRes.cheaperType === 'variable'
+          ? `変動が ${formatMan(diffAbsYen)} お得`
+          : initRes.cheaperType === 'fixed'
+            ? `固定が ${formatMan(diffAbsYen)} お得`
+            : 'ほぼ同額'}
+      </div>
+      <div class="th-pillar-sub" id="mc-kpi-diff-sub">
+        実質負担：変動 {formatMan(initRes.variable.netTotalCostYen)} ／ 固定 {formatMan(initRes.fixed.netTotalCostYen)}
+      </div>
+      <div class="th-pillar-meta" id="mc-kpi-monthly-range">
+        変動月額：{formatYen(initRes.variable.initialMonthlyPaymentYen)}〜{formatYen(initRes.variable.maxMonthlyPaymentYen)}（固定 {formatYen(initRes.fixed.initialMonthlyPaymentYen)}）
+      </div>
+    </article>
+
+    <article class="th-pillar is-ideco">
+      <div class="th-pillar-label">2. 変動が固定に負ける損益分岐金利</div>
+      <div class="th-pillar-val tabular" id="mc-kpi-breakeven">
+        {initRes.breakeven.status === 'found' && initRes.breakeven.ratePct !== null
+          ? `${initRes.breakeven.ratePct.toFixed(2)}% 超`
+          : initRes.breakeven.status === 'short_term'
+            ? '試算対象外'
+            : initRes.breakeven.status === 'already_higher'
+              ? '初期から固定有利'
+              : '15.0%超でも変動有利'}
+      </div>
+      <div class="th-pillar-sub" id="mc-kpi-breakeven-sub">
+        {initRes.breakeven.status === 'found' && initRes.breakeven.deltaFromInitialPct !== null
+          ? `5年後以降に初期金利から +${initRes.breakeven.deltaFromInitialPct.toFixed(2)}% 上昇で固定が逆転`
+          : '返済期間5年以下または借入0円では5年後分岐金利を算出できません'}
+      </div>
+      <div class="th-pillar-meta" id="mc-kpi-credit-meta">
+        住宅ローン控除累計：変動 {formatMan(initRes.variable.totalTaxCreditYen)} ／ 固定 {formatMan(initRes.fixed.totalTaxCreditYen)}
+      </div>
+    </article>
+
+    <article class="th-pillar is-furusato">
+      <div class="th-pillar-label">3. 繰上返済 vs 新NISA運用の勝者</div>
+      <div class="th-pillar-val tabular" id="mc-kpi-prepay-winner">
+        {initRes.prepayVsNisa.winner === 'nisa'
+          ? `新NISAが +${formatMan(advAbsYen)}`
+          : initRes.prepayVsNisa.winner === 'prepay'
+            ? `繰上返済が +${formatMan(advAbsYen)}`
+            : 'ほぼ同額'}
+      </div>
+      <div class="th-pillar-sub" id="mc-kpi-prepay-sub">
+        NISA非課税利益 {formatMan(initRes.prepayVsNisa.nisaNetBenefitYen)} vs 繰上純メリット {formatMan(initRes.prepayVsNisa.prepayNetBenefitYen)}
+      </div>
+      <div class="mc-spread-row" id="mc-spread-badge-wrap">
+        <span
+          class={initRes.prepayVsNisa.isReverseSpreadDuringCredit ? 'mc-badge-caution' : 'summary-badge-good'}
+          id="mc-spread-badge"
+        >
+          {initRes.prepayVsNisa.isReverseSpreadDuringCredit
+            ? `逆ザヤ注意：控除0.70% ＞ 金利${initRes.prepayVsNisa.variableRateAtPrepayStartPct.toFixed(2)}%`
+            : `逆ザヤなし（${initRes.prepayVsNisa.prepayStartYear}年目金利 ${initRes.prepayVsNisa.variableRateAtPrepayStartPct.toFixed(2)}%）`}
+        </span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 残債＆累計支払額 SVG チャート -->
+<section class="card section-gap" id="mc-chart-section">
+  <h2 class="card-title">
+    <span id="mc-chart-title">累計実質支払額の推移（変動 vs 全期間固定・控除後）</span>
+    <span class="mc-chart-toggle" role="group" aria-label="グラフ表示切替">
+      <button type="button" class="btn-preset mc-chart-btn active" data-chart-mode="cumulative" aria-pressed="true">
+        累計実質支払額
+      </button>
+      <button type="button" class="btn-preset mc-chart-btn" data-chart-mode="balance" aria-pressed="false">
+        年末残債推移
+      </button>
+    </span>
+  </h2>
+
+  <div class="svg-legend" style="margin-top:0;margin-bottom:8px;">
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span>変動金利（上昇ストレス反映）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#0284c7;"></span>全期間固定金利</span>
+  </div>
+
+  <div class="svg-chart-wrap">
+    <svg id="mc-chart-svg" viewBox="0 0 760 280" role="img" aria-label="変動金利と全期間固定金利の年次比較ラインチャート"></svg>
+  </div>
+</section>
+
+<!-- 変動 vs 固定 比較表 -->
+<section class="card section-gap" id="mc-compare-table-section">
+  <h2 class="card-title">
+    <span>変動金利 vs 全期間固定金利 詳細比較表</span>
+    <span class="badge badge-tag" id="mc-policy-badge">
+      控除上限 {formatMan(initRes.policy.limitYen)} × {initRes.policy.years}年（0.7%）
+    </span>
+  </h2>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th class="num">変動金利（ストレス反映）</th>
+          <th class="num">全期間固定金利</th>
+          <th class="num">差額（固定 − 変動）</th>
+        </tr>
+      </thead>
+      <tbody id="mc-compare-tbody">
+        <tr>
+          <td>初期 毎月返済額</td>
+          <td class="num">{formatYen(initRes.variable.initialMonthlyPaymentYen)}</td>
+          <td class="num">{formatYen(initRes.fixed.initialMonthlyPaymentYen)}</td>
+          <td class="num">{formatYen(initRes.fixed.initialMonthlyPaymentYen - initRes.variable.initialMonthlyPaymentYen)}</td>
+        </tr>
+        <tr>
+          <td>最大 毎月返済額</td>
+          <td class="num">{formatYen(initRes.variable.maxMonthlyPaymentYen)}</td>
+          <td class="num">{formatYen(initRes.fixed.maxMonthlyPaymentYen)}</td>
+          <td class="num">{formatYen(initRes.fixed.maxMonthlyPaymentYen - initRes.variable.maxMonthlyPaymentYen)}</td>
+        </tr>
+        <tr>
+          <td>総利息額</td>
+          <td class="num">{formatMan(initRes.variable.totalInterestYen)}</td>
+          <td class="num">{formatMan(initRes.fixed.totalInterestYen)}</td>
+          <td class="num">{formatMan(initRes.fixed.totalInterestYen - initRes.variable.totalInterestYen)}</td>
+        </tr>
+        <tr>
+          <td>総返済額（控除前）</td>
+          <td class="num">{formatMan(initRes.variable.totalPaymentYen)}</td>
+          <td class="num">{formatMan(initRes.fixed.totalPaymentYen)}</td>
+          <td class="num">{formatMan(initRes.fixed.totalPaymentYen - initRes.variable.totalPaymentYen)}</td>
+        </tr>
+        <tr>
+          <td>住宅ローン控除 累計（概算）</td>
+          <td class="num">{formatMan(initRes.variable.totalTaxCreditYen)}</td>
+          <td class="num">{formatMan(initRes.fixed.totalTaxCreditYen)}</td>
+          <td class="num">{formatMan(initRes.fixed.totalTaxCreditYen - initRes.variable.totalTaxCreditYen)}</td>
+        </tr>
+        <tr class="is-current-tier">
+          <td><strong>実質負担総額（総返済 − 控除）</strong></td>
+          <td class="num"><strong>{formatMan(initRes.variable.netTotalCostYen)}</strong></td>
+          <td class="num"><strong>{formatMan(initRes.fixed.netTotalCostYen)}</strong></td>
+          <td class="num"><strong>{formatMan(initRes.fixed.netTotalCostYen - initRes.variable.netTotalCostYen)}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 繰上返済 vs 新NISA運用 2カラム比較パネル -->
+<section class="card section-gap" id="mc-prepay-section">
+  <h2 class="card-title">
+    <span>繰上返済（期間短縮型） vs 新NISA運用 徹底比較</span>
+    <span class="badge badge-tag tabular" id="mc-prepay-total-badge">
+      投入総額：{formatMan(initRes.prepayVsNisa.totalContributedYen)}（{initRes.years}年完済時点まで）
+    </span>
+  </h2>
+
+  <div class="th-cmp-grid">
+    <div class="th-cmp-card" id="mc-card-prepay">
+      <div class="th-cmp-label">案A：繰上返済（期間短縮型）</div>
+      <div class="th-cmp-val tabular" id="mc-prepay-net">{formatMan(initRes.prepayVsNisa.prepayNetBenefitYen)}</div>
+      <div class="th-cmp-sub" id="mc-prepay-detail">
+        総利息軽減 {formatMan(initRes.prepayVsNisa.interestSavedYen)} − 控除減少 {formatMan(initRes.prepayVsNisa.taxCreditLostYen)}
+      </div>
+      <div class="th-cmp-sub" id="mc-prepay-shorten">
+        返済期間短縮：{Math.floor(initRes.prepayVsNisa.monthsSaved / 12)}年{initRes.prepayVsNisa.monthsSaved % 12}ヶ月
+      </div>
+    </div>
+
+    <div class="th-cmp-card is-plus" id="mc-card-nisa">
+      <div class="th-cmp-label">案B：新NISAで非課税運用（年率 <span id="mc-nisa-rate-inline">{initRes.prepayVsNisa.nisaReturnPct.toFixed(1)}</span>%）</div>
+      <div class="th-cmp-val tabular" id="mc-nisa-net">{formatMan(initRes.prepayVsNisa.nisaNetBenefitYen)}</div>
+      <div class="th-cmp-sub" id="mc-nisa-detail">
+        最終評価額 {formatMan(initRes.prepayVsNisa.nisaFinalValueAfterTaxYen)}（元本 {formatMan(initRes.prepayVsNisa.totalContributedYen)}）
+      </div>
+      <div class="th-cmp-sub" id="mc-nisa-cap-note">
+        {initRes.prepayVsNisa.nisaOverflowUsed
+          ? '※1,800万円の生涯枠超過分は特定口座（20.315%課税）として試算'
+          : '※全額を新NISA非課税枠内で試算（流動性を維持）'}
+      </div>
+    </div>
+  </div>
+
+  <div class="mc-note-box" id="mc-prepay-note">
+    <strong>比較時の3つの客観的注意点：</strong>
+    ① 繰上返済は確定的な利息軽減である一方、<strong>団体信用生命保険（団信）の保障対象残高も減少</strong>し、手元現金の流動性が下がります。
+    ② 住宅ローン控除期間中（最初の{initRes.policy.years || 13}年）は残高に対して年0.70%の控除があるため、<strong>適用金利が0.70%未満の期間は繰上返済すると逆ザヤ</strong>になりやすい点に注意が必要です。
+    ③ 新NISA運用は将来の利回りが変動するリスクを伴い、元本割れする可能性もあります。
+  </div>
+</section>
+
+<!-- 他ツールへの相互導線 -->
+<section class="grid-3 section-gap" id="mc-cross-links">
+  <article class="card" style="border-top:4px solid var(--rdl-primary);">
+    <span class="badge badge-tag">Tool #1 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1rem;">住む街を変えると物件価格・可処分所得はどう変わる？</h3>
+    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+      全国主要100自治体の取引単価・物価・空き家リスクを並べて比較できます。
+    </p>
+    <a href="/" class="cta-btn" style="margin-top:0;">2自治体比較へ →</a>
+  </article>
+
+  <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+    <span class="badge badge-live">Tool #2 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1rem;">浮いた資金をNISA・iDeCoで長期運用したら？</h3>
+    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+      積立・コスト確認・老後出口税制まで一気通貫で資産推移を確認できます。
+    </p>
+    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">Tool #2 へ →</a>
+  </article>
+
+  <article class="card" style="border-top:4px solid #b45309;">
+    <span class="badge badge-live">Tool #3 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1rem;">住宅ローン控除を含めた手取り・ふるさと納税上限</h3>
+    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+      令和8年12月施行の最新税制で実際の手残りと控除影響を確認できます。
+    </p>
+    <a href="/tools/takehome-tax/" class="cta-btn" style="background:#b45309;margin-top:0;">Tool #3 へ →</a>
+  </article>
+</section>
+
+<script>
+  import {
+    MORTGAGE_DEFAULTS,
+    STRESS_SCENARIOS,
+    simulateMortgageCompare,
+    formatMan,
+    formatYen,
+    type StressScenarioId,
+    type HousingCategoryId,
+    type MortgageYearlyPoint,
+  } from '../lib/calc-mortgage';
+
+  const root = document.getElementById('mc-simulator');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const $in = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+
+    let stressScenario: StressScenarioId = MORTGAGE_DEFAULTS.stressScenario as StressScenarioId;
+    let chartMode: 'cumulative' | 'balance' = 'cumulative';
+
+    function num(id: string, fallback: number): number {
+      const el = $in(id);
+      if (!el) return fallback;
+      const v = Number(el.value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function renderChartSvg(varYearly: MortgageYearlyPoint[], fixYearly: MortgageYearlyPoint[]) {
+      const titleEl = document.getElementById('mc-chart-title');
+      if (titleEl) {
+        titleEl.textContent =
+          chartMode === 'cumulative'
+            ? '累計実質支払額の推移（変動 vs 全期間固定・控除後）'
+            : '年末ローン残債の推移（変動 vs 全期間固定）';
+      }
+
+      const svg = document.getElementById('mc-chart-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const svgW = 760;
+      const svgH = 280;
+      const padL = 66;
+      const padR = 26;
+      const padT = 24;
+      const padB = 36;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+
+      const getVal = (p: MortgageYearlyPoint) =>
+        chartMode === 'cumulative' ? p.cumulativeNetCostYen : p.remainingBalanceYen;
+
+      const maxRaw = Math.max(
+        5000000,
+        ...varYearly.map(getVal),
+        ...fixYearly.map(getVal)
+      );
+      const yMax = Math.ceil(maxRaw / 5000000) * 5000000;
+      const len = Math.max(2, varYearly.length);
+      const xAt = (i: number) => padL + (i / (len - 1)) * plotW;
+      const yAt = (v: number) => padT + plotH - (Math.max(0, v) / yMax) * plotH;
+
+      for (const r of [0, 0.25, 0.5, 0.75, 1]) {
+        const val = yMax * r;
+        const y = yAt(val);
+        svg.appendChild(make('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: '#e2e8f0', 'stroke-width': 1 }));
+        const t = make('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#64748b' });
+        t.textContent = `${Math.round(val / 10000).toLocaleString('ja-JP')}万`;
+        svg.appendChild(t);
+      }
+
+      const toPath = (pts: MortgageYearlyPoint[]) =>
+        pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(getVal(p)).toFixed(1)}`).join(' ');
+
+      svg.appendChild(
+        make('path', {
+          d: toPath(fixYearly),
+          fill: 'none',
+          stroke: '#0284c7',
+          'stroke-width': 2.8,
+        })
+      );
+      svg.appendChild(
+        make('path', {
+          d: toPath(varYearly),
+          fill: 'none',
+          stroke: '#0f766e',
+          'stroke-width': 3.4,
+        })
+      );
+
+      const totalYears = varYearly.length - 1;
+      const step = totalYears <= 15 ? 3 : totalYears <= 35 ? 5 : 10;
+      varYearly.forEach((p, i) => {
+        if (i === 0 || i === totalYears || p.year % step === 0) {
+          const tx = make('text', {
+            x: xAt(i),
+            y: svgH - 12,
+            'text-anchor': i === 0 ? 'start' : i === totalYears ? 'end' : 'middle',
+            'font-size': 10.5,
+            fill: '#475569',
+          });
+          tx.textContent = `${p.year}年`;
+          svg.appendChild(tx);
+        }
+      });
+
+      // 右端ラベル（見切れ防止ガード）
+      if (chartMode === 'cumulative' && varYearly.length > 1) {
+        const lastIdx = varYearly.length - 1;
+        const vEnd = getVal(varYearly[lastIdx]);
+        const fEnd = getVal(fixYearly[lastIdx]);
+        const xEnd = svgW - padR - 4;
+        const vY = yAt(vEnd);
+        const fY = yAt(fEnd);
+        const separate = Math.abs(vY - fY) < 16;
+        const vLabelY = separate ? (vEnd <= fEnd ? Math.min(padT + plotH - 4, vY + 14) : Math.max(padT + 12, vY - 8)) : Math.max(padT + 12, vY - 8);
+        const fLabelY = separate ? (fEnd < vEnd ? Math.min(padT + plotH - 4, fY + 14) : Math.max(padT + 12, fY - 8)) : Math.max(padT + 12, fY - 8);
+
+        const lblV = make('text', { x: xEnd, y: vLabelY, 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 800, fill: '#0f766e' });
+        lblV.textContent = `変動 ${formatMan(vEnd)}`;
+        svg.appendChild(lblV);
+
+        const lblF = make('text', { x: xEnd, y: fLabelY, 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 800, fill: '#0284c7' });
+        lblF.textContent = `固定 ${formatMan(fEnd)}`;
+        svg.appendChild(lblF);
+      }
+    }
+
+    function update() {
+      const principalMan = Math.max(0, Math.min(20000, num('mc-principal-man', 4000)));
+      const years = Math.round(Math.max(5, Math.min(50, num('mc-years', 35))));
+      const varRate = Math.max(0, Math.min(10, num('mc-var-rate', 0.6)));
+      const fixRate = Math.max(0, Math.min(10, num('mc-fix-rate', 1.9)));
+      const housingCategory = ($sel('mc-housing-category')?.value || 'new_zeh') as HousingCategoryId;
+      const isChildHousehold = $sel('mc-child-household')?.value === '1';
+      const prepayLumpMan = Math.max(0, Math.min(5000, num('mc-prepay-lump-man', 300)));
+      const prepayMonthlyMan = Math.max(0, Math.min(50, num('mc-prepay-monthly-man', 3)));
+      const prepayStartYear = Math.round(Math.max(1, Math.min(years, num('mc-prepay-start-year', 5))));
+      const nisaReturnPct = Math.max(0, Math.min(12, num('mc-nisa-return', 5.0)));
+      const incomeMan = Math.max(0, Math.min(5000, num('mc-income-man', 700)));
+
+      $('mc-principal-pill').textContent = `${principalMan.toLocaleString('ja-JP')}万円`;
+      $('mc-years-pill').textContent = `${years}年（${years * 12}回）`;
+      $('mc-rate-gap-badge').textContent = `金利差 ${(fixRate - varRate).toFixed(2)}%`;
+      $in('mc-principal-slider').value = String(Math.max(500, Math.min(12000, principalMan)));
+      $in('mc-years-slider').value = String(Math.max(10, Math.min(50, years)));
+
+      const sObj = STRESS_SCENARIOS.find((s) => s.id === stressScenario) ?? STRESS_SCENARIOS[1];
+      $('mc-stress-badge').textContent = sObj.shortLabel;
+      $('mc-stress-note').textContent = sObj.note;
+
+      document.querySelectorAll<HTMLButtonElement>('.mc-stress-btn').forEach((b) => {
+        const active = b.dataset.stress === stressScenario;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('.mc-chart-btn').forEach((b) => {
+        const active = b.dataset.chartMode === chartMode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const res = simulateMortgageCompare({
+        principalYen: Math.round(principalMan * 10000),
+        years,
+        variableRatePct: varRate,
+        fixedRatePct: fixRate,
+        stressScenario,
+        housingCategory,
+        isChildHousehold,
+        prepayLumpYen: Math.round(prepayLumpMan * 10000),
+        prepayMonthlyYen: Math.round(prepayMonthlyMan * 10000),
+        prepayStartYear,
+        nisaReturnPct,
+        annualIncomeYen: Math.round(incomeMan * 10000),
+      });
+
+      $('mc-adv-summary').textContent =
+        `${res.policy.label}・${isChildHousehold ? '子育て' : '一般'}・繰上${prepayLumpMan}万+月${prepayMonthlyMan}万(${prepayStartYear}年目)・NISA${nisaReturnPct.toFixed(1)}%・年収${incomeMan}万`;
+
+      // Burden badge
+      const burdenEl = $('mc-burden-badge');
+      burdenEl.className = res.burden.badgeClass;
+      burdenEl.textContent =
+        res.burden.tier === 'unknown'
+          ? '手取り負担率：年収未入力'
+          : `手取り負担率 最大 ${res.burden.maxRatioPct.toFixed(1)}%・${res.burden.label}`;
+
+      // Pillar 1
+      const diffAbs = Math.abs(res.netDiffFixedMinusVarYen);
+      const diffEl = $('mc-kpi-diff');
+      if (res.cheaperType === 'variable') {
+        diffEl.textContent = `変動が ${formatMan(diffAbs)} お得`;
+        diffEl.style.color = '#0f766e';
+      } else if (res.cheaperType === 'fixed') {
+        diffEl.textContent = `固定が ${formatMan(diffAbs)} お得`;
+        diffEl.style.color = '#0284c7';
+      } else {
+        diffEl.textContent = 'ほぼ同額';
+        diffEl.style.color = '#334155';
+      }
+      $('mc-kpi-diff-sub').textContent =
+        `実質負担：変動 ${formatMan(res.variable.netTotalCostYen)} ／ 固定 ${formatMan(res.fixed.netTotalCostYen)}`;
+      $('mc-kpi-monthly-range').textContent =
+        `変動月額：${formatYen(res.variable.initialMonthlyPaymentYen)}〜${formatYen(res.variable.maxMonthlyPaymentYen)}（固定 ${formatYen(res.fixed.initialMonthlyPaymentYen)}）`;
+
+      // Pillar 2
+      const beEl = $('mc-kpi-breakeven');
+      const beSubEl = $('mc-kpi-breakeven-sub');
+      if (res.breakeven.status === 'found' && res.breakeven.ratePct !== null && res.breakeven.deltaFromInitialPct !== null) {
+        beEl.textContent = `${res.breakeven.ratePct.toFixed(2)}% 超`;
+        const sign = res.breakeven.deltaFromInitialPct >= 0 ? '+' : '';
+        beSubEl.textContent = `5年後以降に初期金利から ${sign}${res.breakeven.deltaFromInitialPct.toFixed(2)}% 変動で固定が逆転`;
+      } else if (res.breakeven.status === 'already_higher') {
+        beEl.textContent = '初期から固定有利';
+        beSubEl.textContent = '変動の初期金利が高いため5年後0%でも固定が低くなる試算です';
+      } else if (res.breakeven.status === 'above_15') {
+        beEl.textContent = '15.0%超でも変動有利';
+        beSubEl.textContent = '5年後以降の金利差では固定金利の総額を下回る試算です';
+      } else {
+        beEl.textContent = '試算対象外';
+        beSubEl.textContent = '返済期間5年以下または借入0円では5年後分岐金利を算出できません';
+      }
+      $('mc-kpi-credit-meta').textContent =
+        `住宅ローン控除累計：変動 ${formatMan(res.variable.totalTaxCreditYen)} ／ 固定 ${formatMan(res.fixed.totalTaxCreditYen)}`;
+
+      // Pillar 3
+      const pv = res.prepayVsNisa;
+      const advAbs = Math.abs(pv.netAdvantageYen);
+      const winEl = $('mc-kpi-prepay-winner');
+      if (pv.winner === 'nisa') {
+        winEl.textContent = `新NISAが +${formatMan(advAbs)}`;
+        winEl.style.color = '#15803d';
+      } else if (pv.winner === 'prepay') {
+        winEl.textContent = `繰上返済が +${formatMan(advAbs)}`;
+        winEl.style.color = '#b45309';
+      } else {
+        winEl.textContent = 'ほぼ同額';
+        winEl.style.color = '#334155';
+      }
+      $('mc-kpi-prepay-sub').textContent =
+        `NISA非課税利益 ${formatMan(pv.nisaNetBenefitYen)} vs 繰上純メリット ${formatMan(pv.prepayNetBenefitYen)}`;
+
+      const spreadBadge = $('mc-spread-badge');
+      spreadBadge.className = pv.isReverseSpreadDuringCredit ? 'mc-badge-caution' : 'summary-badge-good';
+      spreadBadge.textContent = pv.isReverseSpreadDuringCredit
+        ? `逆ザヤ注意：控除${pv.creditRatePct.toFixed(2)}% ＞ 金利${pv.variableRateAtPrepayStartPct.toFixed(2)}%`
+        : `逆ザヤなし（${pv.prepayStartYear}年目金利 ${pv.variableRateAtPrepayStartPct.toFixed(2)}%）`;
+
+      // SVG Chart
+      renderChartSvg(res.variable.yearly, res.fixed.yearly);
+
+      // Compare table
+      $('mc-policy-badge').textContent = `控除上限 ${formatMan(res.policy.limitYen)} × ${res.policy.years}年（0.7%）`;
+      const tbody = $('mc-compare-tbody');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      const rows: Array<[string, string, string, string, boolean]> = [
+        ['初期 毎月返済額', formatYen(res.variable.initialMonthlyPaymentYen), formatYen(res.fixed.initialMonthlyPaymentYen), formatYen(res.fixed.initialMonthlyPaymentYen - res.variable.initialMonthlyPaymentYen), false],
+        ['最大 毎月返済額', formatYen(res.variable.maxMonthlyPaymentYen), formatYen(res.fixed.maxMonthlyPaymentYen), formatYen(res.fixed.maxMonthlyPaymentYen - res.variable.maxMonthlyPaymentYen), false],
+        ['総利息額', formatMan(res.variable.totalInterestYen), formatMan(res.fixed.totalInterestYen), formatMan(res.fixed.totalInterestYen - res.variable.totalInterestYen), false],
+        ['総返済額（控除前）', formatMan(res.variable.totalPaymentYen), formatMan(res.fixed.totalPaymentYen), formatMan(res.fixed.totalPaymentYen - res.variable.totalPaymentYen), false],
+        ['住宅ローン控除 累計（概算）', formatMan(res.variable.totalTaxCreditYen), formatMan(res.fixed.totalTaxCreditYen), formatMan(res.fixed.totalTaxCreditYen - res.variable.totalTaxCreditYen), false],
+        ['実質負担総額（総返済 − 控除）', formatMan(res.variable.netTotalCostYen), formatMan(res.fixed.netTotalCostYen), formatMan(res.fixed.netTotalCostYen - res.variable.netTotalCostYen), true],
+      ];
+      rows.forEach(([label, vStr, fStr, dStr, bold]) => {
+        const tr = document.createElement('tr');
+        if (bold) tr.className = 'is-current-tier';
+        [label, vStr, fStr, dStr].forEach((txt, idx) => {
+          const td = document.createElement('td');
+          if (idx > 0) td.className = 'num';
+          if (bold) {
+            const st = document.createElement('strong');
+            st.textContent = txt;
+            td.appendChild(st);
+          } else {
+            td.textContent = txt;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      // Prepay vs NISA panel
+      $('mc-prepay-total-badge').textContent = `投入総額：${formatMan(pv.totalContributedYen)}（${years}年完済時点まで）`;
+      $('mc-prepay-net').textContent = formatMan(pv.prepayNetBenefitYen);
+      $('mc-prepay-detail').textContent = `総利息軽減 ${formatMan(pv.interestSavedYen)} − 控除減少 ${formatMan(pv.taxCreditLostYen)}`;
+      $('mc-prepay-shorten').textContent = `返済期間短縮：${Math.floor(pv.monthsSaved / 12)}年${pv.monthsSaved % 12}ヶ月`;
+      $('mc-nisa-rate-inline').textContent = pv.nisaReturnPct.toFixed(1);
+      $('mc-nisa-net').textContent = formatMan(pv.nisaNetBenefitYen);
+      $('mc-nisa-detail').textContent = `最終評価額 ${formatMan(pv.nisaFinalValueAfterTaxYen)}（元本 ${formatMan(pv.totalContributedYen)}）`;
+      $('mc-nisa-cap-note').textContent = pv.nisaOverflowUsed
+        ? '※1,800万円の生涯枠超過分は特定口座（20.315%課税）として試算'
+        : '※全額を新NISA非課税枠内で試算（流動性を維持）';
+
+      const cardPrepay = $('mc-card-prepay');
+      const cardNisa = $('mc-card-nisa');
+      cardPrepay.className = pv.winner === 'prepay' ? 'th-cmp-card is-plus' : 'th-cmp-card';
+      cardNisa.className = pv.winner === 'nisa' ? 'th-cmp-card is-plus' : 'th-cmp-card';
+    }
+
+    // Bind sliders
+    $in('mc-principal-slider')?.addEventListener('input', () => {
+      $in('mc-principal-man').value = $in('mc-principal-slider').value;
+      update();
+    });
+    $in('mc-years-slider')?.addEventListener('input', () => {
+      $in('mc-years').value = $in('mc-years-slider').value;
+      update();
+    });
+
+    [
+      'mc-principal-man',
+      'mc-years',
+      'mc-var-rate',
+      'mc-fix-rate',
+      'mc-housing-category',
+      'mc-child-household',
+      'mc-income-man',
+      'mc-prepay-lump-man',
+      'mc-prepay-monthly-man',
+      'mc-prepay-start-year',
+      'mc-nisa-return',
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', update);
+      el?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.mc-stress-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stressScenario = (btn.dataset.stress || 'gradual') as StressScenarioId;
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.mc-chart-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chartMode = btn.dataset.chartMode === 'balance' ? 'balance' : 'cumulative';
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.mc-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('mc-principal-man').value = btn.dataset.principalMan ?? '4000';
+        $in('mc-years').value = btn.dataset.years ?? '35';
+        $in('mc-var-rate').value = Number(btn.dataset.varRate ?? 0.6).toFixed(2);
+        $in('mc-fix-rate').value = Number(btn.dataset.fixRate ?? 1.9).toFixed(2);
+        $sel('mc-housing-category').value = btn.dataset.category ?? 'new_zeh';
+        $sel('mc-child-household').value = btn.dataset.child ?? '0';
+        stressScenario = (btn.dataset.stress || 'gradual') as StressScenarioId;
+        update();
+      });
+    });
+
+    // ?principal=<万円> クエリパラメータ自動引き継ぎ（null->0 防止ガード）
+    const params = new URLSearchParams(window.location.search);
+    const rawPrincipal = params.get('principal');
+    if (rawPrincipal !== null && rawPrincipal.trim() !== '') {
+      const qPrincipal = Number(rawPrincipal);
+      if (Number.isFinite(qPrincipal) && qPrincipal >= 0 && qPrincipal <= 20000) {
+        $in('mc-principal-man').value = String(Math.round(qPrincipal));
+      }
+    }
+
+    update();
+  }
+</script>
