@@ -326,6 +326,42 @@ export function getIdecoMonthlyCap2027(category) {
 }
 
 /**
+ * 2027年1月改正 iDeCo月額拠出上限の超過チェック・安全クランプ
+ * @param {number} monthlyYen
+ */
+export function validateIdecoMonthlyCap2027(monthlyYen) {
+  const requestedYen = Math.max(0, Math.round(Number(monthlyYen ?? 0) || 0));
+  const cap1 = IDECO_CAPS_2027.category1.monthly_yen;
+  const cap2 = IDECO_CAPS_2027.category2.monthly_yen;
+  const cap3 = IDECO_CAPS_2027.category3.monthly_yen;
+  const exceedsMaxCap = requestedYen > cap1;
+  const exceedsCat2Cap = requestedYen > cap2;
+  const exceedsCat3Cap = requestedYen > cap3;
+  const effectiveMonthlyYen = Math.min(requestedYen, cap1);
+
+  let notice = '';
+  if (exceedsMaxCap) {
+    notice = `※2027年1月改正の最大上限（第1号 ${formatYen(cap1)}）を超過しているため、試算上は月額 ${formatYen(cap1)} 上限で計算しています。`;
+  } else if (exceedsCat2Cap) {
+    notice = `※第2号（会社員・公務員等）上限 ${formatYen(cap2)} を超えています（第1号上限 ${formatYen(cap1)} の範囲内）。`;
+  } else if (exceedsCat3Cap) {
+    notice = `※第3号（専業主婦・主夫等）上限 ${formatYen(cap3)} を超えています（第2号 ${formatYen(cap2)}・第1号 ${formatYen(cap1)} の範囲内）。`;
+  }
+
+  return {
+    requestedYen,
+    effectiveMonthlyYen,
+    maxCapYen: cap1,
+    cat2CapYen: cap2,
+    cat3CapYen: cap3,
+    exceedsMaxCap,
+    exceedsCat2Cap,
+    exceedsCat3Cap,
+    notice,
+  };
+}
+
+/**
  * 毎年のiDeCo節税額をNISA枠（枠超過分は課税口座20.315%）へ再投資した場合の複利運用額を試算
  */
 export function simulateTaxSavingReinvestment(params = {}) {
@@ -562,7 +598,8 @@ export function simulateAccumulation(input) {
   const nisaMonthlyInput = Math.max(0, Number(input.nisaMonthlyYen ?? 0));
 
   let idecoBalance = Math.max(0, Number(input.idecoCurrentYen ?? 0));
-  const idecoMonthlyInput = Math.max(0, Number(input.idecoMonthlyYen ?? 0));
+  const idecoCapStatus = validateIdecoMonthlyCap2027(input.idecoMonthlyYen ?? 0);
+  const idecoMonthlyInput = idecoCapStatus.effectiveMonthlyYen;
   const idecoPastMonths =
     input.idecoPastMonths !== undefined
       ? Math.max(0, Math.round(Number(input.idecoPastMonths) || 0))
@@ -695,6 +732,7 @@ export function simulateAccumulation(input) {
     idecoDeductionYears,
     idecoTotalYears: Math.round(idecoTotalYears * 10) / 10,
     idecoContribMonths,
+    idecoCapStatus,
     totalNominalYen,
     totalRealYen,
     reinvestment,
@@ -1511,7 +1549,8 @@ export function compareIdecoContributionTiers(params) {
   const targetEndAge = clamp(Math.round(Number(params?.endAge ?? NISA_IDECO_DEFAULTS.receiveAge) || NISA_IDECO_DEFAULTS.receiveAge), currentAge, taxRules.ideco.max_receive_age);
   const contribStopAge = Math.min(targetEndAge, taxRules.ideco.contribution_max_age);
   const contribYears = Math.max(0, contribStopAge - currentAge);
-  const currentMonthlyYen = Math.max(0, Math.round(Number(params?.currentMonthlyYen ?? 0) || 0));
+  const capStatus = validateIdecoMonthlyCap2027(params?.currentMonthlyYen ?? 0);
+  const currentMonthlyYen = capStatus.effectiveMonthlyYen;
 
   let closestTier = IDECO_CONTRIBUTION_TIERS[0];
   let minDiff = Math.abs(currentMonthlyYen - closestTier);
@@ -1561,6 +1600,7 @@ export function compareIdecoContributionTiers(params) {
     contribStopAge,
     contribYears,
     currentMonthlyYen,
+    capStatus,
     maxAnnualSavingYen,
     currentSummary,
     tiers,
@@ -2215,7 +2255,8 @@ export function buildTaxAdvantageSeries(input = {}) {
   let nisaBalance = accountMode === 'ideco' ? 0 : Math.max(0, Number(input.nisaCurrentYen ?? 0));
   let idecoBalance = accountMode === 'nisa' ? 0 : Math.max(0, Number(input.idecoCurrentYen ?? 0));
   const nisaMonthlyInput = accountMode === 'ideco' ? 0 : Math.max(0, Number(input.nisaMonthlyYen ?? 0));
-  const idecoMonthlyInput = accountMode === 'nisa' ? 0 : Math.max(0, Number(input.idecoMonthlyYen ?? 0));
+  const idecoCapStatus = validateIdecoMonthlyCap2027(accountMode === 'nisa' ? 0 : (input.idecoMonthlyYen ?? 0));
+  const idecoMonthlyInput = accountMode === 'nisa' ? 0 : idecoCapStatus.effectiveMonthlyYen;
 
   let nisaBookUsed = clamp(Math.min(nisaBalance, nisaRule.lifetime_limit_yen), 0, nisaRule.lifetime_limit_yen);
   const nisaMonthlyCap = nisaRule.annual_limit_yen / 12;

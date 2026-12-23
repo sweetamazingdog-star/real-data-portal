@@ -8,6 +8,7 @@ import {
   calcRetirementTax,
   calcIdecoAnnualTaxSavingFromTaxableIncome,
   getIdecoMonthlyCap2027,
+  validateIdecoMonthlyCap2027,
   simulateTaxSavingReinvestment,
   buildNisaQuickTable,
   formatMonthsAsYearsMonths,
@@ -1064,4 +1065,137 @@ test('buildNisaQuickTable produces 4x4 matrix respecting 18M lifetime cap', () =
   assert.equal(r10.cells[2].principalYen, taxRules.nisa.lifetime_limit_yen);
   assert.equal(r10.cells[3].capReached, true); // 30年
   assert.equal(r10.cells[3].principalYen, taxRules.nisa.lifetime_limit_yen);
+});
+
+test('validateIdecoMonthlyCap2027 clamps inputs above 75,000 yen and flags category thresholds', () => {
+  const ok = validateIdecoMonthlyCap2027(23000);
+  assert.equal(ok.effectiveMonthlyYen, 23000);
+  assert.equal(ok.exceedsMaxCap, false);
+  assert.equal(ok.exceedsCat2Cap, false);
+  assert.equal(ok.exceedsCat3Cap, false);
+  assert.equal(ok.notice, '');
+
+  const overCat3 = validateIdecoMonthlyCap2027(24000);
+  assert.equal(overCat3.effectiveMonthlyYen, 24000);
+  assert.equal(overCat3.exceedsCat3Cap, true);
+  assert.equal(overCat3.exceedsCat2Cap, false);
+  assert.equal(overCat3.exceedsMaxCap, false);
+
+  const overCat2 = validateIdecoMonthlyCap2027(63000);
+  assert.equal(overCat2.effectiveMonthlyYen, 63000);
+  assert.equal(overCat2.exceedsCat2Cap, true);
+  assert.equal(overCat2.exceedsMaxCap, false);
+
+  const overMax = validateIdecoMonthlyCap2027(100000);
+  assert.equal(overMax.effectiveMonthlyYen, 75000);
+  assert.equal(overMax.exceedsMaxCap, true);
+  assert.match(overMax.notice, /75,000円/);
+
+  // simulateAccumulation / compareIdecoContributionTiers / buildTaxAdvantageSeries also clamp to 75,000
+  const acc75 = simulateAccumulation({
+    currentAge: 40,
+    receiveAge: 65,
+    annualIncomeYen: 7000000,
+    nisaCurrentYen: 0,
+    nisaMonthlyYen: 0,
+    idecoCurrentYen: 0,
+    idecoMonthlyYen: 75000,
+    expectedReturnPct: 5,
+    trustFeePct: 0.1,
+    inflationPct: 2,
+  });
+  const acc100 = simulateAccumulation({
+    currentAge: 40,
+    receiveAge: 65,
+    annualIncomeYen: 7000000,
+    nisaCurrentYen: 0,
+    nisaMonthlyYen: 0,
+    idecoCurrentYen: 0,
+    idecoMonthlyYen: 100000,
+    expectedReturnPct: 5,
+    trustFeePct: 0.1,
+    inflationPct: 2,
+  });
+  assert.equal(acc100.idecoNominalYen, acc75.idecoNominalYen);
+  assert.equal(acc100.totalIdecoTaxSavingYen, acc75.totalIdecoTaxSavingYen);
+  assert.equal(acc100.idecoCapStatus.exceedsMaxCap, true);
+
+  const tiers100 = compareIdecoContributionTiers({
+    annualIncomeMan: 700,
+    currentAge: 40,
+    endAge: 65,
+    currentMonthlyYen: 100000,
+  });
+  assert.equal(tiers100.currentMonthlyYen, 75000);
+  assert.equal(tiers100.capStatus.exceedsMaxCap, true);
+});
+
+test('boundary values (0 yen, 100M balance, 480 months, all-0% allocation, nisa-only reinvest isolation) produce finite consistent results', () => {
+  const zeroAcc = simulateAccumulation({
+    currentAge: 40,
+    receiveAge: 65,
+    annualIncomeYen: 0,
+    taxableIncomeYen: 0,
+    nisaCurrentYen: 0,
+    nisaMonthlyYen: 0,
+    idecoCurrentYen: 0,
+    idecoMonthlyYen: 0,
+    idecoPastMonths: 0,
+    expectedReturnPct: 0,
+    trustFeePct: 0,
+    inflationPct: 0,
+    reinvestTaxSaving: true,
+  });
+  assert.equal(zeroAcc.totalNominalYen, 0);
+  assert.equal(zeroAcc.reinvestment.upliftYen, 0);
+
+  const bigAcc = simulateAccumulation({
+    currentAge: 40,
+    receiveAge: 65,
+    annualIncomeYen: 12000000,
+    nisaCurrentYen: 100000000,
+    nisaMonthlyYen: 300000,
+    idecoCurrentYen: 100000000,
+    idecoMonthlyYen: 75000,
+    idecoPastMonths: 480,
+    expectedReturnPct: 15,
+    trustFeePct: 0.1,
+    inflationPct: 2,
+    reinvestTaxSaving: true,
+  });
+  assert.ok(Number.isFinite(bigAcc.totalNominalWithReinvestYen) && bigAcc.totalNominalWithReinvestYen > 0);
+  assert.equal(bigAcc.idecoPastMonths, 480);
+
+  const zeroAlloc = combineInvestAndCashAllocation({
+    equity: 0,
+    bond: 0,
+    reit: 0,
+    investMonthlyYen: 50000,
+    cashMonthlyYen: 0,
+  });
+  assert.equal(zeroAlloc.invest.isNormalized, true);
+  assert.equal(
+    Math.round((zeroAlloc.household.equity + zeroAlloc.household.bond + zeroAlloc.household.reit + zeroAlloc.household.cash) * 10) / 10,
+    100
+  );
+
+  // NISA only mode ignores reinvestTaxSaving even if true
+  const sNisaOn = buildTaxAdvantageSeries({
+    accountMode: 'nisa',
+    currentAge: 40,
+    receiveAge: 65,
+    nisaMonthlyYen: 50000,
+    idecoMonthlyYen: 23000,
+    reinvestTaxSaving: true,
+  });
+  const sNisaOff = buildTaxAdvantageSeries({
+    accountMode: 'nisa',
+    currentAge: 40,
+    receiveAge: 65,
+    nisaMonthlyYen: 50000,
+    idecoMonthlyYen: 23000,
+    reinvestTaxSaving: false,
+  });
+  assert.equal(sNisaOn.reinvestUpliftYen, 0);
+  assert.equal(sNisaOn.finalPoint.advantagedTotalYen, sNisaOff.finalPoint.advantagedTotalYen);
 });

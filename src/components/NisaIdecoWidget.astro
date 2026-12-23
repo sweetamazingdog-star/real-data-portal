@@ -445,7 +445,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
             </div>
             <div class="field">
               <label for="ni-nisa-bal-yen">NISA 現在残高（円）</label>
-              <input id="ni-nisa-bal-yen" type="number" min="0" max="50000000" step="10000" value={def.nisaCurrentYen} />
+              <input id="ni-nisa-bal-yen" type="number" min="0" max="100000000" step="10000" value={def.nisaCurrentYen} />
               <div class="months-ym-hint" id="ni-nisa-bal-man-hint">≈ {(def.nisaCurrentYen / 10000).toFixed(1)}万円</div>
             </div>
             <div class="field">
@@ -465,11 +465,11 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
             <div class="field">
               <label for="ni-ideco-mo-yen">iDeCo 毎月積立額（円）</label>
               <input id="ni-ideco-mo-yen" type="number" min="0" max="75000" step="1000" value={def.idecoMonthlyYen} />
-              <div class="months-ym-hint">2027年1月上限：75,000円（第1号）</div>
+              <div class="months-ym-hint" id="ni-ideco-cap-hint">2027年1月上限：第1号75,000円／第2号62,000円／第3号23,000円</div>
             </div>
             <div class="field">
               <label for="ni-ideco-bal-yen">iDeCo 現在残高（円）</label>
-              <input id="ni-ideco-bal-yen" type="number" min="0" max="30000000" step="10000" value={def.idecoCurrentYen} />
+              <input id="ni-ideco-bal-yen" type="number" min="0" max="100000000" step="10000" value={def.idecoCurrentYen} />
               <div class="months-ym-hint" id="ni-ideco-bal-man-hint">≈ {(def.idecoCurrentYen / 10000).toFixed(1)}万円</div>
             </div>
             <div class="field">
@@ -1565,6 +1565,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     estimatePastBenefit,
     buildObjectiveSummary,
     buildTaxAdvantageSeries,
+    validateIdecoMonthlyCap2027,
     formatMonthsAsYearsMonths,
     calcIdecoContributionDuration,
     DEFAULT_IDECO_ANNUAL_FEE_YEN,
@@ -2026,11 +2027,16 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
         const begMoHint = document.getElementById('ni-beg-monthly-hint');
         if (begMoHint) {
-          const sum = effNisaMonthlyYen + effIdecoMonthlyYen;
-          begMoHint.textContent =
+          const cap = validateIdecoMonthlyCap2027(effIdecoMonthlyYen);
+          const sum = effNisaMonthlyYen + (accountMode === 'nisa' ? 0 : cap.effectiveMonthlyYen);
+          const baseText =
             accountMode === 'nisa'
               ? `毎月 ${formatYen(effNisaMonthlyYen)}（年間 ${formatMan(effNisaMonthlyYen * 12)}）`
               : `合計 ${formatYen(sum)}/月（2027年1月改正上限：第2号6.2万／第1号7.5万／第3号2.3万）`;
+          begMoHint.textContent =
+            accountMode !== 'nisa' && cap.notice ? `${baseText} ${cap.notice}` : baseText;
+          begMoHint.style.color =
+            accountMode !== 'nisa' && cap.exceedsMaxCap ? 'var(--rdl-danger)' : '';
         }
         const begYrHint = document.getElementById('ni-beg-years-hint');
         if (begYrHint) {
@@ -2057,6 +2063,12 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         if (nBalHint) nBalHint.textContent = `≈ ${(effNisaBalYen / 10000).toFixed(1)}万円`;
         const iBalHint = document.getElementById('ni-ideco-bal-man-hint');
         if (iBalHint) iBalHint.textContent = `≈ ${(effIdecoBalYen / 10000).toFixed(1)}万円`;
+        const iCapHint = document.getElementById('ni-ideco-cap-hint');
+        if (iCapHint) {
+          const cap = validateIdecoMonthlyCap2027(effIdecoMonthlyYen);
+          iCapHint.textContent = cap.notice || '2027年1月上限：第1号75,000円／第2号62,000円／第3号23,000円';
+          iCapHint.style.color = cap.exceedsMaxCap ? 'var(--rdl-danger)' : '';
+        }
       }
 
       const idecoPastYm = formatMonthsAsYearsMonths(idecoPastMonthsVal);
@@ -2192,6 +2204,12 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
           acc.reinvestment.overflowToTaxableYen > 0 ? `課税口座超過 ${formatMan(acc.reinvestment.taxableEndNetYen)}` : '—',
           `+${formatMan(acc.reinvestment.upliftYen)}（運用後 ${formatMan(acc.reinvestment.totalEndNetYen)}）`,
         ]);
+        accRows.push([
+          '再投資込み 合計名目残高（KPI一致）',
+          '—',
+          '—',
+          `${formatMan(acc.totalNominalWithReinvestYen)}（実質 ${formatMan(acc.totalRealWithReinvestYen)}）`,
+        ]);
       }
       accRows.forEach((cols, rIdx) => {
         const tr = document.createElement('tr');
@@ -2200,7 +2218,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
           if (cIdx === 1) td.className = `num ni-col-nisa${accountMode === 'ideco' ? ' hidden-col' : ''}`;
           else if (cIdx === 2) td.className = `num ni-col-ideco${accountMode === 'nisa' ? ' hidden-col' : ''}`;
           else if (cIdx === 3) td.className = 'num';
-          if ((rIdx <= 1 || rIdx === 4) && cIdx === 3) {
+          if ((rIdx <= 1 || rIdx >= 4) && cIdx === 3) {
             const strong = document.createElement('strong');
             strong.textContent = txt;
             td.appendChild(strong);
@@ -2801,10 +2819,11 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 
       const cur = tierRes.currentSummary;
       const banner = $('ni-ideco-burden-banner');
+      const capNotice = tierRes.capStatus?.notice ? ` ${tierRes.capStatus.notice}` : '';
       if (cur.monthlyYen <= 0) {
         banner.textContent = 'iDeCo毎月積立額が 0円 です。上の区分ボタンまたは入力欄から掛金を設定すると実質月額負担を試算できます。';
       } else {
-        banner.textContent = `毎月 ${formatYen(cur.monthlyYen)} 拠出 → 節税（月換算 ${formatYen(cur.monthlyTaxSavingYen)}）により 実質負担は月 ${formatYen(cur.effectiveMonthlyBurdenYen)}（約${cur.effectiveDiscountPct.toFixed(1)}%オフ）`;
+        banner.textContent = `毎月 ${formatYen(cur.monthlyYen)} 拠出 → 節税（月換算 ${formatYen(cur.monthlyTaxSavingYen)}）により 実質負担は月 ${formatYen(cur.effectiveMonthlyBurdenYen)}（約${cur.effectiveDiscountPct.toFixed(1)}%オフ）${capNotice}`;
       }
 
       const tbody = $('ni-ideco-tier-tbody');

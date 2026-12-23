@@ -272,12 +272,18 @@ const basePopYear = DATASET_META.population_years[0];
         ['空き家率', `${a.vacancy_rate_pct.toFixed(1)}%`, `${b.vacancy_rate_pct.toFixed(1)}%`, `${vacDiff >= 0 ? '+' : ''}${vacDiff.toFixed(1)}pt`],
       ];
 
-      tbody.innerHTML = rows
-        .map(
-          (r) =>
-            `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num" style="font-weight:700;">${r[3]}</td></tr>`
-        )
-        .join('');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      rows.forEach((r) => {
+        const tr = document.createElement('tr');
+        r.forEach((cell, idx) => {
+          const td = document.createElement('td');
+          if (idx > 0) td.className = 'num';
+          if (idx === 3) td.style.fontWeight = '700';
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
 
       // Chart 1: Breakdown bar chart
       const breakData = {
