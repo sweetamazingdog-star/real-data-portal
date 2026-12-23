@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { simulateLifePlan } from '../src/lib/calc-lifeplan-core.mjs';
+import {
+  simulateLifePlan,
+  simulateLifePlanComparison,
+  buildLifeEventsSchedule,
+} from '../src/lib/calc-lifeplan-core.mjs';
 
 test('35歳・年収600万・賃貸 vs 40歳・年収800万・住宅ローン4,000万の通算整合性', () => {
   const rentPlan = simulateLifePlan({
@@ -173,4 +177,105 @@ test('エッジケース：64歳/65歳/70歳・年収0円・ローンなし・�
   });
   assert.ok(extreme.timeline.every((p) => Number.isFinite(p.financialAssetsYen) && Number.isFinite(p.netWorthYen)));
   assert.ok(Number.isFinite(extreme.assetsAt65NetYen));
+});
+
+test('What-If Plan A vs Plan B：4トグル同時最適化で資産寿命と純資産が改善', () => {
+  const baseInput = {
+    currentAge: 42,
+    familyPreset: 'spouse_child',
+    annualIncomeYen: 6500000,
+    housingMode: 'rent',
+    monthlyRentYen: 120000,
+    nisaMonthlyYen: 20000,
+    idecoMonthlyYen: 0,
+    currentAssetsYen: 3000000,
+    basicLivingMonthlyYen: 210000,
+    pensionMonthly65Yen: 140000,
+    retirementLivingMonthlyYen: 240000,
+    activeReturnPct: 4.5,
+    retirementReturnPct: 2.5,
+    inflationPct: 0,
+  };
+
+  const none = simulateLifePlanComparison(baseInput, {});
+  assert.equal(none.hasWhatIf, false);
+  assert.equal(none.endNetWorthDiffYen, 0);
+
+  const improved = simulateLifePlanComparison(baseInput, {
+    boostIdeco: true,
+    boostNisa20k: true,
+    delayPension70: true,
+    cutFixedCost30k: true,
+  });
+  assert.equal(improved.hasWhatIf, true);
+  assert.ok(improved.age65AssetsDiffYen > 0);
+  assert.ok(improved.endNetWorthDiffYen > 0);
+  assert.ok(improved.lifespanDiffYears >= 0);
+  assert.equal(improved.planB.pensionStartAge, 70);
+  assert.equal(improved.planB.idecoMonthlyYen, 23000);
+});
+
+test('3シナリオ・ストレステスト：インフレ2%と65歳直前暴落-25%で厳しく変化', () => {
+  const baseInput = {
+    currentAge: 40,
+    familyPreset: 'spouse',
+    annualIncomeYen: 7000000,
+    housingMode: 'rent',
+    monthlyRentYen: 110000,
+    nisaMonthlyYen: 40000,
+    idecoMonthlyYen: 20000,
+    currentAssetsYen: 5000000,
+    basicLivingMonthlyYen: 200000,
+    pensionMonthly65Yen: 160000,
+    retirementLivingMonthlyYen: 230000,
+    activeReturnPct: 5.0,
+    retirementReturnPct: 3.0,
+    inflationPct: 0,
+  };
+
+  const std = simulateLifePlan({ ...baseInput, stressScenario: 'standard' });
+  const inf2 = simulateLifePlan({ ...baseInput, stressScenario: 'inflation2' });
+  const crash = simulateLifePlan({ ...baseInput, stressScenario: 'crash25' });
+
+  assert.equal(inf2.effectiveInflationPct, 2);
+  assert.equal(crash.effectiveInflationPct, 1);
+  assert.ok(crash.assetsAt65NetYen < std.assetsAt65NetYen);
+  assert.ok(inf2.endNetWorthYen <= std.endNetWorthYen);
+  assert.ok(std.crash25Preview !== null);
+  assert.equal(std.crash25Preview.depletionAge, crash.retirement.patternA.depletionAge);
+});
+
+test('ライフイベント（教育費・退職金・10年ごと大型支出）と年次キャッシュフロー表', () => {
+  const evPub = buildLifeEventsSchedule({ currentAge: 38, childrenCount: 2, educationTrack: 'public', periodicMajorCostYen: 2000000 });
+  const evPriv = buildLifeEventsSchedule({ currentAge: 38, childrenCount: 2, educationTrack: 'private_hs', periodicMajorCostYen: 2000000 });
+  assert.ok(evPriv.totalEducationYen > evPub.totalEducationYen);
+  assert.ok(evPub.totalMajorYen >= 8000000);
+
+  const plan = simulateLifePlan({
+    currentAge: 40,
+    familyPreset: 'spouse_child',
+    annualIncomeYen: 7500000,
+    housingMode: 'mortgage',
+    mortgagePrincipalYen: 35000000,
+    mortgageYears: 30,
+    mortgageRatePct: 0.6,
+    mortgageCategory: 'new_zeh',
+    nisaMonthlyYen: 40000,
+    idecoMonthlyYen: 20000,
+    currentAssetsYen: 5000000,
+    basicLivingMonthlyYen: 220000,
+    pensionMonthly65Yen: 160000,
+    retirementLivingMonthlyYen: 230000,
+    childrenCount: 2,
+    educationTrack: 'private_hs',
+    retirementBonusYen: 10000000,
+    periodicMajorCostYen: 2000000,
+  });
+
+  assert.ok(plan.retirementBonusNetYen > 0);
+  assert.ok(plan.cashflowTable.length === 60); // ages 41..100
+  assert.equal(plan.cashflowTable[0].age, 41);
+  assert.equal(plan.cashflowTable[plan.cashflowTable.length - 1].age, 100);
+  assert.ok(plan.cashflowTable.some((r) => r.eventExpenseYen > 0));
+  assert.ok(plan.cashflowTable.every((r) => Number.isFinite(r.annualBalanceYen) && Number.isFinite(r.netWorthYen)));
 });

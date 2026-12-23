@@ -238,18 +238,62 @@ a:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  align-items: stretch;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  align-items: stretch;
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  align-items: stretch;
+}
+
+/* Global equal-height & top/bottom-aligned cards inside grids */
+.grid-2 > .card,
+.grid-3 > .card,
+.grid-4 > .card,
+.grid-2 > .tool-teaser,
+.grid-3 > .tool-teaser,
+.grid-2 > .card + .card,
+.grid-3 > .card + .card,
+.grid-4 > .card + .card {
+  margin-top: 0;
+  margin-bottom: 0;
+  height: 100%;
+}
+
+.grid-2 > article.card,
+.grid-3 > article.card,
+.grid-2 > .tool-teaser,
+.grid-3 > .tool-teaser {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.grid-2 > article.card > .cta-btn,
+.grid-3 > article.card > .cta-btn,
+.grid-2 > .tool-teaser > .cta-btn,
+.grid-3 > .tool-teaser > .cta-btn {
+  margin-top: auto !important;
+  align-self: flex-start;
+}
+
+.grid-2 > .tool-teaser > .teaser-actions,
+.grid-3 > .tool-teaser > .teaser-actions {
+  margin-top: auto !important;
+  padding-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 /* Forms */
@@ -2940,6 +2984,147 @@ tr:hover td {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
+  align-items: stretch;
+}
+
+.lp-stress-bar {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rdl-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lp-stress-btn.active {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #ffffff;
+}
+
+.lp-events-grid {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rdl-border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lp-event-box {
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lp-event-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lp-event-chips .btn-preset {
+  padding: 3px 9px;
+  font-size: 0.74rem;
+}
+
+.lp-event-chips .btn-preset.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.lp-crash-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-top: 4px;
+  width: fit-content;
+}
+
+.lp-crash-badge.is-ok {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.lp-crash-badge.is-warn {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.lp-crash-badge.is-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.lp-whatif-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lp-whatif-btn {
+  border: 1px solid var(--rdl-border-strong);
+  background: var(--rdl-surface-sub);
+  color: var(--rdl-ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lp-whatif-btn:hover {
+  border-color: #059669;
+  background: #ecfdf5;
+}
+
+.lp-whatif-btn.active {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.lp-whatif-banner {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: var(--rdl-radius-sm);
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--rdl-ink-muted);
+}
+
+.lp-whatif-banner.is-active {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.lp-cf-neg {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.lp-cf-pos {
+  color: #047857;
+  font-weight: 700;
 }
 
 .lp-mini-card {
@@ -3041,7 +3226,8 @@ tr:hover td {
   .mc-adv-grid,
   .mc-rate-grid,
   .lp-loan-grid,
-  .lp-tools-grid {
+  .lp-tools-grid,
+  .lp-events-grid {
     grid-template-columns: 1fr;
   }
   .pr-bar-text {

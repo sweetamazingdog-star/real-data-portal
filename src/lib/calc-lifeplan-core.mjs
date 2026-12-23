@@ -9,6 +9,24 @@ const NISA_LIFETIME_CAP_YEN = taxRules.nisa.lifetime_limit_yen;
 const CAPITAL_GAINS_TAX_RATE = taxRules.nisa.capital_gains_tax_rate;
 const MAX_IDECO_MONTHLY_YEN = taxRules.ideco.monthly_caps_2027.category1.monthly_yen;
 
+export const STRESS_SCENARIOS_LP = [
+  { id: 'standard', label: '標準', note: '設定した利回り・インフレ率で推移' },
+  { id: 'inflation2', label: 'インフレ2%定着（生活費毎年+2%）', note: '現役・老後とも生活費が毎年2%上昇する想定' },
+  { id: 'crash25', label: '65歳直前暴落（-25%＋インフレ1%）', note: '64歳時点で金融資産が25%下落し、インフレ1%で推移' },
+];
+
+export const EDUCATION_TRACKS = [
+  { id: 'public', label: '公立中心（約795万/人）' },
+  { id: 'private_hs', label: '高校から私立（約1,390万/人）' },
+];
+
+export const WHAT_IF_OPTIONS = [
+  { id: 'boostIdeco', label: 'iDeCo活用（月2.3万＋節税再投資）' },
+  { id: 'boostNisa20k', label: 'NISA積立＋月2万円' },
+  { id: 'delayPension70', label: '公的年金を70歳へ繰下げ' },
+  { id: 'cutFixedCost30k', label: '固定費・住居費－月3万円' },
+];
+
 export const LIFEPLAN_DEFAULTS = {
   currentAge: 40,
   familyPreset: 'spouse_child',
@@ -28,6 +46,11 @@ export const LIFEPLAN_DEFAULTS = {
   activeReturnPct: 5.0,
   retirementReturnPct: 3.0,
   inflationPct: 0,
+  stressScenario: 'standard',
+  childrenCount: 0,
+  educationTrack: 'public',
+  retirementBonusMan: 0,
+  periodicMajorCostMan: 0,
 };
 
 export const LIFEPLAN_PRESETS = [
@@ -120,6 +143,57 @@ function estimateIdecoLumpTax(idecoBalanceYen, contributionYears) {
 }
 
 /**
+ * ライフイベント年次支出スケジュール生成（教育費・10年ごと大型支出）
+ */
+export function buildLifeEventsSchedule({
+  currentAge = 40,
+  childrenCount = 0,
+  educationTrack = 'public',
+  periodicMajorCostYen = 0,
+} = {}) {
+  const age0 = Math.round(clamp(currentAge, 20, 75));
+  const count = Math.round(clamp(childrenCount, 0, 3));
+  const isPrivateHs = educationTrack === 'private_hs';
+  const major = Math.max(0, Math.round(Number(periodicMajorCostYen) || 0));
+
+  const byAge = {};
+  let totalEducationYen = 0;
+  let totalMajorYen = 0;
+
+  const add = (age, amt) => {
+    if (amt <= 0 || age > 100) return;
+    byAge[age] = (byAge[age] ?? 0) + amt;
+  };
+
+  for (let c = 0; c < count; c++) {
+    const startAge = age0 + 2 + c * 2;
+    for (let yr = 0; yr < 15; yr++) {
+      const age = startAge + yr;
+      if (age >= 65) break;
+      let cost = 0;
+      if (yr <= 7) cost = isPrivateHs ? 350000 : 250000;
+      else if (yr <= 10) cost = isPrivateHs ? 1100000 : 450000;
+      else cost = isPrivateHs ? 1950000 : 1150000;
+      add(age, cost);
+      totalEducationYen += cost;
+    }
+  }
+
+  if (major > 0) {
+    for (let age = age0 + 10; age <= 85; age += 10) {
+      add(age, major);
+      totalMajorYen += major;
+    }
+  }
+
+  return {
+    byAge,
+    totalEducationYen,
+    totalMajorYen,
+  };
+}
+
+/**
  * 全5ツール統合：人生マネー総合キャッシュフロー診断
  */
 export function simulateLifePlan(input = {}) {
@@ -138,17 +212,43 @@ export function simulateLifePlan(input = {}) {
   const mortgageCategory = input.mortgageCategory ?? LIFEPLAN_DEFAULTS.mortgageCategory;
 
   const nisaMonthlyYen = Math.max(0, Math.round(Number(input.nisaMonthlyYen ?? LIFEPLAN_DEFAULTS.nisaMonthlyYen) || 0));
+  const extraNisaMonthlyYen = Math.max(0, Math.round(Number(input.extraNisaMonthlyYen ?? 0) || 0));
   const rawIdecoMonthlyYen = Math.max(0, Math.round(Number(input.idecoMonthlyYen ?? LIFEPLAN_DEFAULTS.idecoMonthlyYen) || 0));
   const idecoMonthlyYen = currentAge < 65 ? Math.min(rawIdecoMonthlyYen, MAX_IDECO_MONTHLY_YEN) : 0;
 
   const currentAssetsYen = Math.max(0, Math.round(Number(input.currentAssetsYen ?? LIFEPLAN_DEFAULTS.currentAssetsMan * 10000) || 0));
   const basicLivingMonthlyYen = Math.max(0, Math.round(Number(input.basicLivingMonthlyYen ?? LIFEPLAN_DEFAULTS.basicLivingMonthlyMan * 10000) || 0));
   const pensionMonthly65Yen = Math.max(0, Math.round(Number(input.pensionMonthly65Yen ?? LIFEPLAN_DEFAULTS.pensionMonthly65Man * 10000) || 0));
+  const pensionStartAge = Math.round(clamp(input.pensionStartAge ?? 65, 60, 75));
   const retirementLivingMonthlyYen = Math.max(0, Math.round(Number(input.retirementLivingMonthlyYen ?? LIFEPLAN_DEFAULTS.retirementLivingMonthlyMan * 10000) || 0));
 
   const activeReturnPct = clamp(input.activeReturnPct ?? LIFEPLAN_DEFAULTS.activeReturnPct, 0, 12);
   const retirementReturnPct = clamp(input.retirementReturnPct ?? LIFEPLAN_DEFAULTS.retirementReturnPct, 0, 10);
   const inflationPct = clamp(input.inflationPct ?? LIFEPLAN_DEFAULTS.inflationPct, 0, 5);
+  const stressScenario =
+    input.stressScenario === 'inflation2' || input.stressScenario === 'crash25'
+      ? input.stressScenario
+      : 'standard';
+
+  const effectiveInflationPct =
+    stressScenario === 'inflation2'
+      ? Math.max(2, inflationPct)
+      : stressScenario === 'crash25'
+        ? Math.max(1, inflationPct)
+        : inflationPct;
+
+  const childrenCount = Math.round(clamp(input.childrenCount ?? 0, 0, 3));
+  const educationTrack = input.educationTrack === 'private_hs' ? 'private_hs' : 'public';
+  const retirementBonusYen = Math.max(0, Math.round(Number(input.retirementBonusYen ?? 0) || 0));
+  const periodicMajorCostYen = Math.max(0, Math.round(Number(input.periodicMajorCostYen ?? 0) || 0));
+  const skipCrashPreview = Boolean(input.skipCrashPreview);
+
+  const events = buildLifeEventsSchedule({
+    currentAge,
+    childrenCount,
+    educationTrack,
+    periodicMajorCostYen,
+  });
 
   // 1. 住居・住宅ローン（Tool #5 再利用）
   let mortgage = null;
@@ -187,7 +287,7 @@ export function simulateLifePlan(input = {}) {
 
   const monthlyTakeHomeYen = takehome.takeHomeMonthlyYen;
   const monthlyOutflowYen = monthlyHousingYen + basicLivingMonthlyYen;
-  const monthlyInvestYen = nisaMonthlyYen + idecoMonthlyYen;
+  const monthlyInvestYen = nisaMonthlyYen + extraNisaMonthlyYen + idecoMonthlyYen;
   const monthlySurplusBeforeInvestYen = monthlyTakeHomeYen - monthlyOutflowYen;
   const monthlyFreeCashflowYen = monthlySurplusBeforeInvestYen - monthlyInvestYen;
   const housingRatioPct = monthlyTakeHomeYen > 0 ? round1((monthlyHousingYen / monthlyTakeHomeYen) * 100) : 0;
@@ -204,6 +304,8 @@ export function simulateLifePlan(input = {}) {
   // 3. 現役期の積立複利シミュレーション（現在年齢 -> 65歳）
   const workingYears = Math.max(0, 65 - currentAge);
   const monthlyRate = activeReturnPct / 100 / 12;
+  const infRate = effectiveInflationPct / 100;
+  const totalNisaMonthly = nisaMonthlyYen + extraNisaMonthlyYen;
 
   let nisaBal = currentAssetsYen;
   let nisaPrincipalUsed = 0;
@@ -212,8 +314,10 @@ export function simulateLifePlan(input = {}) {
   let idecoBal = 0;
 
   const timeline = [];
+  const cashflowTable = [];
   let assetsAt65GrossYen = currentAssetsYen;
   let idecoExitTaxEstimateYen = 0;
+  let retirementBonusNetYen = 0;
   let assetsAt65NetYen = currentAssetsYen;
   let loanBalanceAt65Yen = getLoanBalanceAtAge(65);
 
@@ -227,15 +331,15 @@ export function simulateLifePlan(input = {}) {
     });
 
     for (let y = 1; y <= workingYears; y++) {
+      const age = currentAge + y;
       for (let m = 1; m <= 12; m++) {
-        // 既存残高・新規拠出の成長
         nisaBal *= 1 + monthlyRate;
         taxableBal *= 1 + monthlyRate;
         idecoBal *= 1 + monthlyRate;
 
-        if (nisaMonthlyYen > 0) {
-          const nisaPart = Math.min(nisaMonthlyYen, Math.max(0, NISA_LIFETIME_CAP_YEN - nisaPrincipalUsed));
-          const taxablePart = nisaMonthlyYen - nisaPart;
+        if (totalNisaMonthly > 0) {
+          const nisaPart = Math.min(totalNisaMonthly, Math.max(0, NISA_LIFETIME_CAP_YEN - nisaPrincipalUsed));
+          const taxablePart = totalNisaMonthly - nisaPart;
           nisaPrincipalUsed += nisaPart;
           nisaBal += nisaPart;
           if (taxablePart > 0) {
@@ -248,29 +352,84 @@ export function simulateLifePlan(input = {}) {
         }
       }
 
-      const age = currentAge + y;
+      // 現役期のライフイベント支出（教育費・大型支出）を金融資産から控除
+      const eventExpenseYen = events.byAge[age] ?? 0;
+      if (eventExpenseYen > 0) {
+        if (nisaBal >= eventExpenseYen) {
+          nisaBal -= eventExpenseYen;
+        } else {
+          const rem = eventExpenseYen - nisaBal;
+          nisaBal = 0;
+          taxableBal = Math.max(0, taxableBal - rem);
+        }
+      }
+
+      // 65歳直前暴落ストレス（-25%）
+      if (stressScenario === 'crash25' && age === 65) {
+        nisaBal *= 0.75;
+        taxableBal *= 0.75;
+        idecoBal *= 0.75;
+      }
+
       const taxableGain = Math.max(0, taxableBal - taxablePrincipal);
       const taxableNet = taxableBal - taxableGain * CAPITAL_GAINS_TAX_RATE;
       const grossTotal = nisaBal + taxableNet + idecoBal;
+      const loanBal = getLoanBalanceAtAge(age);
+
+      const livingInflatedAnnual = Math.round(basicLivingMonthlyYen * 12 * Math.pow(1 + infRate, y - 1));
+      const loanActive = Boolean(mortgage && y <= mortgage.years);
+      const housingAnnual =
+        housingMode === 'mortgage'
+          ? (loanActive ? monthlyLoanPaymentYen * 12 : 0) + maintenanceMonthlyYen * 12
+          : Math.round(monthlyRentYen * 12 * Math.pow(1 + infRate, y - 1));
+      const livingAndHousingYen = livingInflatedAnnual + housingAnnual;
+      const netIncomeYen = takehome.takeHomeAnnualYen;
+      const annualBalanceYen = netIncomeYen - livingAndHousingYen - eventExpenseYen;
 
       if (age === 65) {
         idecoExitTaxEstimateYen = estimateIdecoLumpTax(idecoBal, workingYears);
-        assetsAt65GrossYen = Math.round(grossTotal);
-        assetsAt65NetYen = Math.max(0, Math.round(grossTotal - idecoExitTaxEstimateYen));
-        loanBalanceAt65Yen = getLoanBalanceAtAge(65);
+        if (retirementBonusYen > 0) {
+          const bonusServiceYears = Math.max(20, workingYears + 10);
+          retirementBonusNetYen = retirementBonusYen - estimateIdecoLumpTax(retirementBonusYen, bonusServiceYears);
+        }
+        assetsAt65GrossYen = Math.round(grossTotal + retirementBonusNetYen);
+        assetsAt65NetYen = Math.max(0, Math.round(grossTotal - idecoExitTaxEstimateYen + retirementBonusNetYen));
+        loanBalanceAt65Yen = loanBal;
+
         timeline.push({
           age: 65,
           phase: 'retirement',
           financialAssetsYen: assetsAt65NetYen,
-          loanBalanceYen: loanBalanceAt65Yen,
-          netWorthYen: assetsAt65NetYen - loanBalanceAt65Yen,
+          loanBalanceYen: loanBal,
+          netWorthYen: assetsAt65NetYen - loanBal,
+        });
+        cashflowTable.push({
+          age: 65,
+          phase: 'working',
+          netIncomeYen: netIncomeYen + retirementBonusNetYen,
+          livingAndHousingYen,
+          eventExpenseYen,
+          annualBalanceYen: annualBalanceYen + retirementBonusNetYen,
+          financialAssetsYen: assetsAt65NetYen,
+          loanBalanceYen: loanBal,
+          netWorthYen: assetsAt65NetYen - loanBal,
         });
       } else {
-        const loanBal = getLoanBalanceAtAge(age);
         const finAssets = Math.round(grossTotal);
         timeline.push({
           age,
           phase: 'working',
+          financialAssetsYen: finAssets,
+          loanBalanceYen: loanBal,
+          netWorthYen: finAssets - loanBal,
+        });
+        cashflowTable.push({
+          age,
+          phase: 'working',
+          netIncomeYen,
+          livingAndHousingYen,
+          eventExpenseYen,
+          annualBalanceYen,
           financialAssetsYen: finAssets,
           loanBalanceYen: loanBal,
           netWorthYen: finAssets - loanBal,
@@ -283,21 +442,31 @@ export function simulateLifePlan(input = {}) {
     loanBalanceAt65Yen = getLoanBalanceAtAge(currentAge);
   }
 
-  // 4. 老後期取り崩しシミュレーション（65歳〜100歳、Tool #4 再利用）
+  // 4. 老後期イベント支出（大型支出＋65歳以降も残る住宅ローン返済）
+  const extraExpenseByAge = {};
+  for (let age = 66; age <= 100; age++) {
+    let extra = events.byAge[age] ?? 0;
+    if (mortgage && age - currentAge <= mortgage.years && age - currentAge >= 1) {
+      extra += monthlyLoanPaymentYen * 12;
+    }
+    if (extra > 0) extraExpenseByAge[age] = extra;
+  }
+
+  // 5. 老後期取り崩しシミュレーション（65歳〜100歳、Tool #4 再利用）
   const retirement = simulateRetirementDrawdown({
     initialAssetsYen: assetsAt65NetYen,
     monthlyLivingCostYen: retirementLivingMonthlyYen,
     baseMonthlyPension65Yen: pensionMonthly65Yen,
-    pensionStartAge: 65,
+    pensionStartAge,
     expectedReturnPct: retirementReturnPct,
-    inflationPct,
+    inflationPct: effectiveInflationPct,
     swrPct: 4.0,
     accountType: 'nisa',
     hasSpouse: fam.hasSpouseDeduction,
+    extraExpenseByAge,
   });
 
   if (currentAge >= 65) {
-    // すでに65歳以上なら現在年齢から100歳までシームレスに並べる
     const startBal = Math.round(currentAssetsYen);
     const startLoan = getLoanBalanceAtAge(currentAge);
     timeline.push({
@@ -310,9 +479,23 @@ export function simulateLifePlan(input = {}) {
     for (const pt of retirement.patternA.series) {
       if (pt.age > currentAge) {
         const loanBal = getLoanBalanceAtAge(pt.age);
+        const evt = events.byAge[pt.age] ?? 0;
+        const pensionAnnual = pt.pensionNetMonthlyYen * 12;
+        const baseLivingAnnual = Math.max(0, pt.livingMonthlyYen * 12 - (extraExpenseByAge[pt.age] ?? 0));
         timeline.push({
           age: pt.age,
           phase: 'retirement',
+          financialAssetsYen: pt.balanceYen,
+          loanBalanceYen: loanBal,
+          netWorthYen: pt.balanceYen - loanBal,
+        });
+        cashflowTable.push({
+          age: pt.age,
+          phase: 'retirement',
+          netIncomeYen: pensionAnnual,
+          livingAndHousingYen: baseLivingAnnual,
+          eventExpenseYen: evt,
+          annualBalanceYen: pensionAnnual - baseLivingAnnual - evt,
           financialAssetsYen: pt.balanceYen,
           loanBalanceYen: loanBal,
           netWorthYen: pt.balanceYen - loanBal,
@@ -323,9 +506,25 @@ export function simulateLifePlan(input = {}) {
     for (const pt of retirement.patternA.series) {
       if (pt.age >= 66) {
         const loanBal = getLoanBalanceAtAge(pt.age);
+        const evt = events.byAge[pt.age] ?? 0;
+        const extraTotal = extraExpenseByAge[pt.age] ?? 0;
+        const pensionAnnual = pt.pensionNetMonthlyYen * 12;
+        const baseLivingAnnual = Math.max(0, pt.livingMonthlyYen * 12 - extraTotal);
+        const housingLoanExtra = Math.max(0, extraTotal - evt);
         timeline.push({
           age: pt.age,
           phase: 'retirement',
+          financialAssetsYen: pt.balanceYen,
+          loanBalanceYen: loanBal,
+          netWorthYen: pt.balanceYen - loanBal,
+        });
+        cashflowTable.push({
+          age: pt.age,
+          phase: 'retirement',
+          netIncomeYen: pensionAnnual,
+          livingAndHousingYen: baseLivingAnnual + housingLoanExtra,
+          eventExpenseYen: evt,
+          annualBalanceYen: pensionAnnual - (baseLivingAnnual + housingLoanExtra) - evt,
           financialAssetsYen: pt.balanceYen,
           loanBalanceYen: loanBal,
           netWorthYen: pt.balanceYen - loanBal,
@@ -334,7 +533,7 @@ export function simulateLifePlan(input = {}) {
     }
   }
 
-  // 5. 家計バランス総合ランク（S / A / B / C）＆ 優先アクションTOP3
+  // 6. 家計バランス総合ランク（S / A / B / C）＆ 優先アクションTOP3
   let score = 70;
   if (monthlyFreeCashflowYen >= 0) score += 10;
   else score -= 22;
@@ -467,13 +666,37 @@ export function simulateLifePlan(input = {}) {
     });
   }
 
-  const priorityActions = actions.slice(0, 3);
+  const endNetWorthYen = timeline[timeline.length - 1]?.netWorthYen ?? 0;
+
+  let crash25Preview = null;
+  if (!skipCrashPreview) {
+    const crashPlan =
+      stressScenario === 'crash25'
+        ? null
+        : simulateLifePlan({
+            ...input,
+            stressScenario: 'crash25',
+            skipCrashPreview: true,
+          });
+    crash25Preview = crashPlan
+      ? {
+          depletionAge: crashPlan.retirement.patternA.depletionAge,
+          finalBalanceYen: crashPlan.retirement.patternA.finalBalanceYen,
+        }
+      : {
+          depletionAge: retirement.patternA.depletionAge,
+          finalBalanceYen: retirement.patternA.finalBalanceYen,
+        };
+  }
 
   return {
     currentAge,
     familyKey,
     familyLabel: fam.label,
     housingMode,
+    stressScenario,
+    effectiveInflationPct,
+    pensionStartAge,
     annualIncomeYen,
     takehome,
     monthlyHousingYen,
@@ -484,6 +707,7 @@ export function simulateLifePlan(input = {}) {
     monthlyOutflowYen,
     monthlyInvestYen,
     nisaMonthlyYen,
+    extraNisaMonthlyYen,
     idecoMonthlyYen,
     monthlySurplusBeforeInvestYen,
     monthlyFreeCashflowYen,
@@ -496,16 +720,109 @@ export function simulateLifePlan(input = {}) {
     mortgage,
     isMortgageReverseSpread,
     currentAssetsYen,
+    retirementBonusYen,
+    retirementBonusNetYen,
+    events,
     assetsAt65GrossYen,
     idecoExitTaxEstimateYen,
     assetsAt65NetYen,
     loanBalanceAt65Yen,
     netWorthAt65Yen: assetsAt65NetYen - loanBalanceAt65Yen,
+    endNetWorthYen,
     retirement,
+    crash25Preview,
     timeline,
+    cashflowTable,
     score,
     grade,
     gradeLabel,
-    priorityActions,
+    priorityActions: actions.slice(0, 3),
+  };
+}
+
+/**
+ * Plan A（現状）vs Plan B（What-If 最適化後）のリアルタイム比較シミュレーション
+ */
+export function simulateLifePlanComparison(input = {}, whatIf = {}) {
+  const activeToggles = {
+    boostIdeco: Boolean(whatIf.boostIdeco),
+    boostNisa20k: Boolean(whatIf.boostNisa20k),
+    delayPension70: Boolean(whatIf.delayPension70),
+    cutFixedCost30k: Boolean(whatIf.cutFixedCost30k),
+  };
+  const hasWhatIf =
+    activeToggles.boostIdeco ||
+    activeToggles.boostNisa20k ||
+    activeToggles.delayPension70 ||
+    activeToggles.cutFixedCost30k;
+
+  const planA = simulateLifePlan(input);
+  if (!hasWhatIf) {
+    return {
+      planA,
+      planB: planA,
+      hasWhatIf: false,
+      activeToggles,
+      endNetWorthDiffYen: 0,
+      age65AssetsDiffYen: 0,
+      lifespanDiffYears: 0,
+    };
+  }
+
+  const nextInput = { ...input };
+  let extraNisa = Math.max(0, Number(input.extraNisaMonthlyYen ?? 0) || 0);
+
+  if (activeToggles.boostIdeco && planA.currentAge < 65 && planA.idecoMonthlyYen < 23000) {
+    nextInput.idecoMonthlyYen = 23000;
+    const fam = FAMILY_PRESETS[planA.familyKey] ?? FAMILY_PRESETS.spouse_child;
+    const ageGroup = planA.currentAge >= 40 ? '40_64' : 'under_40';
+    const thBoost = calculateTakehome({
+      annualIncomeYen: planA.annualIncomeYen,
+      ageGroup,
+      hasSpouseDeduction: fam.hasSpouseDeduction,
+      depGeneral: fam.depGeneral,
+      depSpecific: fam.depSpecific,
+      hasChildUnder23: fam.hasChildUnder23,
+      idecoMonthlyYen: 23000,
+    });
+    const annualSavingDelta = Math.max(0, planA.takehome.totalTaxYen - thBoost.totalTaxYen);
+    extraNisa += Math.round(annualSavingDelta / 12);
+  }
+
+  if (activeToggles.boostNisa20k) {
+    nextInput.nisaMonthlyYen = planA.nisaMonthlyYen + 20000;
+  }
+
+  if (activeToggles.delayPension70) {
+    nextInput.pensionStartAge = 70;
+  }
+
+  if (activeToggles.cutFixedCost30k) {
+    if (planA.housingMode === 'rent' && planA.monthlyRentYen >= 30000) {
+      nextInput.monthlyRentYen = planA.monthlyRentYen - 30000;
+    } else {
+      nextInput.basicLivingMonthlyYen = Math.max(0, planA.basicLivingMonthlyYen - 30000);
+    }
+    nextInput.retirementLivingMonthlyYen = Math.max(
+      0,
+      Number(input.retirementLivingMonthlyYen ?? LIFEPLAN_DEFAULTS.retirementLivingMonthlyMan * 10000) - 30000
+    );
+    extraNisa += 30000;
+  }
+
+  nextInput.extraNisaMonthlyYen = extraNisa;
+  const planB = simulateLifePlan(nextInput);
+
+  const lifeA = planA.retirement.patternA.depletionAge ?? 100;
+  const lifeB = planB.retirement.patternA.depletionAge ?? 100;
+
+  return {
+    planA,
+    planB,
+    hasWhatIf: true,
+    activeToggles,
+    endNetWorthDiffYen: planB.endNetWorthYen - planA.endNetWorthYen,
+    age65AssetsDiffYen: planB.assetsAt65NetYen - planA.assetsAt65NetYen,
+    lifespanDiffYears: lifeB - lifeA,
   };
 }

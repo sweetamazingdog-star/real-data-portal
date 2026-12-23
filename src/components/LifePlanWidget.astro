@@ -2,9 +2,11 @@
 import {
   LIFEPLAN_DEFAULTS,
   LIFEPLAN_PRESETS,
+  STRESS_SCENARIOS_LP,
+  WHAT_IF_OPTIONS,
   FAMILY_PRESETS,
   MORTGAGE_RULES,
-  simulateLifePlan,
+  simulateLifePlanComparison,
   formatMan,
   formatYen,
 } from '../lib/calc-lifeplan';
@@ -13,27 +15,39 @@ const def = LIFEPLAN_DEFAULTS;
 const housingCats = Object.values(MORTGAGE_RULES.categories);
 const familyList = Object.values(FAMILY_PRESETS);
 
-const initRes = simulateLifePlan({
-  currentAge: def.currentAge,
-  familyPreset: def.familyPreset,
-  annualIncomeYen: def.annualIncomeMan * 10000,
-  housingMode: def.housingMode as 'rent' | 'mortgage',
-  monthlyRentYen: def.monthlyRentMan * 10000,
-  mortgagePrincipalYen: def.mortgagePrincipalMan * 10000,
-  mortgageYears: def.mortgageYears,
-  mortgageRatePct: def.mortgageRatePct,
-  mortgageCategory: def.mortgageCategory,
-  nisaMonthlyYen: def.nisaMonthlyYen,
-  idecoMonthlyYen: def.idecoMonthlyYen,
-  currentAssetsMan: def.currentAssetsMan,
-  currentAssetsYen: def.currentAssetsMan * 10000,
-  basicLivingMonthlyYen: def.basicLivingMonthlyMan * 10000,
-  pensionMonthly65Yen: def.pensionMonthly65Man * 10000,
-  retirementLivingMonthlyYen: def.retirementLivingMonthlyMan * 10000,
-  activeReturnPct: def.activeReturnPct,
-  retirementReturnPct: def.retirementReturnPct,
-  inflationPct: def.inflationPct,
-});
+const initCmp = simulateLifePlanComparison(
+  {
+    currentAge: def.currentAge,
+    familyPreset: def.familyPreset,
+    annualIncomeYen: def.annualIncomeMan * 10000,
+    housingMode: def.housingMode as 'rent' | 'mortgage',
+    monthlyRentYen: def.monthlyRentMan * 10000,
+    mortgagePrincipalYen: def.mortgagePrincipalMan * 10000,
+    mortgageYears: def.mortgageYears,
+    mortgageRatePct: def.mortgageRatePct,
+    mortgageCategory: def.mortgageCategory,
+    nisaMonthlyYen: def.nisaMonthlyYen,
+    idecoMonthlyYen: def.idecoMonthlyYen,
+    currentAssetsYen: def.currentAssetsMan * 10000,
+    basicLivingMonthlyYen: def.basicLivingMonthlyMan * 10000,
+    pensionMonthly65Yen: def.pensionMonthly65Man * 10000,
+    retirementLivingMonthlyYen: def.retirementLivingMonthlyMan * 10000,
+    activeReturnPct: def.activeReturnPct,
+    retirementReturnPct: def.retirementReturnPct,
+    inflationPct: def.inflationPct,
+    stressScenario: def.stressScenario as 'standard',
+    childrenCount: def.childrenCount,
+    educationTrack: def.educationTrack as 'public',
+    retirementBonusYen: def.retirementBonusMan * 10000,
+    periodicMajorCostYen: def.periodicMajorCostMan * 10000,
+  },
+  {}
+);
+const initRes = initCmp.planA;
+const crashAge = initRes.crash25Preview?.depletionAge;
+const crashClass = crashAge === null ? 'is-ok' : crashAge >= 90 ? 'is-warn' : 'is-danger';
+const crashText =
+  crashAge === null ? '暴落-25%時でも 100歳維持' : `暴落-25%時は ${crashAge}歳まで維持目安`;
 ---
 
 <!-- 自動連携ステータスバー -->
@@ -221,6 +235,53 @@ const initRes = simulateLifePlan({
     </div>
   </div>
 
+  <!-- 1タップ・ライフイベント追加 -->
+  <div class="lp-events-grid" aria-label="ライフイベント1タップ追加">
+    <div class="lp-event-box">
+      <span class="mc-mini-label" style="margin:0;">子ども教育費（人数・進路）</span>
+      <div class="lp-event-chips" id="lp-edu-chips">
+        <button type="button" class="btn-preset lp-edu-btn active" data-children="0" data-track="public">0人</button>
+        <button type="button" class="btn-preset lp-edu-btn" data-children="1" data-track="public">1人・公立</button>
+        <button type="button" class="btn-preset lp-edu-btn" data-children="2" data-track="public">2人・公立</button>
+        <button type="button" class="btn-preset lp-edu-btn" data-children="2" data-track="private_hs">2人・高校私立</button>
+        <button type="button" class="btn-preset lp-edu-btn" data-children="3" data-track="public">3人・公立</button>
+      </div>
+    </div>
+    <div class="lp-event-box">
+      <label for="lp-retire-bonus-man" class="mc-mini-label" style="margin:0;">退職金（65歳計上・万円）</label>
+      <div class="lp-event-chips">
+        <button type="button" class="btn-preset lp-bonus-btn active" data-bonus="0">なし</button>
+        <button type="button" class="btn-preset lp-bonus-btn" data-bonus="1000">1,000万</button>
+        <button type="button" class="btn-preset lp-bonus-btn" data-bonus="2000">2,000万</button>
+      </div>
+      <input id="lp-retire-bonus-man" class="lp-num-in" type="number" min="0" max="10000" step="100" value={def.retirementBonusMan} style="height:32px;font-size:0.84rem;" />
+    </div>
+    <div class="lp-event-box">
+      <label for="lp-major-cost-man" class="mc-mini-label" style="margin:0;">大型支出（10年ごと車・修繕等・万円）</label>
+      <div class="lp-event-chips">
+        <button type="button" class="btn-preset lp-major-btn active" data-major="0">なし</button>
+        <button type="button" class="btn-preset lp-major-btn" data-major="200">200万/10年</button>
+        <button type="button" class="btn-preset lp-major-btn" data-major="300">300万/10年</button>
+      </div>
+      <input id="lp-major-cost-man" class="lp-num-in" type="number" min="0" max="3000" step="50" value={def.periodicMajorCostMan} style="height:32px;font-size:0.84rem;" />
+    </div>
+  </div>
+
+  <!-- 3シナリオ・ストレステスト切替 -->
+  <div class="lp-stress-bar" role="group" aria-label="ストレステストシナリオ">
+    <span class="preset-label">ストレステスト：</span>
+    {STRESS_SCENARIOS_LP.map((s) => (
+      <button
+        type="button"
+        class={`btn-preset lp-stress-btn ${s.id === def.stressScenario ? 'active' : ''}`}
+        data-stress={s.id}
+        aria-pressed={s.id === def.stressScenario ? 'true' : 'false'}
+      >
+        {s.label}
+      </button>
+    ))}
+  </div>
+
   <!-- 詳細設定アコーディオン -->
   <details class="advanced-settings" id="lp-advanced-details">
     <summary>
@@ -311,26 +372,65 @@ const initRes = simulateLifePlan({
           ? `100歳維持の上限予算：${formatMan(initRes.retirement.safeMonthlyBudget100Yen)}/月`
           : `100歳時点残高目安：${formatMan(initRes.retirement.patternA.finalBalanceYen)}`}
       </div>
+      <span class={`lp-crash-badge ${crashClass}`} id="lp-crash-badge">{crashText}</span>
     </article>
   </div>
 </section>
 
-<!-- 一生の資産推移 SVG チャート（現在年齢〜100歳） -->
+<!-- What-If 最適化比較 ＋ 一生の資産推移 SVG チャート（現在年齢〜100歳） -->
 <section class="card section-gap" id="lp-chart-section">
   <h2 class="card-title">
-    <span>一生の資産推移グラフ（現在年齢〜100歳・65歳で現役→老後を接続）</span>
+    <span>Plan A（現状） vs Plan B（What-If 最適化）一生の純資産比較</span>
     <span class="badge badge-tag">外部通信ゼロ・軽量SVG</span>
   </h2>
 
-  <div class="svg-legend" style="margin-top:0;margin-bottom:8px;">
+  <div class="lp-whatif-bar lp-no-print" role="group" aria-label="What-If 改善打ち手トグル">
+    <span class="preset-label">改善打ち手を試す：</span>
+    {WHAT_IF_OPTIONS.map((opt) => (
+      <button type="button" class="lp-whatif-btn" data-whatif={opt.id} aria-pressed="false">
+        {opt.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="lp-whatif-banner" id="lp-whatif-banner">
+    上の打ち手ボタンを選ぶと、現状（Plan A・グレー破線）と最適化後（Plan B・エメラルド実線）をリアルタイムに2本線比較できます。
+  </div>
+
+  <div class="svg-legend" id="lp-svg-legend" style="margin-top:0;margin-bottom:8px;">
     <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span>金融資産残高</span>
     <span class="svg-legend-item"><span class="svg-swatch" style="background:#4f46e5;"></span>純資産（金融資産 − ローン残債）</span>
     <span class="svg-legend-item"><span class="svg-swatch" style="background:#d97706;"></span>住宅ローン残債（破線）</span>
   </div>
 
   <div class="svg-chart-wrap">
-    <svg id="lp-timeline-svg" viewBox="0 0 760 290" role="img" aria-label="現在年齢から100歳までの金融資産・純資産・住宅ローン残債推移グラフ"></svg>
+    <svg id="lp-timeline-svg" viewBox="0 0 760 290" role="img" aria-label="現在年齢から100歳までの資産推移およびPlan A/Plan B比較グラフ"></svg>
   </div>
+
+  <!-- 折りたたみ式：一生の年次キャッシュフロー表 -->
+  <details class="advanced-settings" id="lp-cf-details">
+    <summary>
+      <span>一生の年次キャッシュフロー表（現在年齢〜100歳）を表示</span>
+      <span class="advanced-summary-inline">手取り収入・生活/住居費・イベント支出・年間収支・純資産</span>
+    </summary>
+    <div class="table-scroll" style="max-height:420px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>年齢</th>
+            <th class="num">手取り収入</th>
+            <th class="num">生活・住居費</th>
+            <th class="num">イベント支出</th>
+            <th class="num">年間収支</th>
+            <th class="num">金融資産</th>
+            <th class="num">ローン残債</th>
+            <th class="num">純資産</th>
+          </tr>
+        </thead>
+        <tbody id="lp-cf-tbody"></tbody>
+      </table>
+    </div>
+  </details>
 </section>
 
 <!-- 優先アクション TOP 3 -->
@@ -406,10 +506,14 @@ const initRes = simulateLifePlan({
 <script>
   import {
     LIFEPLAN_DEFAULTS,
-    simulateLifePlan,
+    simulateLifePlanComparison,
     formatMan,
     formatYen,
+    type LifePlanStressId,
+    type EducationTrackId,
     type LifePlanTimelinePoint,
+    type LifePlanCashflowRow,
+    type LifePlanWhatIfToggles,
   } from '../lib/calc-lifeplan';
   import {
     loadLifePlanState,
@@ -425,6 +529,15 @@ const initRes = simulateLifePlan({
     const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
 
     let housingMode: 'rent' | 'mortgage' = LIFEPLAN_DEFAULTS.housingMode as 'rent' | 'mortgage';
+    let stressScenario: LifePlanStressId = LIFEPLAN_DEFAULTS.stressScenario as LifePlanStressId;
+    let childrenCount = LIFEPLAN_DEFAULTS.childrenCount;
+    let educationTrack: EducationTrackId = LIFEPLAN_DEFAULTS.educationTrack as EducationTrackId;
+    const whatIf: LifePlanWhatIfToggles = {
+      boostIdeco: false,
+      boostNisa20k: false,
+      delayPension70: false,
+      cutFixedCost30k: false,
+    };
 
     function num(id: string, fallback: number): number {
       const el = $in(id);
@@ -488,6 +601,9 @@ const initRes = simulateLifePlan({
       $sel('lp-family').value = LIFEPLAN_DEFAULTS.familyPreset;
       $in('lp-income-man').value = String(LIFEPLAN_DEFAULTS.annualIncomeMan);
       housingMode = LIFEPLAN_DEFAULTS.housingMode as 'rent' | 'mortgage';
+      stressScenario = 'standard';
+      childrenCount = 0;
+      educationTrack = 'public';
       $in('lp-rent-man').value = String(LIFEPLAN_DEFAULTS.monthlyRentMan);
       $in('lp-loan-man').value = String(LIFEPLAN_DEFAULTS.mortgagePrincipalMan);
       $in('lp-loan-years').value = String(LIFEPLAN_DEFAULTS.mortgageYears);
@@ -502,13 +618,50 @@ const initRes = simulateLifePlan({
       $in('lp-active-ret').value = String(LIFEPLAN_DEFAULTS.activeReturnPct);
       $in('lp-retire-ret').value = String(LIFEPLAN_DEFAULTS.retirementReturnPct);
       $sel('lp-inflation-pct').value = String(LIFEPLAN_DEFAULTS.inflationPct);
+      $in('lp-retire-bonus-man').value = '0';
+      $in('lp-major-cost-man').value = '0';
+      whatIf.boostIdeco = false;
+      whatIf.boostNisa20k = false;
+      whatIf.delayPension70 = false;
+      whatIf.cutFixedCost30k = false;
       renderSyncChips(null);
       update();
     }
 
-    function renderTimelineSvg(points: LifePlanTimelinePoint[]) {
+    function renderLegend(hasWhatIf: boolean) {
+      const leg = $('lp-svg-legend');
+      while (leg.firstChild) leg.removeChild(leg.firstChild);
+      const items: Array<[string, string]> = hasWhatIf
+        ? [
+            ['#059669', 'Plan B 純資産（What-If 最適化後）'],
+            ['#94a3b8', 'Plan A 純資産（現状・破線）'],
+            ['#d97706', '住宅ローン残債（破線）'],
+          ]
+        : [
+            ['#0f766e', '金融資産残高'],
+            ['#4f46e5', '純資産（金融資産 − ローン残債）'],
+            ['#d97706', '住宅ローン残債（破線）'],
+          ];
+      items.forEach(([color, label]) => {
+        const sp = document.createElement('span');
+        sp.className = 'svg-legend-item';
+        const sw = document.createElement('span');
+        sw.className = 'svg-swatch';
+        sw.style.background = color;
+        sp.appendChild(sw);
+        sp.appendChild(document.createTextNode(label));
+        leg.appendChild(sp);
+      });
+    }
+
+    function renderTimelineSvg(
+      pointsA: LifePlanTimelinePoint[],
+      pointsB: LifePlanTimelinePoint[],
+      hasWhatIf: boolean
+    ) {
+      renderLegend(hasWhatIf);
       const svg = document.getElementById('lp-timeline-svg');
-      if (!svg || points.length === 0) return;
+      if (!svg || pointsA.length === 0) return;
       const NS = 'http://www.w3.org/2000/svg';
       const make = (tag: string, attrs: Record<string, string | number>) => {
         const el = document.createElementNS(NS, tag);
@@ -519,23 +672,28 @@ const initRes = simulateLifePlan({
 
       const svgW = 760;
       const svgH = 290;
-      const padL = 66;
+      const padL = 68;
       const padR = 24;
       const padT = 26;
       const padB = 36;
       const plotW = svgW - padL - padR;
       const plotH = svgH - padT - padB;
 
-      const maxRaw = Math.max(
-        10000000,
-        ...points.map((p) => Math.max(p.financialAssetsYen, p.netWorthYen, p.loanBalanceYen))
-      );
-      const minRaw = Math.min(0, ...points.map((p) => p.netWorthYen));
+      const allVals = hasWhatIf
+        ? [
+            ...pointsA.map((p) => p.netWorthYen),
+            ...pointsB.map((p) => p.netWorthYen),
+            ...pointsA.map((p) => p.loanBalanceYen),
+          ]
+        : pointsA.flatMap((p) => [p.financialAssetsYen, p.netWorthYen, p.loanBalanceYen]);
+
+      const maxRaw = Math.max(10000000, ...allVals);
+      const minRaw = Math.min(0, ...allVals);
       const yMax = Math.ceil(maxRaw / 10000000) * 10000000;
       const yMin = minRaw < 0 ? Math.floor(minRaw / 10000000) * 10000000 : 0;
       const span = Math.max(10000000, yMax - yMin);
 
-      const xAt = (i: number) => padL + (points.length > 1 ? (i / (points.length - 1)) * plotW : 0);
+      const xAt = (i: number) => padL + (pointsA.length > 1 ? (i / (pointsA.length - 1)) * plotW : 0);
       const yAt = (v: number) => padT + plotH - ((v - yMin) / span) * plotH;
 
       for (let step = 0; step <= 4; step++) {
@@ -547,8 +705,7 @@ const initRes = simulateLifePlan({
         svg.appendChild(t);
       }
 
-      // 65歳ライン（現役→老後区切り）
-      const idx65 = points.findIndex((p) => p.age === 65);
+      const idx65 = pointsA.findIndex((p) => p.age === 65);
       if (idx65 >= 0) {
         const x65 = xAt(idx65);
         svg.appendChild(make('line', { x1: x65, y1: padT, x2: x65, y2: padT + plotH, stroke: '#6366f1', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
@@ -566,49 +723,110 @@ const initRes = simulateLifePlan({
         svg.appendChild(lbl65);
       }
 
-      const toPath = (getter: (p: LifePlanTimelinePoint) => number) =>
-        points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(getter(p)).toFixed(1)}`).join(' ');
+      const toPath = (pts: LifePlanTimelinePoint[], getter: (p: LifePlanTimelinePoint) => number) =>
+        pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(getter(p)).toFixed(1)}`).join(' ');
 
-      if (points.some((p) => p.loanBalanceYen > 0)) {
+      if (pointsA.some((p) => p.loanBalanceYen > 0)) {
         svg.appendChild(
           make('path', {
-            d: toPath((p) => p.loanBalanceYen),
+            d: toPath(pointsA, (p) => p.loanBalanceYen),
             fill: 'none',
             stroke: '#d97706',
-            'stroke-width': 2.2,
+            'stroke-width': 2.0,
             'stroke-dasharray': '5 4',
           })
         );
       }
-      svg.appendChild(
-        make('path', {
-          d: toPath((p) => p.financialAssetsYen),
-          fill: 'none',
-          stroke: '#0f766e',
-          'stroke-width': 3.2,
-        })
-      );
-      svg.appendChild(
-        make('path', {
-          d: toPath((p) => p.netWorthYen),
-          fill: 'none',
-          stroke: '#4f46e5',
-          'stroke-width': 2.4,
-        })
-      );
 
-      points.forEach((p, i) => {
-        if (i === 0 || i === points.length - 1 || p.age % 10 === 0) {
+      if (hasWhatIf && pointsB.length === pointsA.length) {
+        const fwd = pointsB.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p.netWorthYen).toFixed(1)}`).join(' ');
+        const bwd = [...pointsA]
+          .reverse()
+          .map((p, i) => `L${xAt(pointsA.length - 1 - i).toFixed(1)},${yAt(p.netWorthYen).toFixed(1)}`)
+          .join(' ');
+        svg.appendChild(make('path', { d: `${fwd} ${bwd} Z`, fill: 'rgba(16, 185, 129, 0.16)', stroke: 'none' }));
+
+        svg.appendChild(
+          make('path', {
+            d: toPath(pointsA, (p) => p.netWorthYen),
+            fill: 'none',
+            stroke: '#94a3b8',
+            'stroke-width': 2.4,
+            'stroke-dasharray': '6 4',
+          })
+        );
+        svg.appendChild(
+          make('path', {
+            d: toPath(pointsB, (p) => p.netWorthYen),
+            fill: 'none',
+            stroke: '#059669',
+            'stroke-width': 3.4,
+          })
+        );
+      } else {
+        svg.appendChild(
+          make('path', {
+            d: toPath(pointsA, (p) => p.financialAssetsYen),
+            fill: 'none',
+            stroke: '#0f766e',
+            'stroke-width': 3.2,
+          })
+        );
+        svg.appendChild(
+          make('path', {
+            d: toPath(pointsA, (p) => p.netWorthYen),
+            fill: 'none',
+            stroke: '#4f46e5',
+            'stroke-width': 2.4,
+          })
+        );
+      }
+
+      pointsA.forEach((p, i) => {
+        if (i === 0 || i === pointsA.length - 1 || p.age % 10 === 0) {
           const tx = make('text', {
             x: xAt(i),
             y: svgH - 12,
-            'text-anchor': i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle',
+            'text-anchor': i === 0 ? 'start' : i === pointsA.length - 1 ? 'end' : 'middle',
             'font-size': 10.5,
             fill: '#475569',
           });
           tx.textContent = `${p.age}歳`;
           svg.appendChild(tx);
         }
+      });
+    }
+
+    function renderCashflowTable(rows: LifePlanCashflowRow[]) {
+      const tbody = $('lp-cf-tbody');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      rows.forEach((r) => {
+        const tr = document.createElement('tr');
+        if (r.age === 65) tr.className = 'is-current-tier';
+
+        const tdAge = document.createElement('td');
+        tdAge.textContent = r.age === 65 ? '65歳★' : `${r.age}歳`;
+        tr.appendChild(tdAge);
+
+        const cells: Array<[string, string]> = [
+          [formatMan(r.netIncomeYen), 'num'],
+          [formatMan(r.livingAndHousingYen), 'num'],
+          [r.eventExpenseYen > 0 ? formatMan(r.eventExpenseYen) : '—', 'num'],
+          [
+            r.annualBalanceYen >= 0 ? `+${formatMan(r.annualBalanceYen)}` : formatMan(r.annualBalanceYen),
+            r.annualBalanceYen >= 0 ? 'num lp-cf-pos' : 'num lp-cf-neg',
+          ],
+          [formatMan(r.financialAssetsYen), 'num'],
+          [r.loanBalanceYen > 0 ? formatMan(r.loanBalanceYen) : '—', 'num'],
+          [formatMan(r.netWorthYen), r.netWorthYen < 0 ? 'num lp-cf-neg' : 'num'],
+        ];
+        cells.forEach(([txt, cls]) => {
+          const td = document.createElement('td');
+          td.className = cls;
+          td.textContent = txt;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
       });
     }
 
@@ -630,40 +848,73 @@ const initRes = simulateLifePlan({
       const activeRet = Math.max(0, Math.min(12, num('lp-active-ret', 5)));
       const retireRet = Math.max(0, Math.min(10, num('lp-retire-ret', 3)));
       const infPct = Number($sel('lp-inflation-pct')?.value) || 0;
+      const bonusMan = Math.max(0, Math.min(10000, num('lp-retire-bonus-man', 0)));
+      const majorMan = Math.max(0, Math.min(3000, num('lp-major-cost-man', 0)));
 
       $('lp-income-pill').textContent = `${incomeMan.toLocaleString('ja-JP')}万円`;
       $in('lp-income-slider').value = String(Math.max(200, Math.min(1800, incomeMan)));
       $('lp-rent-fields').hidden = housingMode !== 'rent';
       $('lp-loan-fields').hidden = housingMode !== 'mortgage';
+
       document.querySelectorAll<HTMLButtonElement>('.lp-housing-btn').forEach((b) => {
         const active = b.dataset.housing === housingMode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('.lp-stress-btn').forEach((b) => {
+        const active = b.dataset.stress === stressScenario;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll<HTMLButtonElement>('.lp-edu-btn').forEach((b) => {
+        const active = Number(b.dataset.children) === childrenCount && (b.dataset.track || 'public') === educationTrack;
+        b.classList.toggle('active', active);
+      });
+      document.querySelectorAll<HTMLButtonElement>('.lp-bonus-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.bonus) === Math.round(bonusMan));
+      });
+      document.querySelectorAll<HTMLButtonElement>('.lp-major-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.major) === Math.round(majorMan));
+      });
+      document.querySelectorAll<HTMLButtonElement>('.lp-whatif-btn').forEach((b) => {
+        const key = b.dataset.whatif as keyof LifePlanWhatIfToggles;
+        const active = Boolean(whatIf[key]);
         b.classList.toggle('active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
 
       $('lp-adv-summary').textContent = `現役${activeRet.toFixed(1)}%・老後${retireRet.toFixed(1)}%・老後生活費${retireLivingMan.toFixed(1)}万/月・インフレ${infPct}%`;
 
-      const res = simulateLifePlan({
-        currentAge,
-        familyPreset,
-        annualIncomeYen: Math.round(incomeMan * 10000),
-        housingMode,
-        monthlyRentYen: Math.round(rentMan * 10000),
-        mortgagePrincipalYen: Math.round(loanMan * 10000),
-        mortgageYears: loanYears,
-        mortgageRatePct: loanRate,
-        mortgageCategory: loanCat,
-        nisaMonthlyYen: Math.round(nisaMoYen),
-        idecoMonthlyYen: Math.round(idecoMoYen),
-        currentAssetsYen: Math.round(assetsMan * 10000),
-        basicLivingMonthlyYen: Math.round(livingMan * 10000),
-        pensionMonthly65Yen: Math.round(pensionMan * 10000),
-        retirementLivingMonthlyYen: Math.round(retireLivingMan * 10000),
-        activeReturnPct: activeRet,
-        retirementReturnPct: retireRet,
-        inflationPct: infPct,
-      });
+      const cmp = simulateLifePlanComparison(
+        {
+          currentAge,
+          familyPreset,
+          annualIncomeYen: Math.round(incomeMan * 10000),
+          housingMode,
+          monthlyRentYen: Math.round(rentMan * 10000),
+          mortgagePrincipalYen: Math.round(loanMan * 10000),
+          mortgageYears: loanYears,
+          mortgageRatePct: loanRate,
+          mortgageCategory: loanCat,
+          nisaMonthlyYen: Math.round(nisaMoYen),
+          idecoMonthlyYen: Math.round(idecoMoYen),
+          currentAssetsYen: Math.round(assetsMan * 10000),
+          basicLivingMonthlyYen: Math.round(livingMan * 10000),
+          pensionMonthly65Yen: Math.round(pensionMan * 10000),
+          retirementLivingMonthlyYen: Math.round(retireLivingMan * 10000),
+          activeReturnPct: activeRet,
+          retirementReturnPct: retireRet,
+          inflationPct: infPct,
+          stressScenario,
+          childrenCount,
+          educationTrack,
+          retirementBonusYen: Math.round(bonusMan * 10000),
+          periodicMajorCostYen: Math.round(majorMan * 10000),
+        },
+        whatIf
+      );
 
+      const res = cmp.planA;
       $('lp-work-years-badge').textContent = `65歳まであと${res.workingYears}年`;
       $('lp-housing-cost-badge').textContent = `住居費目安 ${formatYen(res.monthlyHousingYen)}/月`;
       $('lp-invest-total-badge').textContent = `毎月計 ${formatYen(res.monthlyInvestYen)}`;
@@ -672,7 +923,6 @@ const initRes = simulateLifePlan({
       gradeBadge.className = `lp-grade-badge is-grade-${res.grade.toLowerCase()}`;
       gradeBadge.textContent = `総合ランク ${res.grade}（${res.score}点）・${res.gradeLabel}`;
 
-      // 3-pillar cards
       $('lp-kpi-takehome').textContent = `${formatMan(res.takehome.takeHomeAnnualYen)}/年`;
       const freeCfEl = $('lp-kpi-free-cf');
       freeCfEl.textContent =
@@ -699,8 +949,26 @@ const initRes = simulateLifePlan({
       }
       $('lp-kpi-pension-net').textContent = `年金手取り月額：約${formatYen(res.retirement.activePension.netMonthlyYen)}`;
 
-      // Timeline SVG
-      renderTimelineSvg(res.timeline);
+      // Crash resilience badge
+      const cAge = res.crash25Preview?.depletionAge ?? null;
+      const crashEl = $('lp-crash-badge');
+      crashEl.className = `lp-crash-badge ${cAge === null ? 'is-ok' : cAge >= 90 ? 'is-warn' : 'is-danger'}`;
+      crashEl.textContent = cAge === null ? '暴落-25%時でも 100歳維持' : `暴落-25%時は ${cAge}歳まで維持目安`;
+
+      // What-If diff banner
+      const wiBanner = $('lp-whatif-banner');
+      if (cmp.hasWhatIf) {
+        wiBanner.className = 'lp-whatif-banner is-active';
+        const diffSign = cmp.endNetWorthDiffYen >= 0 ? '+' : '';
+        const lifeStr = cmp.lifespanDiffYears > 0 ? `＋${cmp.lifespanDiffYears}年` : `${cmp.lifespanDiffYears}年`;
+        wiBanner.textContent = `Plan B で生涯純資産（100歳時点） ${diffSign}${formatMan(cmp.endNetWorthDiffYen)} ／ 65歳到達資産 +${formatMan(Math.max(0, cmp.age65AssetsDiffYen))} ／ 資産寿命 ${lifeStr}`;
+      } else {
+        wiBanner.className = 'lp-whatif-banner';
+        wiBanner.textContent = '上の打ち手ボタンを選ぶと、現状（Plan A・グレー破線）と最適化後（Plan B・エメラルド実線）をリアルタイムに2本線比較できます。';
+      }
+
+      renderTimelineSvg(res.timeline, cmp.planB.timeline, cmp.hasWhatIf);
+      renderCashflowTable(cmp.hasWhatIf ? cmp.planB.cashflowTable : res.cashflowTable);
 
       // Priority Actions TOP 3
       const actGrid = $('lp-actions-grid');
@@ -777,6 +1045,7 @@ const initRes = simulateLifePlan({
       'lp-nisa-mo-yen', 'lp-ideco-mo-yen', 'lp-assets-man',
       'lp-living-man', 'lp-pension-man', 'lp-retire-living-man',
       'lp-active-ret', 'lp-retire-ret', 'lp-inflation-pct',
+      'lp-retire-bonus-man', 'lp-major-cost-man',
     ].forEach((id) => {
       const el = document.getElementById(id);
       el?.addEventListener('input', update);
@@ -787,6 +1056,46 @@ const initRes = simulateLifePlan({
       btn.addEventListener('click', () => {
         housingMode = btn.dataset.housing === 'mortgage' ? 'mortgage' : 'rent';
         update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-stress-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.stress;
+        stressScenario = s === 'inflation2' || s === 'crash25' ? s : 'standard';
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-edu-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        childrenCount = Number(btn.dataset.children) || 0;
+        educationTrack = btn.dataset.track === 'private_hs' ? 'private_hs' : 'public';
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-bonus-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('lp-retire-bonus-man').value = btn.dataset.bonus ?? '0';
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-major-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('lp-major-cost-man').value = btn.dataset.major ?? '0';
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-whatif-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.whatif as keyof LifePlanWhatIfToggles;
+        if (key in whatIf) {
+          whatIf[key] = !whatIf[key];
+          update();
+        }
       });
     });
 

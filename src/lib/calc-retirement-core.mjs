@@ -225,6 +225,10 @@ export function simulateFixedDrawdownSeries(params = {}) {
   const inflationPct = clamp(Number(params.inflationPct ?? 0) || 0, 0, 8);
   const accountType = params.accountType === 'taxable' ? 'taxable' : 'nisa';
   const hasSpouse = Boolean(params.hasSpouse);
+  const extraExpenseByAge =
+    params.extraExpenseByAge && typeof params.extraExpenseByAge === 'object'
+      ? params.extraExpenseByAge
+      : {};
 
   const annualRate = expectedReturnPct / 100;
   const infRate = inflationPct / 100;
@@ -237,7 +241,8 @@ export function simulateFixedDrawdownSeries(params = {}) {
 
   for (let age = startAge; age <= endAge; age++) {
     const yearIdx = age - startAge;
-    const livingAnnual = monthlyLivingBase * 12 * Math.pow(1 + infRate, yearIdx);
+    const extraEvt = Math.max(0, Number(extraExpenseByAge[age] ?? 0) || 0);
+    const livingAnnual = monthlyLivingBase * 12 * Math.pow(1 + infRate, yearIdx) + extraEvt;
     const pensionNetAnnual =
       age >= pensionStartAge
         ? calcPensionNetIncome({
@@ -400,6 +405,10 @@ export function simulateRetirementDrawdown(input = {}) {
   const swrPct = clamp(Number(input.swrPct ?? RETIREMENT_RULES.drawdown.default_swr_pct) || 4.0, 1, 12);
   const accountType = input.accountType === 'taxable' ? 'taxable' : 'nisa';
   const hasSpouse = Boolean(input.hasSpouse);
+  const extraExpenseByAge =
+    input.extraExpenseByAge && typeof input.extraExpenseByAge === 'object'
+      ? input.extraExpenseByAge
+      : {};
 
   const pensionRefAge = Math.max(65, pensionStartAge);
   const activePension = calcPensionNetIncome({
@@ -419,6 +428,7 @@ export function simulateRetirementDrawdown(input = {}) {
     inflationPct,
     accountType,
     hasSpouse,
+    extraExpenseByAge,
     startAge: 65,
     endAge: 100,
   });
@@ -433,6 +443,7 @@ export function simulateRetirementDrawdown(input = {}) {
     inflationPct,
     accountType: 'nisa',
     hasSpouse,
+    extraExpenseByAge,
     startAge: 65,
     endAge: 100,
   });
@@ -471,6 +482,7 @@ export function simulateRetirementDrawdown(input = {}) {
     inflationPct,
     accountType,
     hasSpouse,
+    extraExpenseByAge,
     startAge: 65,
     targetAge: 95,
   });
@@ -482,6 +494,7 @@ export function simulateRetirementDrawdown(input = {}) {
     inflationPct,
     accountType,
     hasSpouse,
+    extraExpenseByAge,
     startAge: 65,
     targetAge: 100,
   });
