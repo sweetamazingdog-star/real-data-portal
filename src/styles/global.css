@@ -2571,6 +2571,44 @@ tr:hover td {
   outline: none;
 }
 
+/* Tool #4: Retirement Drawdown */
+.rd-claim-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rd-claim-chips .btn-preset {
+  padding: 7px 6px;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.rd-claim-chips .btn-preset.active {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #ffffff;
+}
+
+.rd-next-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #c7d2fe;
+  border-radius: var(--rdl-radius-sm);
+  background: #eef2ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rd-next-text {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #3730a3;
+}
+
 @media (max-width: 960px) {
   .controls-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2621,6 +2659,9 @@ tr:hover td {
   .th-seg-group,
   .th-chip-grid {
     grid-template-columns: 1fr;
+  }
+  .rd-claim-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .pr-bar-text {
     padding: 5px 0;

@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RetirementDrawdownWidget from '../../components/RetirementDrawdownWidget.astro';
+import ContextualCta from '../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { taxRules, RETIREMENT_RULES } from '../../lib/calc-retirement';
+
+const title = `老後資金・公的年金手取り・資産取り崩し（4%ルール）シミュレーター｜${SITE_CONFIG.name}`;
+const description =
+  '令和8年度（2026年度）の公的年金基準と所得税基礎控除（最大104万円）に対応。65歳時点の金融資産・生活費・年金額面から「実質手取り年金」「資産寿命（枯渇年齢）」「95歳・100歳まで持つ上限予算」「繰上げ/繰下げの手取り損益分岐点」「4%定率ルール」を一発試算できます。';
+
+const faqs = [
+  {
+    q: '令和8年改正の基礎控除104万円で、年金受給者の所得税はどうなりますか？',
+    a: '65歳以上で公的年金等控除（110万円）と所得税基礎控除（合計所得489万円以下は104万円）を合わせると、年金収入のみの場合は年間214万円以下（月約17.8万円以下）で所得税が0円となります。ただし住民税の基礎控除は43万円のため、単身で年金155万円を超える場合は住民税が発生する点に注意が必要です。',
+  },
+  {
+    q: '年金の繰下げ（70歳・75歳）は「手取りベース」だと損益分岐年齢が遅くなりますか？',
+    a: 'はい、繰下げで額面年金が42%〜84%増えると、所得税・住民税・国民健康保険料・後期高齢者医療保険料・介護保険料も段階的に増加します。そのため、65歳受給の累計を逆転する年齢は、額面ベース（81〜82歳目安）より手取りベースの方が後ろ倒しになるのが一般的です。',
+  },
+  {
+    q: '「4%ルール」を日本で適用する際の注意点はありますか？',
+    a: '米国の株式・債券データに基づく経験則であるため、日本円ベースでは「インフレ率の上昇」「ドル円為替変動」「退職直後の相場下落（収益率配列リスク）」「特定口座の譲渡益課税（20.315%）」を考慮して、定率3.0%〜3.5%程度や定額との併用で保守的に点検する考え方がよく用いられます。',
+  },
+  {
+    q: 'NISAと特定口座の資産は、どちらから取り崩すのが一般的ですか？',
+    a: '一般的には課税口座（特定口座）を先に取り崩し、非課税で複利運用を続けられるNISA口座をなるべく長く温存する方が、長期の運用益非課税メリットを最大化しやすい傾向があります。ただし個別の資産配分や生活資金の流動性に応じて調整することが大切です。',
+  },
+  {
+    q: '本ツールの国民健康保険料・介護保険料は正確な請求額ですか？',
+    a: 'いいえ、国民健康保険料・後期高齢者医療保険料・介護保険料は自治体ごとに料率や均等割・上限額が異なるため、本ツールでは標準モデルによる概算値を使用しています。正確な保険料はお住まいの市区町村の案内や通知書でご確認ください。',
+  },
+];
+
+const canonicalUrl = `${SITE_CONFIG.url}/tools/retirement-drawdown/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'ツール一覧', item: `${SITE_CONFIG.url}/tools/` },
+      { '@type': 'ListItem', position: 3, name: '老後資金・公的年金手取り・取り崩しシミュレーター', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '老後資金・公的年金手取り・資産取り崩し（4%ルール）シミュレーター',
+    url: canonicalUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    isAccessibleForFree: true,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    creator: { '@type': 'Organization', name: SITE_CONFIG.fullTitle },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/tools/retirement-drawdown/" structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/tools/">ツール一覧</a><span>/</span>
+    <span>老後資金・公的年金手取り・取り崩しシミュレーター</span>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-kicker" style="background:var(--rdl-secondary-soft);color:#115e59;">完全無料・登録不要・{RETIREMENT_RULES.label}</span>
+    <h1>老後資金・公的年金手取り・<br />資産取り崩し（4%ルール）シミュレーター</h1>
+    <p>
+      65歳時点の金融資産・希望生活費・年金額面から、「税・社会保険料を引いた年金の実質手取り」「資産寿命（枯渇年齢）」
+      「95歳・100歳まで安心して使える上限予算」「60/65/70/75歳の手取り損益分岐点」を一発で可視化します。
+    </p>
+  </section>
+
+  <RetirementDrawdownWidget />
+
+  <ContextualCta
+    categories={['fp_consultation', 'securities_account']}
+    heading="老後の資産寿命・取り崩し計画の見直しに役立つ外部サービス"
+  />
+
+  <section class="card section-gap">
+    <h2 class="card-title">計算前提・令和8年度（2026年度）公的年金・税制基準</h2>
+    <div class="grid-2">
+      <div class="kpi">
+        <div class="kpi-label">公的年金ベンチマーク・繰上げ/繰下げ率</div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;color:var(--rdl-ink-muted);display:flex;flex-direction:column;gap:4px;">
+          <li>老齢基礎年金（満額・40年納付）：年 {RETIREMENT_RULES.public_pension_2026.basic_pension_full_annual_yen.toLocaleString('ja-JP')}円（月 {RETIREMENT_RULES.public_pension_2026.basic_pension_full_monthly_yen.toLocaleString('ja-JP')}円）</li>
+          <li>夫婦モデル年金額（厚労省公表）：月 {RETIREMENT_RULES.public_pension_2026.couple_model_monthly_yen.toLocaleString('ja-JP')}円</li>
+          <li>繰上げ減額率：-0.4%/月（60歳開始＝-24.0%）／ 繰下げ増額率：+0.7%/月（70歳＝+42.0%・75歳＝+84.0%）</li>
+        </ul>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">公的年金等控除・税・社会保険・公式出典</div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;color:var(--rdl-ink-muted);display:flex;flex-direction:column;gap:4px;">
+          <li>65歳以上・年金330万円未満は控除110万円。所得税基礎控除は合計所得489万円以下で104万円（住民税43万円と分離計算）。</li>
+          <li>国保（60〜74歳）・後期高齢者（75歳以上）・介護保険料は自治体差のある標準モデル概算。</li>
+          <li>
+            公式出典：
+            <a href={taxRules.source_urls.nta_public_pension} target="_blank" rel="noopener noreferrer">国税庁 No.1600</a> ／
+            <a href={taxRules.source_urls.nta_basic_deduction} target="_blank" rel="noopener noreferrer">No.1199</a> ／
+            <a href={taxRules.source_urls.fsa_nisa} target="_blank" rel="noopener noreferrer">金融庁NISA</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card section-gap">
+    <h2 class="card-title">よくある質問（FAQ）</h2>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    <strong>重要免責事項：</strong>
+    本ツールは令和8年度（2026年度）公表の年金・税制基準および標準的な社会保険料モデルに基づく概算シミュレーションであり、将来の運用成果・年金額・確定税額・保険料額を保証するものではありません。
+    国民健康保険料・後期高齢者医療保険料・介護保険料はお住まいの自治体により大きく異なります。
+    実際の受給選択や税務判断は年金事務所・自治体・税理士等の専門家へご確認ください。
+  </div>
+</BaseLayout>

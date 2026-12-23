@@ -1,0 +1,630 @@
+---
+import {
+  RETIREMENT_DEFAULTS,
+  RETIREMENT_PRESETS,
+  RETIREMENT_RULES,
+  CLAIM_AGE_CHIPS,
+  simulateRetirementDrawdown,
+  formatMan,
+  formatYen,
+} from '../lib/calc-retirement';
+
+const def = RETIREMENT_DEFAULTS;
+const initRes = simulateRetirementDrawdown({
+  initialAssetsYen: def.assetsMan * 10000,
+  monthlyLivingCostYen: def.livingCostMonthlyMan * 10000,
+  baseMonthlyPension65Yen: def.baseMonthlyPension65Man * 10000,
+  pensionStartAge: def.pensionStartAge,
+  expectedReturnPct: def.expectedReturnPct,
+  inflationPct: def.inflationPct,
+  swrPct: def.swrPct,
+  accountType: def.accountType,
+  hasSpouse: def.hasSpouse,
+});
+
+const claimLabel = (age: number) => {
+  if (age === 60) return '60歳(-24%)';
+  if (age === 65) return '65歳(標準)';
+  if (age === 70) return '70歳(+42%)';
+  return '75歳(+84%)';
+};
+---
+
+<section class="card" id="rd-simulator">
+  <div class="card-title">
+    <span>老後の資産・生活費・年金を入力（リアルタイム自動試算）</span>
+    <span class="badge badge-live">{RETIREMENT_RULES.label}</span>
+  </div>
+
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;">
+    <span class="preset-label">モデルケース：</span>
+    {RETIREMENT_PRESETS.map((p) => (
+      <button
+        type="button"
+        class="btn-preset rd-preset-btn"
+        data-assets-man={p.assetsMan}
+        data-living-man={p.livingMan}
+        data-pension-man={p.pensionMan}
+        data-return-pct={p.returnPct}
+        data-has-spouse={p.hasSpouse ? '1' : '0'}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="th-input-grid">
+    <!-- 1. 65歳時点の金融資産 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="rd-assets-man" class="th-input-title">1. 65歳時点の金融資産（万円）</label>
+        <span class="th-income-pill tabular" id="rd-assets-pill">{def.assetsMan.toLocaleString('ja-JP')}万円</span>
+      </div>
+      <div class="th-income-row">
+        <input id="rd-assets-man" type="number" min="0" max="50000" step="100" value={def.assetsMan} />
+        <span class="th-unit">万円</span>
+      </div>
+      <input
+        id="rd-assets-slider"
+        class="th-slider"
+        type="range"
+        min="0"
+        max="10000"
+        step="100"
+        value={def.assetsMan}
+        aria-label="65歳時点の金融資産スライダー（万円）"
+      />
+      <div class="th-slider-marks">
+        <span>0万</span><span>2,500万</span><span>5,000万</span><span>7,500万</span><span>1億</span>
+      </div>
+    </div>
+
+    <!-- 2. 毎月の希望生活費 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="rd-living-man" class="th-input-title">2. 毎月の希望生活費（万円）</label>
+        <span class="th-income-pill tabular" id="rd-living-pill">{def.livingCostMonthlyMan.toFixed(1)}万円/月</span>
+      </div>
+      <div class="th-income-row">
+        <input id="rd-living-man" type="number" min="0" max="200" step="0.5" value={def.livingCostMonthlyMan} />
+        <span class="th-unit">万円/月</span>
+      </div>
+      <input
+        id="rd-living-slider"
+        class="th-slider"
+        type="range"
+        min="8"
+        max="60"
+        step="0.5"
+        value={def.livingCostMonthlyMan}
+        aria-label="毎月の希望生活費スライダー（万円）"
+      />
+      <div class="th-slider-marks">
+        <span>8万</span><span>20万</span><span>35万</span><span>50万</span><span>60万</span>
+      </div>
+    </div>
+
+    <!-- 3. 65歳基準の公的年金月額（額面） -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="rd-pension-man" class="th-input-title">3. 65歳基準の公的年金月額・額面（万円）</label>
+        <span class="badge badge-tag">基礎満額 月7.1万</span>
+      </div>
+      <div class="th-income-row">
+        <input id="rd-pension-man" type="number" min="0" max="100" step="0.5" value={def.baseMonthlyPension65Man} />
+        <span class="th-unit">万円/月</span>
+      </div>
+      <div class="rd-claim-chips" id="rd-claim-age-group" role="group" aria-label="年金受給開始年齢">
+        {CLAIM_AGE_CHIPS.map((age) => (
+          <button
+            type="button"
+            class={`btn-preset rd-claim-btn ${age === def.pensionStartAge ? 'active' : ''}`}
+            data-claim-age={age}
+            aria-pressed={age === def.pensionStartAge ? 'true' : 'false'}
+          >
+            {claimLabel(age)}
+          </button>
+        ))}
+      </div>
+      <p class="field-hint-line" style="margin:0;">
+        夫婦モデル月額目安：23.7万円（237,279円）／ 単身老齢基礎満額：7.1万円（70,608円）
+      </p>
+    </div>
+
+    <!-- 4. 老後の想定運用利回り -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="rd-return-pct" class="th-input-title">4. 老後の想定運用利回り（年率%）</label>
+        <span class="th-income-pill tabular" id="rd-return-pill">{def.expectedReturnPct.toFixed(1)}%</span>
+      </div>
+      <div class="th-income-row">
+        <input id="rd-return-pct" type="number" min="0" max="7" step="0.1" value={def.expectedReturnPct} />
+        <span class="th-unit">%/年</span>
+      </div>
+      <input
+        id="rd-return-slider"
+        class="th-slider"
+        type="range"
+        min="0"
+        max="7"
+        step="0.5"
+        value={def.expectedReturnPct}
+        aria-label="老後の想定運用利回りスライダー"
+      />
+      <div class="th-slider-marks">
+        <span>0%（現金）</span><span>2%</span><span>3.5%</span><span>5%</span><span>7%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 詳細設定アコーディオン -->
+  <details class="advanced-settings" id="rd-advanced-details">
+    <summary>
+      <span>詳細設定（インフレ率・口座課税区分・4%定率率・配偶者控除）</span>
+      <span class="advanced-summary-inline" id="rd-adv-summary">インフレ0%・NISA非課税中心・定率4.0%・単身</span>
+    </summary>
+
+    <div class="controls-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+      <div class="field">
+        <label for="rd-inflation-pct">想定インフレ率</label>
+        <select id="rd-inflation-pct">
+          <option value="0" selected>0%（現在価値固定）</option>
+          <option value="1">1%（ゆるやかな物価上昇）</option>
+          <option value="2">2%（日銀目標水準）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rd-account-type">取り崩し口座タイプ</label>
+        <select id="rd-account-type">
+          <option value="nisa" selected>NISA非課税中心（税率0%）</option>
+          <option value="taxable">特定口座（運用益20.315%）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rd-swr-pct">定率ルール率（%/年）</label>
+        <input id="rd-swr-pct" type="number" min="1" max="10" step="0.5" value={def.swrPct} />
+      </div>
+      <div class="field">
+        <label for="rd-has-spouse">配偶者控除の目安</label>
+        <select id="rd-has-spouse">
+          <option value="0" selected>なし（単身モデル）</option>
+          <option value="1">あり（配偶者控除目安）</option>
+        </select>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 結論ファースト：3本柱カード -->
+<section class="card section-gap" id="rd-conclusion" aria-label="老後資金シミュレーション結論">
+  <h2 class="card-title">
+    <span>試算結果：3つの核心（リアルタイム自動試算）</span>
+    <span class="badge badge-tag" id="rd-claim-badge">年金受給開始：{def.pensionStartAge}歳</span>
+  </h2>
+
+  <div class="th-pillars-grid">
+    <article class="th-pillar is-takehome">
+      <div class="th-pillar-label">1. 資産寿命（何歳まで持つか）</div>
+      <div class="th-pillar-val tabular" id="rd-kpi-lifespan">
+        {initRes.patternA.depletionAge !== null
+          ? `${initRes.patternA.depletionAge}歳で枯渇目安`
+          : `100歳維持`}
+      </div>
+      <div class="th-pillar-sub" id="rd-kpi-lifespan-sub">
+        {initRes.patternA.depletionAge !== null
+          ? `現金0%運用比：${initRes.patternCash.depletionAge !== null ? `${initRes.patternCash.depletionAge}歳枯渇` : '100歳維持'}`
+          : `100歳時点の想定残高：${formatMan(initRes.patternA.finalBalanceYen)}`}
+      </div>
+      <div class="th-pillar-meta" id="rd-kpi-lifespan-meta">
+        定額不足分取り崩し（運用年率 {def.expectedReturnPct.toFixed(1)}%・インフレ {def.inflationPct}%）
+      </div>
+    </article>
+
+    <article class="th-pillar is-furusato">
+      <div class="th-pillar-label">2. 年金の実質手取り月額</div>
+      <div class="th-pillar-val tabular" id="rd-kpi-pension-net">{formatYen(initRes.activePension.netMonthlyYen)}</div>
+      <div class="th-pillar-sub" id="rd-kpi-pension-diff">
+        額面 {formatYen(initRes.activePension.grossMonthlyYen)} − 天引き約{formatYen(Math.round(initRes.activePension.totalDeductionYen / 12))}（{initRes.activePension.deductionRatePct.toFixed(1)}%）
+      </div>
+      <div class="th-pillar-meta" id="rd-kpi-pension-tax">
+        所得税 {formatYen(initRes.activePension.incomeTaxYen)}/年・住民税 {formatYen(initRes.activePension.residentTaxYen)}/年
+      </div>
+    </article>
+
+    <article class="th-pillar is-ideco">
+      <div class="th-pillar-label">3. 毎月安心して使える予算目安</div>
+      <div class="th-pillar-val tabular" id="rd-kpi-safe-budget">{formatMan(initRes.safeMonthlyBudget100Yen)}/月</div>
+      <div class="th-pillar-sub" id="rd-kpi-safe-sub">
+        95歳まで持つ上限：{formatMan(initRes.safeMonthlyBudget95Yen)}/月
+      </div>
+      <div class="th-pillar-meta" id="rd-kpi-swr-meta">
+        {def.swrPct.toFixed(1)}%定率ルール初年度：計 {formatMan(initRes.patternB.swrTotalUsableMonthlyYen)}/月（うち取崩 {formatMan(initRes.patternB.initialSwrMonthlyNetYen)}）
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 65〜100歳 資産残高推移 SVG チャート -->
+<section class="card section-gap" id="rd-chart-section">
+  <h2 class="card-title">
+    <span>65〜100歳 資産残高推移グラフ（運用あり・現金0%・4%定率比較）</span>
+    <span class="badge badge-tag" id="rd-chart-badge">外部通信ゼロ・軽量SVG</span>
+  </h2>
+
+  <div class="svg-legend" style="margin-top:0;margin-bottom:8px;">
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span>定額不足分取り崩し（運用あり）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#94a3b8;"></span>定額不足分取り崩し（現金0%・破線）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#2563eb;"></span><span id="rd-leg-swr">4.0%定率取り崩し</span></span>
+  </div>
+
+  <div class="svg-chart-wrap">
+    <svg id="rd-balance-svg" viewBox="0 0 760 280" role="img" aria-label="65歳から100歳までの資産残高推移比較ラインチャート"></svg>
+  </div>
+
+  <p style="margin:8px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+    ※「現金0%（破線）」は運用しない場合の資産寿命、「4%定率」は年初残高に一定率を掛けた金額を取り崩す方式です（残高が減ると取り崩し額も自動縮小するため枯渇しにくい特徴があります）。
+  </p>
+</section>
+
+<!-- 年金「額面 vs 手取り」内訳＆繰上げ・繰下げ損益分岐テーブル -->
+<section class="card section-gap" id="rd-claim-section">
+  <h2 class="card-title">
+    <span>年金「額面 vs 手取り」＆繰上げ・繰下げ 手取り損益分岐点</span>
+    <span class="badge badge-tag">65歳開始との累計比較</span>
+  </h2>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>受給開始年齢</th>
+          <th class="num">支給率</th>
+          <th class="num">額面月額</th>
+          <th class="num">手取り月額（概算）</th>
+          <th class="num">天引き率</th>
+          <th class="num">額面分岐点（vs65歳）</th>
+          <th class="num">手取り分岐点（vs65歳）</th>
+        </tr>
+      </thead>
+      <tbody id="rd-claim-tbody">
+        {initRes.claimComparison.map((row) => (
+          <tr class={row.startAge === def.pensionStartAge ? 'is-current-tier' : ''}>
+            <td>
+              <strong>{row.startAge}歳開始</strong>
+              {row.startAge === 65 && <span class="badge badge-tag" style="margin-left:6px;">標準</span>}
+            </td>
+            <td class="num">{row.diffPct > 0 ? `+${row.diffPct.toFixed(1)}%` : `${row.diffPct.toFixed(1)}%`}</td>
+            <td class="num">{formatYen(row.grossMonthlyYen)}</td>
+            <td class="num"><strong>{formatYen(row.netMonthlyYen)}</strong></td>
+            <td class="num">{row.deductionRatePct.toFixed(1)}%</td>
+            <td class="num">{row.grossBreakevenAge ? `${row.grossBreakevenAge}歳` : '基準'}</td>
+            <td class="num"><strong>{row.netBreakevenAge ? `${row.netBreakevenAge}歳` : '基準'}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin:8px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+    ※繰下げで額面年金が増えると所得税・住民税・国保/後期高齢者医療・介護保険料も増えるため、<strong>手取りベースの損益分岐年齢は額面ベースより後ろ倒し</strong>になります。
+    ※国民健康保険料・後期高齢者医療保険料・介護保険料はお住まいの自治体により異なる標準モデル概算です。
+  </p>
+</section>
+
+<!-- 他ツールへの相互導線 -->
+<section class="grid-3 section-gap" id="rd-cross-links">
+  <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+    <span class="badge badge-live">Tool #2 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1rem;">老後資産をNISA・iDeCoで作る積立〜出口試算</h3>
+    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+      積立・コスト確認・退職金重複ルールを踏まえて65歳残高を逆算できます。
+    </p>
+    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">Tool #2 へ →</a>
+  </article>
+
+  <article class="card" style="border-top:4px solid #b45309;">
+    <span class="badge badge-live">Tool #3 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1rem;">現役期の手取り・ふるさと納税上限を試算</h3>
+    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+      令和8年12月施行の最新税制で現役時代の手残りと節税枠を確認できます。
+    </p>
+    <a href="/tools/takehome-tax/" class="cta-btn" style="background:#b45309;margin-top:0;">Tool #3 へ →</a>
+  </article>
+
+  <article class="card" style="border-top:4px solid var(--rdl-primary);">
+    <span class="badge badge-tag">Tool #1 連携</span>
+    <h3 style="margin:8px 0 6px;font-size:1rem;">老後の生活費が安い街を探す（100自治体比較）</h3>
+    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+      物価・家賃・空き家率から老後コストを抑えられる移住先候補を比較できます。
+    </p>
+    <a href="/" class="cta-btn" style="margin-top:0;">2自治体比較へ →</a>
+  </article>
+</section>
+
+<script>
+  import {
+    RETIREMENT_DEFAULTS,
+    simulateRetirementDrawdown,
+    formatMan,
+    formatYen,
+    type DrawdownAccountType,
+  } from '../lib/calc-retirement';
+
+  const root = document.getElementById('rd-simulator');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const $in = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+
+    let pensionStartAge = RETIREMENT_DEFAULTS.pensionStartAge;
+
+    function num(id: string, fallback: number): number {
+      const el = $in(id);
+      if (!el) return fallback;
+      const v = Number(el.value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function renderBalanceSvg(
+      points: Array<{ age: number; fixedBalanceYen: number; cashBalanceYen: number; swrBalanceYen: number }>,
+      swrPct: number,
+      depletionAge: number | null
+    ) {
+      const legSwr = document.getElementById('rd-leg-swr');
+      if (legSwr) legSwr.textContent = `${swrPct.toFixed(1)}%定率取り崩し`;
+
+      const svg = document.getElementById('rd-balance-svg');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const svgW = 760;
+      const svgH = 280;
+      const padL = 62;
+      const padR = 24;
+      const padT = 22;
+      const padB = 36;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const rawMax = Math.max(
+        5000000,
+        ...points.map((p) => Math.max(p.fixedBalanceYen, p.cashBalanceYen, p.swrBalanceYen))
+      );
+      const yMax = Math.ceil(rawMax / 5000000) * 5000000;
+      const xAt = (i: number) => padL + (points.length > 1 ? (i / (points.length - 1)) * plotW : 0);
+      const yAt = (v: number) => padT + plotH - (Math.max(0, v) / yMax) * plotH;
+
+      for (const r of [0, 0.25, 0.5, 0.75, 1]) {
+        const val = yMax * r;
+        const y = yAt(val);
+        svg.appendChild(make('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: '#e2e8f0', 'stroke-width': 1 }));
+        const t = make('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#64748b' });
+        t.textContent = `${Math.round(val / 10000).toLocaleString('ja-JP')}万`;
+        svg.appendChild(t);
+      }
+
+      const toLine = (getter: (p: (typeof points)[number]) => number) =>
+        points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(getter(p)).toFixed(1)}`).join(' ');
+
+      svg.appendChild(
+        make('path', {
+          d: toLine((p) => p.cashBalanceYen),
+          fill: 'none',
+          stroke: '#94a3b8',
+          'stroke-width': 2.2,
+          'stroke-dasharray': '5 4',
+        })
+      );
+      svg.appendChild(
+        make('path', {
+          d: toLine((p) => p.swrBalanceYen),
+          fill: 'none',
+          stroke: '#2563eb',
+          'stroke-width': 2.5,
+        })
+      );
+      svg.appendChild(
+        make('path', {
+          d: toLine((p) => p.fixedBalanceYen),
+          fill: 'none',
+          stroke: '#0f766e',
+          'stroke-width': 3.5,
+        })
+      );
+
+      points.forEach((p, i) => {
+        if (i === 0 || i === points.length - 1 || p.age % 5 === 0) {
+          const tx = make('text', {
+            x: xAt(i),
+            y: svgH - 12,
+            'text-anchor': i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle',
+            'font-size': 10.5,
+            fill: '#475569',
+          });
+          tx.textContent = `${p.age}歳`;
+          svg.appendChild(tx);
+        }
+      });
+
+      if (depletionAge !== null) {
+        const idx = points.findIndex((p) => p.age === depletionAge);
+        if (idx >= 0) {
+          const dx = xAt(idx);
+          const dy = yAt(0);
+          svg.appendChild(make('circle', { cx: dx, cy: dy, r: 5, fill: '#b91c1c', stroke: '#ffffff', 'stroke-width': 1.5 }));
+          const isNearRight = dx >= svgW - padR - 56;
+          const isNearLeft = dx <= padL + 56;
+          const lbl = make('text', {
+            x: isNearRight ? Math.min(svgW - padR - 2, dx + 4) : isNearLeft ? Math.max(padL + 2, dx - 4) : dx,
+            y: Math.max(padT + 14, dy - 12),
+            'text-anchor': isNearRight ? 'end' : isNearLeft ? 'start' : 'middle',
+            'font-size': 11,
+            'font-weight': 800,
+            fill: '#b91c1c',
+          });
+          lbl.textContent = `枯渇目安 ${depletionAge}歳`;
+          svg.appendChild(lbl);
+        }
+      }
+    }
+
+    function update() {
+      const assetsMan = Math.max(0, Math.min(50000, num('rd-assets-man', 2000)));
+      const livingMan = Math.max(0, Math.min(200, num('rd-living-man', 22)));
+      const pensionMan = Math.max(0, Math.min(100, num('rd-pension-man', 15)));
+      const returnPct = Math.max(0, Math.min(7, num('rd-return-pct', 3.0)));
+      const inflationPct = Number($sel('rd-inflation-pct')?.value) || 0;
+      const accountType: DrawdownAccountType = $sel('rd-account-type')?.value === 'taxable' ? 'taxable' : 'nisa';
+      const swrPct = Math.max(1, Math.min(12, num('rd-swr-pct', 4.0)));
+      const hasSpouse = $sel('rd-has-spouse')?.value === '1';
+
+      $('rd-assets-pill').textContent = `${assetsMan.toLocaleString('ja-JP')}万円`;
+      $('rd-living-pill').textContent = `${livingMan.toFixed(1)}万円/月`;
+      $('rd-return-pill').textContent = `${returnPct.toFixed(1)}%`;
+      $in('rd-assets-slider').value = String(Math.min(10000, assetsMan));
+      $in('rd-living-slider').value = String(Math.max(8, Math.min(60, livingMan)));
+      $in('rd-return-slider').value = String(returnPct);
+
+      document.querySelectorAll<HTMLButtonElement>('.rd-claim-btn').forEach((b) => {
+        const active = Number(b.dataset.claimAge) === pensionStartAge;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      $('rd-adv-summary').textContent = `インフレ${inflationPct}%・${accountType === 'taxable' ? '特定口座20.315%' : 'NISA非課税中心'}・定率${swrPct.toFixed(1)}%・${hasSpouse ? '夫婦控除目安' : '単身'}`;
+      $('rd-claim-badge').textContent = `年金受給開始：${pensionStartAge}歳`;
+
+      const res = simulateRetirementDrawdown({
+        initialAssetsYen: Math.round(assetsMan * 10000),
+        monthlyLivingCostYen: Math.round(livingMan * 10000),
+        baseMonthlyPension65Yen: Math.round(pensionMan * 10000),
+        pensionStartAge,
+        expectedReturnPct: returnPct,
+        inflationPct,
+        swrPct,
+        accountType,
+        hasSpouse,
+      });
+
+      // 3-pillar cards
+      const lifespanEl = $('rd-kpi-lifespan');
+      if (res.patternA.depletionAge !== null) {
+        lifespanEl.textContent = `${res.patternA.depletionAge}歳で枯渇目安`;
+        lifespanEl.style.color = '#b91c1c';
+        $('rd-kpi-lifespan-sub').textContent = `現金0%運用比：${res.patternCash.depletionAge !== null ? `${res.patternCash.depletionAge}歳枯渇` : '100歳維持'}`;
+      } else {
+        lifespanEl.textContent = '100歳維持';
+        lifespanEl.style.color = '#0f766e';
+        $('rd-kpi-lifespan-sub').textContent = `100歳時点の想定残高：${formatMan(res.patternA.finalBalanceYen)}`;
+      }
+      $('rd-kpi-lifespan-meta').textContent = `定額不足分取り崩し（運用年率 ${returnPct.toFixed(1)}%・インフレ ${inflationPct}%）`;
+
+      $('rd-kpi-pension-net').textContent = formatYen(res.activePension.netMonthlyYen);
+      $('rd-kpi-pension-diff').textContent = `額面 ${formatYen(res.activePension.grossMonthlyYen)} − 天引き約${formatYen(Math.round(res.activePension.totalDeductionYen / 12))}（${res.activePension.deductionRatePct.toFixed(1)}%）`;
+      $('rd-kpi-pension-tax').textContent = `所得税 ${formatYen(res.activePension.incomeTaxYen)}/年・住民税 ${formatYen(res.activePension.residentTaxYen)}/年`;
+
+      $('rd-kpi-safe-budget').textContent = `${formatMan(res.safeMonthlyBudget100Yen)}/月`;
+      $('rd-kpi-safe-sub').textContent = `95歳まで持つ上限：${formatMan(res.safeMonthlyBudget95Yen)}/月`;
+      $('rd-kpi-swr-meta').textContent = `${swrPct.toFixed(1)}%定率ルール初年度：計 ${formatMan(res.patternB.swrTotalUsableMonthlyYen)}/月（うち取崩 ${formatMan(res.patternB.initialSwrMonthlyNetYen)}）`;
+
+      renderBalanceSvg(res.points, swrPct, res.patternA.depletionAge);
+
+      // Claim age comparison table
+      const tbody = $('rd-claim-tbody');
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      res.claimComparison.forEach((row) => {
+        const tr = document.createElement('tr');
+        if (row.startAge === pensionStartAge) tr.className = 'is-current-tier';
+
+        const td0 = document.createElement('td');
+        const st0 = document.createElement('strong');
+        st0.textContent = `${row.startAge}歳開始`;
+        td0.appendChild(st0);
+        if (row.startAge === 65) {
+          const b = document.createElement('span');
+          b.className = 'badge badge-tag';
+          b.style.marginLeft = '6px';
+          b.textContent = '標準';
+          td0.appendChild(b);
+        }
+        tr.appendChild(td0);
+
+        const cols: Array<[string, boolean]> = [
+          [row.diffPct > 0 ? `+${row.diffPct.toFixed(1)}%` : `${row.diffPct.toFixed(1)}%`, false],
+          [formatYen(row.grossMonthlyYen), false],
+          [formatYen(row.netMonthlyYen), true],
+          [`${row.deductionRatePct.toFixed(1)}%`, false],
+          [row.grossBreakevenAge ? `${row.grossBreakevenAge}歳` : '基準', false],
+          [row.netBreakevenAge ? `${row.netBreakevenAge}歳` : '基準', true],
+        ];
+        cols.forEach(([txt, bold]) => {
+          const td = document.createElement('td');
+          td.className = 'num';
+          if (bold) {
+            const st = document.createElement('strong');
+            st.textContent = txt;
+            td.appendChild(st);
+          } else {
+            td.textContent = txt;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Bind sliders & inputs
+    $in('rd-assets-slider')?.addEventListener('input', () => {
+      $in('rd-assets-man').value = $in('rd-assets-slider').value;
+      update();
+    });
+    $in('rd-living-slider')?.addEventListener('input', () => {
+      $in('rd-living-man').value = $in('rd-living-slider').value;
+      update();
+    });
+    $in('rd-return-slider')?.addEventListener('input', () => {
+      $in('rd-return-pct').value = $in('rd-return-slider').value;
+      update();
+    });
+
+    ['rd-assets-man', 'rd-living-man', 'rd-pension-man', 'rd-return-pct', 'rd-inflation-pct', 'rd-account-type', 'rd-swr-pct', 'rd-has-spouse'].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', update);
+      el?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.rd-claim-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pensionStartAge = Number(btn.dataset.claimAge) || 65;
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.rd-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('rd-assets-man').value = btn.dataset.assetsMan ?? '2000';
+        $in('rd-living-man').value = btn.dataset.livingMan ?? '22';
+        $in('rd-pension-man').value = btn.dataset.pensionMan ?? '15';
+        $in('rd-return-pct').value = btn.dataset.returnPct ?? '3.0';
+        $sel('rd-has-spouse').value = btn.dataset.hasSpouse ?? '0';
+        update();
+      });
+    });
+
+    // Tool #2 からの ?assets=<万円> クエリパラメータ自動引き継ぎ
+    const params = new URLSearchParams(window.location.search);
+    const rawAssets = params.get('assets');
+    if (rawAssets !== null && rawAssets.trim() !== '') {
+      const qAssets = Number(rawAssets);
+      if (Number.isFinite(qAssets) && qAssets >= 0 && qAssets <= 50000) {
+        $in('rd-assets-man').value = String(Math.round(qAssets));
+      }
+    }
+
+    update();
+  }
+</script>

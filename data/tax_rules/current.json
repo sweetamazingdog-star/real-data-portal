@@ -229,5 +229,71 @@
       "gift_return_rate": 0.30
     },
     "ideco_chips_yen": [0, 12000, 20000, 23000, 62000]
+  },
+  "retirement_2026": {
+    "effective_from": "2026-04-01",
+    "label": "令和8年度（2026年度）公的年金・税制基準",
+    "public_pension_2026": {
+      "basic_pension_full_annual_yen": 847300,
+      "basic_pension_full_monthly_yen": 70608,
+      "couple_model_monthly_yen": 237279,
+      "standard_age": 65,
+      "min_start_age": 60,
+      "max_start_age": 75,
+      "early_reduction_rate_per_month": 0.004,
+      "delayed_increase_rate_per_month": 0.007
+    },
+    "pension_deduction_under_10m": {
+      "age_65_plus": [
+        { "lt": 3300000, "type": "fixed", "value": 1100000 },
+        { "lt": 4100000, "type": "rate_plus", "rate": 0.25, "offset": 275000 },
+        { "lt": 7700000, "type": "rate_plus", "rate": 0.15, "offset": 685000 },
+        { "lt": 10000000, "type": "rate_plus", "rate": 0.05, "offset": 1455000 },
+        { "lt": 999999999, "type": "fixed", "value": 1955000 }
+      ],
+      "under_65": [
+        { "lt": 1300000, "type": "fixed", "value": 600000 },
+        { "lt": 4100000, "type": "rate_plus", "rate": 0.25, "offset": 275000 },
+        { "lt": 7700000, "type": "rate_plus", "rate": 0.15, "offset": 685000 },
+        { "lt": 10000000, "type": "rate_plus", "rate": 0.05, "offset": 1455000 },
+        { "lt": 999999999, "type": "fixed", "value": 1955000 }
+      ]
+    },
+    "resident_tax_exempt_income": {
+      "single_yen": 450000,
+      "couple_yen": 1010000
+    },
+    "social_insurance_senior_standard": {
+      "nhi_60_64": {
+        "income_rate": 0.115,
+        "per_capita_yen": 80000,
+        "basic_deduction_yen": 430000,
+        "annual_cap_yen": 1060000
+      },
+      "nhi_65_74": {
+        "income_rate": 0.095,
+        "per_capita_yen": 65000,
+        "basic_deduction_yen": 430000,
+        "annual_cap_yen": 890000
+      },
+      "late_elderly_75_plus": {
+        "income_rate": 0.095,
+        "per_capita_yen": 47000,
+        "basic_deduction_yen": 430000,
+        "annual_cap_yen": 800000
+      },
+      "nursing_65_plus": {
+        "base_annual_yen": 78000,
+        "income_rate": 0.018,
+        "basic_deduction_yen": 430000,
+        "annual_cap_yen": 240000
+      }
+    },
+    "drawdown": {
+      "default_start_age": 65,
+      "default_end_age": 100,
+      "default_swr_pct": 4.0,
+      "taxable_gain_tax_rate": 0.20315
+    }
   }
 }

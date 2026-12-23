@@ -66,6 +66,21 @@ export const PORTAL_TOOLS: PortalTool[] = [
     dataSources: ['国税庁 令和8年12月施行 税制改正公表値', '協会けんぽ 東京都目安料率', '総務省 地方税基準'],
     accentColor: '#d97706',
   },
+  {
+    id: 'retirement-drawdown',
+    slug: 'retirement-drawdown',
+    href: '/tools/retirement-drawdown/',
+    shortTitle: '老後資金・取り崩し',
+    title: '老後資金・公的年金手取り・資産取り崩し（4%ルール）シミュレーター',
+    category: '老後資金・年金・取崩し',
+    status: 'live',
+    statusLabel: '公開中',
+    summary:
+      '令和8年度公的年金基準と所得税基礎控除104万円に対応。65歳資産・生活費・年金額面から「実質手取り年金」「資産寿命」「95/100歳まで持つ予算上限」「繰上げ・繰下げの手取り損益分岐点」を一発試算します。',
+    targetAudience: '50〜70代・老後の取り崩しや年金受給年齢を検討するすべての方',
+    dataSources: ['厚労省 令和8年度年金額基準', '国税庁 公的年金等控除・基礎控除104万', '標準国保・介護モデル'],
+    accentColor: '#4f46e5',
+  },
 ];
 
 export const LIVE_TOOLS = PORTAL_TOOLS.filter((t) => t.status === 'live');

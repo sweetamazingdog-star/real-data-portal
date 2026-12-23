@@ -804,6 +804,18 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     </article>
   </div>
 
+  <div class="rd-next-bar">
+    <span class="rd-next-text">この想定残高で「老後何歳まで持つか・年金手取り・4%ルール」を続けて試算できます。</span>
+    <a
+      id="ni-link-tool4"
+      href={`/tools/retirement-drawdown/?assets=${Math.round(initAcc.totalNominalYen / 10000)}`}
+      class="cta-btn"
+      style="background:#4f46e5;margin-top:0;white-space:nowrap;"
+    >
+      老後何歳まで持つか試算する →
+    </a>
+  </div>
+
   <p style="margin:12px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.6;">
     ※本まとめは入力値に基づく試算上の客観的な整理であり、特定商品の推奨や投資・税務の助言ではありません。過去の運用損益・節税額は入力された現在残高・積立月数・現在の掛金および所得からの概算です。
   </p>
@@ -2450,6 +2462,13 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         reinvestTotalNetEndYen: acc.reinvestment.totalEndNetYen,
         reinvestOverflowToTaxableYen: acc.reinvestment.overflowToTaxableYen,
       });
+
+      const link4 = document.getElementById('ni-link-tool4') as HTMLAnchorElement | null;
+      if (link4) {
+        const assetsManRounded = Math.max(0, Math.round(dispNomYen / 10000));
+        link4.href = `/tools/retirement-drawdown/?assets=${assetsManRounded}`;
+        link4.textContent = `この${assetsManRounded.toLocaleString('ja-JP')}万円で何歳まで持つか試算する →`;
+      }
     }
 
     function renderObjectiveSummary(params: Parameters<typeof buildObjectiveSummary>[0]) {
