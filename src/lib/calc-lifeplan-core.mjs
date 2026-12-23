@@ -554,19 +554,19 @@ export function simulateLifePlan(input = {}) {
   score = Math.round(clamp(score, 0, 100));
 
   let grade = 'B';
-  let gradeLabel = '概ね良好（微調整余地あり）';
+  let gradeLabel = '標準的な水準（確認ポイントあり）';
   if (score >= 85) {
     grade = 'S';
-    gradeLabel = '極めて健全（100歳まで安心圏）';
+    gradeLabel = '試算上ゆとりあり（100歳維持の目安）';
   } else if (score >= 70) {
     grade = 'A';
-    gradeLabel = '良好（一部最適化でさらに安心）';
+    gradeLabel = '試算上おおむね良好（確認の目安あり）';
   } else if (score >= 50) {
     grade = 'B';
-    gradeLabel = '標準（優先項目の確認推奨）';
+    gradeLabel = '標準的な水準（確認ポイントあり）';
   } else {
     grade = 'C';
-    gradeLabel = '要見直し（早めの対策を検討）';
+    gradeLabel = '見直し検討の目安（収支・老後の確認ポイントあり）';
   }
 
   const actions = [];
@@ -576,9 +576,9 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'cashflow_deficit',
       severity: 'high',
-      title: '毎月の家計・積立バランスが赤字試算です',
-      detail: `住居費・基本生活費・積立投資の合計が手取りを月 ${formatYen(gap)} 上回っています。固定費見直しまたは積立ペースの調整を検討できます。`,
-      impactLabel: `毎月 -${formatYen(gap)} 超過`,
+      title: '毎月の家計・積立バランスが超過する試算です',
+      detail: `前提条件では、住居費・基本生活費・積立投資の合計が手取りを月 ${formatYen(gap)} 上回ります。固定費や積立額の配分見直しを検討の目安にできます。`,
+      impactLabel: `試算差額 -${formatYen(gap)}/月`,
       href: '/tools/takehome-tax/',
       linkLabel: '手取り・固定費を確認 →',
     });
@@ -592,11 +592,11 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'retirement_depletion',
       severity: 'high',
-      title: `老後資産が ${retirement.patternA.depletionAge}歳で枯渇目安です`,
-      detail: `100歳まで維持できる予算上限は月 ${formatMan(retirement.safeMonthlyBudget100Yen)}（現在設定比 -${formatMan(monthlyShortfall)}/月）。現役期の積立増額や年金繰下げ（70歳等）の比較が有効です。`,
-      impactLabel: `${retirement.patternA.depletionAge}歳枯渇目安`,
+      title: `前提条件では老後資産が ${retirement.patternA.depletionAge}歳で枯渇する目安です`,
+      detail: `100歳維持の予算目安は月 ${formatMan(retirement.safeMonthlyBudget100Yen)}（現在設定との試算差額 -${formatMan(monthlyShortfall)}/月）。積立額や年金受給開始年齢の比較も検討の目安になります。`,
+      impactLabel: `${retirement.patternA.depletionAge}歳枯渇の目安`,
       href: `/tools/retirement-drawdown/?assets=${Math.max(0, Math.round(assetsAt65NetYen / 10000))}`,
-      linkLabel: '老後取り崩しを詳しく試算 →',
+      linkLabel: '老後取り崩しを比較 →',
     });
   }
 
@@ -605,11 +605,11 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'ideco_unused',
       severity: 'medium',
-      title: 'iDeCo（掛金全額所得控除）が未活用です',
-      detail: `月23,000円拠出するケースでは、所得税・住民税が年間約 ${formatYen(sampleSave)} 軽減される試算です（原則60歳まで引き出し不可・受取時課税ルールもあわせて確認）。`,
-      impactLabel: `年間約 ${formatYen(sampleSave)} 軽減目安`,
+      title: 'iDeCo（掛金全額所得控除）は未設定です',
+      detail: `仮に月23,000円拠出する前提条件での試算差額として、所得税・住民税が年間約 ${formatYen(sampleSave)} 軽減される目安です（原則60歳まで引き出し不可・受取時課税ルールもあわせて確認）。`,
+      impactLabel: `試算差額 約${formatYen(sampleSave)}/年`,
       href: `/tools/nisa-ideco-exit/?income=${Math.round(annualIncomeYen / 10000)}&ideco=23000`,
-      linkLabel: 'NISA・iDeCoで試算 →',
+      linkLabel: 'NISA・iDeCoで比較 →',
     });
   }
 
@@ -622,8 +622,8 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'mortgage_reverse_spread',
       severity: 'medium',
-      title: '住宅ローン控除期間中は「逆ザヤ」に注意',
-      detail: `適用金利（${round2(mortgageRatePct).toFixed(2)}%）が控除率（${round2(mortgage.policy.rate * 100).toFixed(2)}%）を下回っているため、控除期間中（${mortgage.policy.years}年間）は繰上返済より新NISA運用を優先比較する考え方が有効です。`,
+      title: '住宅ローン控除期間中の「逆ザヤ」確認目安',
+      detail: `前提条件の適用金利（${round2(mortgageRatePct).toFixed(2)}%）が控除率（${round2(mortgage.policy.rate * 100).toFixed(2)}%）を下回るため、控除期間中（${mortgage.policy.years}年間）は繰上返済とNISA運用を比較検討する目安になります。`,
       impactLabel: `控除0.70% ＞ 金利${round2(mortgageRatePct).toFixed(2)}%`,
       href: `/tools/mortgage-compare/?principal=${Math.round(mortgagePrincipalYen / 10000)}`,
       linkLabel: '繰上 vs NISA を比較 →',
@@ -634,8 +634,8 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'high_housing_ratio',
       severity: 'medium',
-      title: `住居費が手取りの ${housingRatioPct.toFixed(1)}%（30%超）です`,
-      detail: '住居費は最も固定化しやすい支出です。借換え・固定費整理・物価や家賃水準の異なる自治体比較もあわせて確認すると余力改善余地を把握できます。',
+      title: `住居費が手取りの ${housingRatioPct.toFixed(1)}%（30%超）の目安です`,
+      detail: '住居費は固定化しやすい支出です。借換え・固定費整理・物価や家賃水準の異なる自治体比較は、余力を確認する際の検討の目安になります。',
       impactLabel: `住居費率 ${housingRatioPct.toFixed(1)}%`,
       href: '/',
       linkLabel: '100自治体比較を見る →',
@@ -646,9 +646,9 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'furusato_limit',
       severity: 'info',
-      title: `ふるさと納税の活用余地：年間約 ${formatYen(takehome.furusatoLimitYen)}`,
-      detail: '自己負担2,000円上限目安の枠内で返礼品を受け取ることができます（iDeCoや住宅ローン控除の併用で上限額は変動します）。',
-      impactLabel: `上限目安 ${formatYen(takehome.furusatoLimitYen)}`,
+      title: `ふるさと納税の試算上限目安：年間約 ${formatYen(takehome.furusatoLimitYen)}`,
+      detail: '自己負担2,000円上限目安の一般的な試算枠です（iDeCoや住宅ローン控除等の併用状況により実際の枠は変動します）。',
+      impactLabel: `確認目安 ${formatYen(takehome.furusatoLimitYen)}`,
       href: '/tools/takehome-tax/',
       linkLabel: '最新上限を確認 →',
     });
@@ -658,8 +658,8 @@ export function simulateLifePlan(input = {}) {
     actions.push({
       id: 'cost_check_fallback',
       severity: 'info',
-      title: '保有ファンドの信託報酬・総経費率を定期点検',
-      detail: '長期運用では年率0.5%以上のコスト差が65歳到達資産を大きく左右します。目論見書PDFの自動チェック（ブラウザ内完結）で現状水準を確認できます。',
+      title: '保有ファンドの信託報酬・総経費率の確認目安',
+      detail: '長期運用では年率0.5%以上のコスト差が前提条件での試算差額として蓄積しやすいため、目論見書PDFチェック（ブラウザ内完結）で現状水準を確認できます。',
       impactLabel: `想定運用年率 ${activeReturnPct.toFixed(1)}%`,
       href: '/tools/nisa-ideco-exit/',
       linkLabel: '目論見書PDFをチェック →',

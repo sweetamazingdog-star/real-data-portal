@@ -59,8 +59,13 @@ const crashText =
     </span>
   </div>
   <div class="lp-sync-actions">
+    <button type="button" class="btn-preset lp-share-btn" id="lp-share-btn">URLで共有</button>
     <button type="button" class="btn-preset" id="lp-reset-btn">初期値へリセット</button>
     <button type="button" class="btn-preset lp-print-btn" id="lp-print-btn">診断シートを印刷 / PDF保存</button>
+  </div>
+  <div class="lp-share-note-row">
+    <span id="lp-share-status" class="lp-share-status" aria-live="polite"></span>
+    <p class="lp-share-note">※URLには入力した年収・資産等の数値が含まれます。ご家族など信頼できる相手のみに共有してください</p>
   </div>
 </section>
 
@@ -328,7 +333,7 @@ const crashText =
   <h2 class="card-title">
     <span>総合診断結果：一生のお金の3本柱</span>
     <span class={`lp-grade-badge is-grade-${initRes.grade.toLowerCase()}`} id="lp-grade-badge">
-      総合ランク {initRes.grade}（{initRes.score}点）・{initRes.gradeLabel}
+      試算バランス目安 ランク {initRes.grade}（{initRes.score}点）・{initRes.gradeLabel}
     </span>
   </h2>
 
@@ -436,7 +441,7 @@ const crashText =
 <!-- 優先アクション TOP 3 -->
 <section class="card section-gap" id="lp-actions-section">
   <h2 class="card-title">
-    <span>あなたへの優先アクション TOP 3（試算値に基づく客観チェック）</span>
+    <span>確認・検討ポイント TOP 3（前提条件での試算目安）</span>
     <span class="badge badge-tag">一般情報ベース</span>
   </h2>
   <div class="grid-3" id="lp-actions-grid">
@@ -595,8 +600,113 @@ const crashText =
       renderSyncChips(stored.sources);
     }
 
+    function buildShareUrl(): string {
+      const p = new URLSearchParams();
+      p.set('age', $in('lp-age').value);
+      p.set('fam', $sel('lp-family').value);
+      p.set('inc', $in('lp-income-man').value);
+      p.set('hm', housingMode);
+      p.set('rent', $in('lp-rent-man').value);
+      p.set('lm', $in('lp-loan-man').value);
+      p.set('ly', $in('lp-loan-years').value);
+      p.set('lr', $in('lp-loan-rate').value);
+      p.set('lc', $sel('lp-loan-cat').value);
+      p.set('nisa', $in('lp-nisa-mo-yen').value);
+      p.set('ideco', $in('lp-ideco-mo-yen').value);
+      p.set('ast', $in('lp-assets-man').value);
+      p.set('liv', $in('lp-living-man').value);
+      p.set('pen', $in('lp-pension-man').value);
+      p.set('rliv', $in('lp-retire-living-man').value);
+      p.set('ar', $in('lp-active-ret').value);
+      p.set('rr', $in('lp-retire-ret').value);
+      p.set('inf', $sel('lp-inflation-pct').value);
+      p.set('st', stressScenario);
+      p.set('ch', String(childrenCount));
+      p.set('et', educationTrack);
+      p.set('bon', $in('lp-retire-bonus-man').value);
+      p.set('maj', $in('lp-major-cost-man').value);
+      const wiKeys = (Object.keys(whatIf) as Array<keyof LifePlanWhatIfToggles>).filter((k) => whatIf[k]);
+      if (wiKeys.length > 0) p.set('wi', wiKeys.join(','));
+      return `${window.location.origin}${window.location.pathname}?${p.toString()}`;
+    }
+
+    function applyShareParamsFromUrl(): boolean {
+      const p = new URLSearchParams(window.location.search);
+      const hasAny = ['inc', 'age', 'hm', 'lm', 'ast', 'nisa', 'ideco', 'wi', 'st'].some((k) => {
+        const raw = p.get(k);
+        return raw !== null && raw.trim() !== '';
+      });
+      if (!hasAny) return false;
+
+      const setNum = (key: string, id: string, min: number, max: number, decimals?: number) => {
+        const raw = p.get(key);
+        if (raw === null || raw.trim() === '') return;
+        const v = Number(raw);
+        if (!Number.isFinite(v)) return;
+        const clamped = Math.max(min, Math.min(max, v));
+        $in(id).value = decimals !== undefined ? clamped.toFixed(decimals) : String(clamped);
+      };
+
+      setNum('age', 'lp-age', 20, 64);
+      setNum('inc', 'lp-income-man', 0, 3000);
+      setNum('rent', 'lp-rent-man', 0, 100);
+      setNum('lm', 'lp-loan-man', 0, 20000);
+      setNum('ly', 'lp-loan-years', 1, 50);
+      setNum('lr', 'lp-loan-rate', 0, 10, 2);
+      setNum('nisa', 'lp-nisa-mo-yen', 0, 300000);
+      setNum('ideco', 'lp-ideco-mo-yen', 0, 75000);
+      setNum('ast', 'lp-assets-man', 0, 50000);
+      setNum('liv', 'lp-living-man', 0, 200);
+      setNum('pen', 'lp-pension-man', 0, 100);
+      setNum('rliv', 'lp-retire-living-man', 0, 200);
+      setNum('ar', 'lp-active-ret', 0, 12);
+      setNum('rr', 'lp-retire-ret', 0, 10);
+      setNum('bon', 'lp-retire-bonus-man', 0, 10000);
+      setNum('maj', 'lp-major-cost-man', 0, 3000);
+
+      const fam = p.get('fam');
+      if (fam && fam.trim() !== '') $sel('lp-family').value = fam;
+      const hm = p.get('hm');
+      if (hm === 'mortgage' || hm === 'rent') housingMode = hm;
+      const lc = p.get('lc');
+      if (lc && lc.trim() !== '') $sel('lp-loan-cat').value = lc;
+      const inf = p.get('inf');
+      if (inf === '0' || inf === '1' || inf === '2') $sel('lp-inflation-pct').value = inf;
+      const st = p.get('st');
+      if (st === 'standard' || st === 'inflation2' || st === 'crash25') stressScenario = st;
+      const ch = p.get('ch');
+      if (ch !== null && ch.trim() !== '' && Number.isFinite(Number(ch))) {
+        childrenCount = Math.round(Math.max(0, Math.min(3, Number(ch))));
+      }
+      const et = p.get('et');
+      if (et === 'public' || et === 'private_hs') educationTrack = et;
+
+      const wi = p.get('wi');
+      if (wi !== null && wi.trim() !== '') {
+        const list = wi.split(',').map((s) => s.trim());
+        (Object.keys(whatIf) as Array<keyof LifePlanWhatIfToggles>).forEach((k) => {
+          whatIf[k] = list.includes(k);
+        });
+      }
+
+      const wrap = $('lp-sync-chips');
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-live';
+      badge.textContent = '共有URLの試算条件を読み込みました';
+      wrap.appendChild(badge);
+      return true;
+    }
+
     function resetToDefaults() {
       clearLifePlanState();
+      try {
+        window.history.replaceState(null, '', window.location.pathname);
+      } catch {
+        // ignore
+      }
+      const shareSt = document.getElementById('lp-share-status');
+      if (shareSt) shareSt.textContent = '';
       $in('lp-age').value = String(LIFEPLAN_DEFAULTS.currentAge);
       $sel('lp-family').value = LIFEPLAN_DEFAULTS.familyPreset;
       $in('lp-income-man').value = String(LIFEPLAN_DEFAULTS.annualIncomeMan);
@@ -921,7 +1031,7 @@ const crashText =
 
       const gradeBadge = $('lp-grade-badge');
       gradeBadge.className = `lp-grade-badge is-grade-${res.grade.toLowerCase()}`;
-      gradeBadge.textContent = `総合ランク ${res.grade}（${res.score}点）・${res.gradeLabel}`;
+      gradeBadge.textContent = `試算バランス目安 ランク ${res.grade}（${res.score}点）・${res.gradeLabel}`;
 
       $('lp-kpi-takehome').textContent = `${formatMan(res.takehome.takeHomeAnnualYen)}/年`;
       const freeCfEl = $('lp-kpi-free-cf');
@@ -960,8 +1070,14 @@ const crashText =
       if (cmp.hasWhatIf) {
         wiBanner.className = 'lp-whatif-banner is-active';
         const diffSign = cmp.endNetWorthDiffYen >= 0 ? '+' : '';
-        const lifeStr = cmp.lifespanDiffYears > 0 ? `＋${cmp.lifespanDiffYears}年` : `${cmp.lifespanDiffYears}年`;
-        wiBanner.textContent = `Plan B で生涯純資産（100歳時点） ${diffSign}${formatMan(cmp.endNetWorthDiffYen)} ／ 65歳到達資産 +${formatMan(Math.max(0, cmp.age65AssetsDiffYen))} ／ 資産寿命 ${lifeStr}`;
+        const a65Sign = cmp.age65AssetsDiffYen >= 0 ? '+' : '';
+        const lifeStr =
+          cmp.lifespanDiffYears === 0 && cmp.planB.retirement.patternA.depletionAge === null
+            ? '双方100歳維持'
+            : cmp.lifespanDiffYears > 0
+              ? `+${cmp.lifespanDiffYears}年`
+              : `${cmp.lifespanDiffYears}年`;
+        wiBanner.textContent = `前提条件での試算差額（Plan B − Plan A）：100歳時点の純資産 ${diffSign}${formatMan(cmp.endNetWorthDiffYen)} ／ 65歳到達資産 ${a65Sign}${formatMan(cmp.age65AssetsDiffYen)} ／ 資産寿命 ${lifeStr}`;
       } else {
         wiBanner.className = 'lp-whatif-banner';
         wiBanner.textContent = '上の打ち手ボタンを選ぶと、現状（Plan A・グレー破線）と最適化後（Plan B・エメラルド実線）をリアルタイムに2本線比較できます。';
@@ -1120,10 +1236,33 @@ const crashText =
       });
     });
 
+    $('lp-share-btn')?.addEventListener('click', async () => {
+      const shareUrl = buildShareUrl();
+      try {
+        window.history.replaceState(null, '', shareUrl);
+      } catch {
+        // ignore
+      }
+      const statusEl = document.getElementById('lp-share-status');
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(shareUrl);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      if (statusEl) {
+        statusEl.textContent = copied ? '共有URLをコピーしました' : '共有URLをアドレスバーに反映しました';
+      }
+    });
     $('lp-reset-btn')?.addEventListener('click', resetToDefaults);
     $('lp-print-btn')?.addEventListener('click', () => window.print());
 
-    applyStoredState();
+    if (!applyShareParamsFromUrl()) {
+      applyStoredState();
+    }
     update();
   }
 </script>

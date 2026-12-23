@@ -278,4 +278,14 @@ test('ライフイベント（教育費・退職金・10年ごと大型支出）
   assert.equal(plan.cashflowTable[plan.cashflowTable.length - 1].age, 100);
   assert.ok(plan.cashflowTable.some((r) => r.eventExpenseYen > 0));
   assert.ok(plan.cashflowTable.every((r) => Number.isFinite(r.annualBalanceYen) && Number.isFinite(r.netWorthYen)));
+
+  // 法務・表現ガード：断定・助言表現を含まないこと
+  const forbidden = ['すべき', '必ず得', '絶対に', '推奨'];
+  const allCopy = [
+    plan.gradeLabel,
+    ...plan.priorityActions.flatMap((a) => [a.title, a.detail, a.impactLabel]),
+  ].join(' ');
+  for (const word of forbidden) {
+    assert.ok(!allCopy.includes(word), `forbidden phrase found: ${word}`);
+  }
 });
