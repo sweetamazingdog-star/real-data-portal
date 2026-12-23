@@ -435,6 +435,7 @@ const familyList = Object.values(FAMILY_PRESETS);
     type AgeGroupId,
     type FamilyPresetId,
   } from '../lib/calc-takehome';
+  import { saveToolSnapshot } from '../lib/lifeplan-storage';
 
   const root = document.getElementById('th-simulator');
   if (root) {
@@ -444,6 +445,7 @@ const familyList = Object.values(FAMILY_PRESETS);
 
     let ageGroup: AgeGroupId = TAKEHOME_DEFAULTS.ageGroup as AgeGroupId;
     let familyPreset: FamilyPresetId = TAKEHOME_DEFAULTS.familyPreset as FamilyPresetId;
+    let hasHydrated = false;
 
     function num(id: string, fallback: number): number {
       const el = $in(id);
@@ -692,6 +694,14 @@ const familyList = Object.values(FAMILY_PRESETS);
       if (link2) {
         link2.href = `/tools/nisa-ideco-exit/?income=${Math.round(inp.incomeMan)}&ideco=${res.idecoMonthlyYen}`;
       }
+
+      if (hasHydrated) {
+        saveToolSnapshot('takehome', {
+          annualIncomeMan: Math.round(inp.incomeMan),
+          familyPreset,
+          idecoMonthlyYen: res.idecoMonthlyYen,
+        });
+      }
     }
 
     // Bind events
@@ -734,5 +744,6 @@ const familyList = Object.values(FAMILY_PRESETS);
     });
 
     update();
+    hasHydrated = true;
   }
 </script>

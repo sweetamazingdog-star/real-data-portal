@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LifePlanWidget from '../../components/LifePlanWidget.astro';
+import ContextualCta from '../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../config/site';
+
+const title = `人生マネー総合診断ダッシュボード（全5ツール統合）｜${SITE_CONFIG.name}`;
+const description =
+  '手取り・ふるさと納税、住まい/自治体比較、住宅ローン、NISA・iDeCo出口、老後取り崩しの全5ツールを1画面に統合。現在年齢から100歳までの資産推移・純資産・総合ランク（S〜C）・優先アクションTOP3を自動診断します。';
+
+const faqs = [
+  {
+    q: '各ツールで入力した数値はどうやって連携されますか？サーバーに送信されますか？',
+    a: 'お使いのブラウザ内（localStorage）にのみ自動保存され、外部サーバーへの送信・収集は一切行いません。Tool #2〜#5で入力値を変更すると、このページを開いたときに自動で取り込まれ、「初期値へリセット」ボタンでいつでも消去できます。',
+  },
+  {
+    q: '総合ランク（S / A / B / C）はどのように判定していますか？',
+    a: '毎月の自由余力（黒字/赤字）、貯蓄率、手取りに占める住居費率、老後100歳時点の資産寿命、現役期のiDeCo活用状況など複数の公開指標を組み合わせて概算スコア化しています。あくまで家計点検の目安であり、個別の信用評価等ではありません。',
+  },
+  {
+    q: '診断結果を家族と共有したり紙で保存したりできますか？',
+    a: 'ページ上部の「診断シートを印刷 / PDF保存」ボタンから、ブラウザ標準の印刷機能でPDFとして保存できます。印刷時はナビゲーションや広告・操作ボタンが自動で非表示になり、見やすい診断レポートとして出力されます。',
+  },
+  {
+    q: '65歳到達資産から老後取り崩しへの計算は税金を考慮していますか？',
+    a: 'はい、現役期のiDeCo残高については勤続（加入）年数に応じた退職所得控除（20年超は年70万円加算等）と1/2課税を適用した税引後の概算手残りを算出し、その金額をそのまま65歳からの取り崩し（Tool #4 ロジック）へ接続しています。',
+  },
+];
+
+const canonicalUrl = `${SITE_CONFIG.url}/tools/life-plan/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'ツール一覧', item: `${SITE_CONFIG.url}/tools/` },
+      { '@type': 'ListItem', position: 3, name: '人生マネー総合診断ダッシュボード', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '人生マネー総合診断ダッシュボード（全5ツール統合キャッシュフロー）',
+    url: canonicalUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    isAccessibleForFree: true,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    creator: { '@type': 'Organization', name: SITE_CONFIG.fullTitle },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/tools/life-plan/" structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/tools/">ツール一覧</a><span>/</span>
+    <span>人生マネー総合診断ダッシュボード</span>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-kicker" style="background:#f3e8ff;color:#6d28d9;">全5ツール統合・フラッグシップ診断・ブラウザ内完結</span>
+    <h1>人生マネー総合診断ダッシュボード<br />（現役〜老後100歳 統合キャッシュフロー）</h1>
+    <p>
+      手取り・ふるさと納税、住まい/自治体比較、住宅ローン、NISA・iDeCo、老後取り崩しの全5ツールを一つの画面へ接続。
+      入力データはサーバー送信ゼロでブラウザ内（localStorage）に自動連携され、一生の純資産推移と優先アクションTOP3を即座に診断します。
+    </p>
+  </section>
+
+  <LifePlanWidget />
+
+  <ContextualCta
+    categories={['fp_consultation', 'securities_account', 'internet']}
+    heading="家計・資産形成・固定費（光回線）の見直しに役立つ外部サービス"
+  />
+
+  <section class="card section-gap" id="lp-cross-faq">
+    <h2 class="card-title">よくある質問（FAQ）</h2>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    <strong>重要免責事項：</strong>
+    本ツールは公的公表値に基づく一般的な概算シミュレーションであり、個別の税務・法務・投資助言を行うものではありません。
+    将来の収入・運用成果・金利・年金額・確定税額を保証するものではなく、実際の意思決定は金融機関・税理士等の専門家へご確認ください。
+    ※各ツールとの自動連携データはすべてお使いのブラウザ内（<code>localStorage</code>）にのみ保存され、外部サーバーへは一切送信されません。
+  </div>
+</BaseLayout>

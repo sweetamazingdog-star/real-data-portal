@@ -75,6 +75,10 @@ a:hover {
   border-bottom: 1px solid var(--rdl-border);
 }
 
+.site-header .container {
+  max-width: 1260px;
+}
+
 .header-inner {
   min-height: 62px;
   display: flex;
@@ -130,11 +134,12 @@ a:hover {
 }
 
 .nav-link {
-  padding: 6px 12px;
+  padding: 6px 9px;
   border-radius: 8px;
-  font-size: 0.88rem;
+  font-size: 0.83rem;
   font-weight: 600;
   color: var(--rdl-ink-muted);
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
@@ -2689,7 +2694,295 @@ tr:hover td {
   line-height: 1.65;
 }
 
+/* Tool #6: Life Plan Unified Dashboard */
+.lp-flagship-banner {
+  margin-top: 0;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border: 1px solid #d8b4fe;
+  border-left: 5px solid #7c3aed;
+  border-radius: var(--rdl-radius);
+  background: linear-gradient(90deg, #faf5ff 0%, #eff6ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lp-flagship-body {
+  flex: 1;
+  min-width: 240px;
+}
+
+.lp-sync-bar {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--rdl-border-strong);
+  border-radius: var(--rdl-radius-sm);
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lp-sync-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 220px;
+}
+
+.lp-sync-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--rdl-ink);
+}
+
+.lp-sync-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lp-sync-ok-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.lp-sync-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lp-print-btn {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+.lp-print-btn:hover {
+  background: #6d28d9;
+  border-color: #6d28d9;
+  color: #ffffff;
+}
+
+.lp-span-2 {
+  grid-column: 1 / -1;
+}
+
+.lp-select,
+.lp-num-in {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--rdl-border-strong);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--rdl-ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-housing-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lp-housing-btn.active {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+.lp-loan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lp-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.lp-grade-badge.is-grade-s {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.lp-grade-badge.is-grade-a {
+  background: #e0f2fe;
+  color: #075985;
+  border-color: #7dd3fc;
+}
+
+.lp-grade-badge.is-grade-b {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.lp-grade-badge.is-grade-c {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.lp-action-card {
+  border: 1px solid var(--rdl-border);
+  border-top: 4px solid #64748b;
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lp-action-card.is-high {
+  border-top-color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.lp-action-card.is-medium {
+  border-top-color: #b45309;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.lp-action-card.is-info {
+  border-top-color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.lp-action-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lp-action-rank {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--rdl-ink-muted);
+}
+
+.lp-sev-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rdl-ink);
+  border: 1px solid var(--rdl-border-strong);
+}
+
+.lp-sev-badge.is-high {
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.lp-sev-badge.is-medium {
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.lp-sev-badge.is-info {
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.lp-action-title {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--rdl-ink);
+}
+
+.lp-action-detail {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--rdl-ink-muted);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.lp-action-link {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #4f46e5;
+}
+
+.lp-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lp-mini-card {
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lp-mini-card h4 {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--rdl-ink);
+}
+
+.lp-mini-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--rdl-ink);
+}
+
+.lp-mini-card p {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--rdl-ink-muted);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.lp-mini-card a {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--rdl-primary);
+}
+
 @media (max-width: 960px) {
+  .lp-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .controls-grid,
   .mc-adv-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2746,7 +3039,9 @@ tr:hover td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mc-adv-grid,
-  .mc-rate-grid {
+  .mc-rate-grid,
+  .lp-loan-grid,
+  .lp-tools-grid {
     grid-template-columns: 1fr;
   }
   .pr-bar-text {
@@ -2763,8 +3058,14 @@ tr:hover td {
 
 @media print {
   .site-header,
+  .pr-bar,
+  .site-footer,
+  .breadcrumb,
   .cta-box,
-  .btn-preset {
+  .btn-preset,
+  .lp-sync-bar,
+  .lp-no-print,
+  #lp-cross-faq {
     display: none !important;
   }
   body {

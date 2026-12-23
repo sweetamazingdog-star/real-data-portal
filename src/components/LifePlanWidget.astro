@@ -1,0 +1,820 @@
+---
+import {
+  LIFEPLAN_DEFAULTS,
+  LIFEPLAN_PRESETS,
+  FAMILY_PRESETS,
+  MORTGAGE_RULES,
+  simulateLifePlan,
+  formatMan,
+  formatYen,
+} from '../lib/calc-lifeplan';
+
+const def = LIFEPLAN_DEFAULTS;
+const housingCats = Object.values(MORTGAGE_RULES.categories);
+const familyList = Object.values(FAMILY_PRESETS);
+
+const initRes = simulateLifePlan({
+  currentAge: def.currentAge,
+  familyPreset: def.familyPreset,
+  annualIncomeYen: def.annualIncomeMan * 10000,
+  housingMode: def.housingMode as 'rent' | 'mortgage',
+  monthlyRentYen: def.monthlyRentMan * 10000,
+  mortgagePrincipalYen: def.mortgagePrincipalMan * 10000,
+  mortgageYears: def.mortgageYears,
+  mortgageRatePct: def.mortgageRatePct,
+  mortgageCategory: def.mortgageCategory,
+  nisaMonthlyYen: def.nisaMonthlyYen,
+  idecoMonthlyYen: def.idecoMonthlyYen,
+  currentAssetsMan: def.currentAssetsMan,
+  currentAssetsYen: def.currentAssetsMan * 10000,
+  basicLivingMonthlyYen: def.basicLivingMonthlyMan * 10000,
+  pensionMonthly65Yen: def.pensionMonthly65Man * 10000,
+  retirementLivingMonthlyYen: def.retirementLivingMonthlyMan * 10000,
+  activeReturnPct: def.activeReturnPct,
+  retirementReturnPct: def.retirementReturnPct,
+  inflationPct: def.inflationPct,
+});
+---
+
+<!-- 自動連携ステータスバー -->
+<section class="lp-sync-bar" id="lp-sync-bar" aria-label="他ツールとのデータ連携状況">
+  <div class="lp-sync-left">
+    <span class="lp-sync-title">ブラウザ内データ連携（サーバー送信ゼロ）：</span>
+    <span id="lp-sync-chips" class="lp-sync-chips">
+      <span class="badge badge-tag">現在は標準初期値で表示中（他ツールを操作すると自動反映）</span>
+    </span>
+  </div>
+  <div class="lp-sync-actions">
+    <button type="button" class="btn-preset" id="lp-reset-btn">初期値へリセット</button>
+    <button type="button" class="btn-preset lp-print-btn" id="lp-print-btn">診断シートを印刷 / PDF保存</button>
+  </div>
+</section>
+
+<!-- 入力エリア -->
+<section class="card lp-no-print" id="lp-simulator">
+  <div class="card-title">
+    <span>人生マネーの基本条件（最小5入力・リアルタイム統合試算）</span>
+    <span class="badge badge-live">全5ツール計算エンジン統合</span>
+  </div>
+
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;">
+    <span class="preset-label">ライフモデル：</span>
+    {LIFEPLAN_PRESETS.map((p) => (
+      <button
+        type="button"
+        class="btn-preset lp-preset-btn"
+        data-age={p.currentAge}
+        data-family={p.familyPreset}
+        data-income-man={p.annualIncomeMan}
+        data-housing={p.housingMode}
+        data-rent-man={p.monthlyRentMan}
+        data-loan-man={p.mortgagePrincipalMan}
+        data-loan-years={p.mortgageYears}
+        data-loan-rate={p.mortgageRatePct}
+        data-loan-cat={p.mortgageCategory}
+        data-nisa-mo={p.nisaMonthlyYen}
+        data-ideco-mo={p.idecoMonthlyYen}
+        data-assets-man={p.currentAssetsMan}
+        data-living-man={p.basicLivingMonthlyMan}
+        data-pension-man={p.pensionMonthly65Man}
+        data-retire-living-man={p.retirementLivingMonthlyMan}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="th-input-grid">
+    <!-- 1. 現在年齢 & 家族構成 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <span class="th-input-title">1. 現在年齢 ＆ 家族構成</span>
+        <span class="badge badge-tag tabular" id="lp-work-years-badge">65歳まであと{initRes.workingYears}年</span>
+      </div>
+      <div class="mc-rate-grid">
+        <div>
+          <label for="lp-age" class="mc-mini-label">現在年齢（歳）</label>
+          <div class="th-income-row">
+            <input id="lp-age" type="number" min="20" max="64" step="1" value={def.currentAge} />
+            <span class="th-unit">歳</span>
+          </div>
+        </div>
+        <div>
+          <label for="lp-family" class="mc-mini-label">家族構成</label>
+          <select id="lp-family" class="lp-select">
+            {familyList.map((f) => (
+              <option value={f.id} selected={f.id === def.familyPreset}>{f.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 額面年収 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <label for="lp-income-man" class="th-input-title">2. 額面年収（万円）</label>
+        <span class="th-income-pill tabular" id="lp-income-pill">{def.annualIncomeMan.toLocaleString('ja-JP')}万円</span>
+      </div>
+      <div class="th-income-row">
+        <input id="lp-income-man" type="number" min="0" max="3000" step="10" value={def.annualIncomeMan} />
+        <span class="th-unit">万円</span>
+      </div>
+      <input
+        id="lp-income-slider"
+        class="th-slider"
+        type="range"
+        min="200"
+        max="1800"
+        step="20"
+        value={def.annualIncomeMan}
+        aria-label="額面年収スライダー（万円）"
+      />
+      <div class="th-slider-marks">
+        <span>200万</span><span>600万</span><span>1,000万</span><span>1,400万</span><span>1,800万</span>
+      </div>
+    </div>
+
+    <!-- 3. 住居タイプ -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <span class="th-input-title">3. 住居タイプ</span>
+        <span class="badge badge-tag tabular" id="lp-housing-cost-badge">住居費目安 {formatYen(initRes.monthlyHousingYen)}/月</span>
+      </div>
+      <div class="lp-housing-toggle" role="group" aria-label="住居タイプ選択">
+        <button type="button" class={`btn-preset lp-housing-btn ${def.housingMode === 'rent' ? 'active' : ''}`} data-housing="rent" aria-pressed={def.housingMode === 'rent' ? 'true' : 'false'}>
+          賃貸（月額家賃）
+        </button>
+        <button type="button" class={`btn-preset lp-housing-btn ${def.housingMode === 'mortgage' ? 'active' : ''}`} data-housing="mortgage" aria-pressed={def.housingMode === 'mortgage' ? 'true' : 'false'}>
+          住宅ローンあり
+        </button>
+      </div>
+      <div id="lp-rent-fields">
+        <label for="lp-rent-man" class="mc-mini-label">月額家賃（管理費込み・万円）</label>
+        <div class="th-income-row">
+          <input id="lp-rent-man" type="number" min="0" max="100" step="0.5" value={def.monthlyRentMan} />
+          <span class="th-unit">万円/月</span>
+        </div>
+      </div>
+      <div id="lp-loan-fields" hidden>
+        <div class="lp-loan-grid">
+          <div>
+            <label for="lp-loan-man" class="mc-mini-label">借入残債（万円）</label>
+            <input id="lp-loan-man" class="lp-num-in" type="number" min="0" max="20000" step="100" value={def.mortgagePrincipalMan} />
+          </div>
+          <div>
+            <label for="lp-loan-years" class="mc-mini-label">残期間（年）</label>
+            <input id="lp-loan-years" class="lp-num-in" type="number" min="1" max="50" step="1" value={def.mortgageYears} />
+          </div>
+          <div>
+            <label for="lp-loan-rate" class="mc-mini-label">適用金利（%）</label>
+            <input id="lp-loan-rate" class="lp-num-in" type="number" min="0" max="10" step="0.05" value={def.mortgageRatePct.toFixed(2)} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 毎月の積立投資 & 現在金融資産 -->
+    <div class="th-input-card">
+      <div class="th-input-head">
+        <span class="th-input-title">4. 積立投資 ＆ 現在金融資産</span>
+        <span class="badge badge-tag tabular" id="lp-invest-total-badge">毎月計 {formatYen(def.nisaMonthlyYen + def.idecoMonthlyYen)}</span>
+      </div>
+      <div class="lp-loan-grid">
+        <div>
+          <label for="lp-nisa-mo-yen" class="mc-mini-label">NISA（円/月）</label>
+          <input id="lp-nisa-mo-yen" class="lp-num-in" type="number" min="0" max="300000" step="5000" value={def.nisaMonthlyYen} />
+        </div>
+        <div>
+          <label for="lp-ideco-mo-yen" class="mc-mini-label">iDeCo（円/月）</label>
+          <input id="lp-ideco-mo-yen" class="lp-num-in" type="number" min="0" max="75000" step="1000" value={def.idecoMonthlyYen} />
+        </div>
+        <div>
+          <label for="lp-assets-man" class="mc-mini-label">現在資産（万円）</label>
+          <input id="lp-assets-man" class="lp-num-in" type="number" min="0" max="50000" step="50" value={def.currentAssetsMan} />
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 基本生活費 & 65歳見込年金（横幅フル） -->
+    <div class="th-input-card lp-span-2">
+      <div class="th-input-head">
+        <span class="th-input-title">5. 基本生活費（住居費除く） ＆ 65歳見込年金（額面月額）</span>
+        <span class="badge badge-tag">夫婦モデル年金目安：23.7万円/月</span>
+      </div>
+      <div class="mc-rate-grid">
+        <div>
+          <label for="lp-living-man" class="mc-mini-label">現役期の基本生活費（住居費除く・万円/月）</label>
+          <div class="th-income-row">
+            <input id="lp-living-man" type="number" min="0" max="200" step="0.5" value={def.basicLivingMonthlyMan} />
+            <span class="th-unit">万円/月</span>
+          </div>
+        </div>
+        <div>
+          <label for="lp-pension-man" class="mc-mini-label">65歳見込の公的年金（額面・万円/月）</label>
+          <div class="th-income-row">
+            <input id="lp-pension-man" type="number" min="0" max="100" step="0.5" value={def.pensionMonthly65Man} />
+            <span class="th-unit">万円/月</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 詳細設定アコーディオン -->
+  <details class="advanced-settings" id="lp-advanced-details">
+    <summary>
+      <span>詳細設定（運用利回り・老後生活費・インフレ率・住宅ローン控除区分）</span>
+      <span class="advanced-summary-inline" id="lp-adv-summary">
+        現役5.0%・老後3.0%・老後生活費22.0万/月・インフレ0%
+      </span>
+    </summary>
+    <div class="mc-adv-grid">
+      <div class="field">
+        <label for="lp-active-ret">現役期の想定運用利回り（%）</label>
+        <input id="lp-active-ret" type="number" min="0" max="12" step="0.5" value={def.activeReturnPct} />
+      </div>
+      <div class="field">
+        <label for="lp-retire-ret">老後期の想定運用利回り（%）</label>
+        <input id="lp-retire-ret" type="number" min="0" max="10" step="0.5" value={def.retirementReturnPct} />
+      </div>
+      <div class="field">
+        <label for="lp-retire-living-man">老後の希望生活費（万円/月）</label>
+        <input id="lp-retire-living-man" type="number" min="0" max="200" step="0.5" value={def.retirementLivingMonthlyMan} />
+      </div>
+      <div class="field">
+        <label for="lp-inflation-pct">想定インフレ率</label>
+        <select id="lp-inflation-pct">
+          <option value="0" selected>0%（現在価値固定）</option>
+          <option value="1">1%（ゆるやかな物価上昇）</option>
+          <option value="2">2%（日銀目標水準）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lp-loan-cat">住宅ローン控除区分</label>
+        <select id="lp-loan-cat">
+          {housingCats.map((c) => (
+            <option value={c.id} selected={c.id === def.mortgageCategory}>{c.label}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 結論ファースト：総合ランク＋3本柱カード -->
+<section class="card section-gap" id="lp-conclusion" aria-label="人生マネー総合診断の結論">
+  <h2 class="card-title">
+    <span>総合診断結果：一生のお金の3本柱</span>
+    <span class={`lp-grade-badge is-grade-${initRes.grade.toLowerCase()}`} id="lp-grade-badge">
+      総合ランク {initRes.grade}（{initRes.score}点）・{initRes.gradeLabel}
+    </span>
+  </h2>
+
+  <div class="th-pillars-grid">
+    <article class="th-pillar is-takehome">
+      <div class="th-pillar-label">1. 現在の手取り ＆ 毎月余力</div>
+      <div class="th-pillar-val tabular" id="lp-kpi-takehome">{formatMan(initRes.takehome.takeHomeAnnualYen)}/年</div>
+      <div class="th-pillar-sub" id="lp-kpi-free-cf">
+        {initRes.monthlyFreeCashflowYen >= 0
+          ? `積立後の自由余力：+${formatYen(initRes.monthlyFreeCashflowYen)}/月`
+          : `積立後の不足：-${formatYen(Math.abs(initRes.monthlyFreeCashflowYen))}/月`}
+      </div>
+      <div class="th-pillar-meta" id="lp-kpi-takehome-meta">
+        ふるさと納税上限 {formatYen(initRes.takehome.furusatoLimitYen)} ／ 貯蓄率 {initRes.savingsRatePct.toFixed(1)}%
+      </div>
+    </article>
+
+    <article class="th-pillar is-ideco">
+      <div class="th-pillar-label">2. 65歳時点の到達資産（税引後目安）</div>
+      <div class="th-pillar-val tabular" id="lp-kpi-assets65">{formatMan(initRes.assetsAt65NetYen)}</div>
+      <div class="th-pillar-sub" id="lp-kpi-loan65">
+        65歳時ローン残債：{formatMan(initRes.loanBalanceAt65Yen)}
+      </div>
+      <div class="th-pillar-meta" id="lp-kpi-networth65">
+        純資産目安：{formatMan(initRes.netWorthAt65Yen)}（現役運用年率 {initRes.activeReturnPct.toFixed(1)}%）
+      </div>
+    </article>
+
+    <article class="th-pillar is-furusato">
+      <div class="th-pillar-label">3. 老後の資産寿命</div>
+      <div class="th-pillar-val tabular" id="lp-kpi-lifespan">
+        {initRes.retirement.patternA.depletionAge !== null
+          ? `${initRes.retirement.patternA.depletionAge}歳枯渇目安`
+          : '100歳維持'}
+      </div>
+      <div class="th-pillar-sub" id="lp-kpi-pension-net">
+        年金手取り月額：約{formatYen(initRes.retirement.activePension.netMonthlyYen)}
+      </div>
+      <div class="th-pillar-meta" id="lp-kpi-ret-meta">
+        {initRes.retirement.patternA.depletionAge !== null
+          ? `100歳維持の上限予算：${formatMan(initRes.retirement.safeMonthlyBudget100Yen)}/月`
+          : `100歳時点残高目安：${formatMan(initRes.retirement.patternA.finalBalanceYen)}`}
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 一生の資産推移 SVG チャート（現在年齢〜100歳） -->
+<section class="card section-gap" id="lp-chart-section">
+  <h2 class="card-title">
+    <span>一生の資産推移グラフ（現在年齢〜100歳・65歳で現役→老後を接続）</span>
+    <span class="badge badge-tag">外部通信ゼロ・軽量SVG</span>
+  </h2>
+
+  <div class="svg-legend" style="margin-top:0;margin-bottom:8px;">
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span>金融資産残高</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#4f46e5;"></span>純資産（金融資産 − ローン残債）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#d97706;"></span>住宅ローン残債（破線）</span>
+  </div>
+
+  <div class="svg-chart-wrap">
+    <svg id="lp-timeline-svg" viewBox="0 0 760 290" role="img" aria-label="現在年齢から100歳までの金融資産・純資産・住宅ローン残債推移グラフ"></svg>
+  </div>
+</section>
+
+<!-- 優先アクション TOP 3 -->
+<section class="card section-gap" id="lp-actions-section">
+  <h2 class="card-title">
+    <span>あなたへの優先アクション TOP 3（試算値に基づく客観チェック）</span>
+    <span class="badge badge-tag">一般情報ベース</span>
+  </h2>
+  <div class="grid-3" id="lp-actions-grid">
+    {initRes.priorityActions.map((act, idx) => (
+      <article class={`lp-action-card is-${act.severity}`}>
+        <div class="lp-action-top">
+          <span class="lp-action-rank">優先 {idx + 1}</span>
+          <span class={`lp-sev-badge is-${act.severity}`}>{act.impactLabel}</span>
+        </div>
+        <h3 class="lp-action-title">{act.title}</h3>
+        <p class="lp-action-detail">{act.detail}</p>
+        <a href={act.href} class="lp-action-link lp-no-print">{act.linkLabel}</a>
+      </article>
+    ))}
+  </div>
+</section>
+
+<!-- 5ツール統合サマリーグリッド -->
+<section class="card section-gap" id="lp-tools-section">
+  <h2 class="card-title">
+    <span>5ツール統合サマリー（各ツールで詳細調整可能）</span>
+    <span class="badge badge-tag">ワンクリック連携</span>
+  </h2>
+  <div class="lp-tools-grid" id="lp-tools-grid">
+    <article class="lp-mini-card" style="border-top:3px solid #d97706;">
+      <span class="badge badge-tag">Tool #3</span>
+      <h4>手取り・ふるさと納税</h4>
+      <div class="lp-mini-val tabular" id="lp-sum-t3">{formatMan(initRes.takehome.takeHomeAnnualYen)}/年</div>
+      <p id="lp-sum-t3-sub">手取り率 {initRes.takehome.takeHomeRatePct.toFixed(1)}% ／ 上限 {formatYen(initRes.takehome.furusatoLimitYen)}</p>
+      <a href="/tools/takehome-tax/" class="lp-no-print">詳細を調整 →</a>
+    </article>
+
+    <article class="lp-mini-card" style="border-top:3px solid #1d4ed8;">
+      <span class="badge badge-tag">Tool #1</span>
+      <h4>住まい・自治体比較</h4>
+      <div class="lp-mini-val tabular" id="lp-sum-t1">住居費 {initRes.housingRatioPct.toFixed(1)}%</div>
+      <p id="lp-sum-t1-sub">月 {formatYen(initRes.monthlyHousingYen)}（対手取り比率）</p>
+      <a href="/" class="lp-no-print">100自治体を比較 →</a>
+    </article>
+
+    <article class="lp-mini-card" style="border-top:3px solid #0284c7;">
+      <span class="badge badge-tag">Tool #5</span>
+      <h4>住宅ローン</h4>
+      <div class="lp-mini-val tabular" id="lp-sum-t5">{initRes.mortgage ? formatMan(initRes.mortgage.principalYen) : 'ローンなし'}</div>
+      <p id="lp-sum-t5-sub">{initRes.mortgage ? `月 ${formatYen(initRes.monthlyLoanPaymentYen)} ／ 65歳残債 ${formatMan(initRes.loanBalanceAt65Yen)}` : '賃貸モードで試算中'}</p>
+      <a href="/tools/mortgage-compare/" class="lp-no-print">変動vs固定を比較 →</a>
+    </article>
+
+    <article class="lp-mini-card" style="border-top:3px solid #0f766e;">
+      <span class="badge badge-tag">Tool #2</span>
+      <h4>NISA・iDeCo</h4>
+      <div class="lp-mini-val tabular" id="lp-sum-t2">月 {formatYen(initRes.monthlyInvestYen)}</div>
+      <p id="lp-sum-t2-sub">65歳到達目安 {formatMan(initRes.assetsAt65NetYen)}（税引後）</p>
+      <a href="/tools/nisa-ideco-exit/" class="lp-no-print">目論見書・出口試算 →</a>
+    </article>
+
+    <article class="lp-mini-card" style="border-top:3px solid #4f46e5;">
+      <span class="badge badge-tag">Tool #4</span>
+      <h4>老後取り崩し・年金</h4>
+      <div class="lp-mini-val tabular" id="lp-sum-t4">{initRes.retirement.patternA.depletionAge !== null ? `${initRes.retirement.patternA.depletionAge}歳枯渇` : '100歳維持'}</div>
+      <p id="lp-sum-t4-sub">年金手取り {formatYen(initRes.retirement.activePension.netMonthlyYen)}/月</p>
+      <a href={`/tools/retirement-drawdown/?assets=${Math.round(initRes.assetsAt65NetYen / 10000)}`} id="lp-sum-t4-link" class="lp-no-print">4%ルールを試算 →</a>
+    </article>
+  </div>
+</section>
+
+<script>
+  import {
+    LIFEPLAN_DEFAULTS,
+    simulateLifePlan,
+    formatMan,
+    formatYen,
+    type LifePlanTimelinePoint,
+  } from '../lib/calc-lifeplan';
+  import {
+    loadLifePlanState,
+    clearLifePlanState,
+    TOOL_SOURCE_LABELS,
+    type ToolSourceId,
+  } from '../lib/lifeplan-storage';
+
+  const root = document.getElementById('lp-simulator');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const $in = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+
+    let housingMode: 'rent' | 'mortgage' = LIFEPLAN_DEFAULTS.housingMode as 'rent' | 'mortgage';
+
+    function num(id: string, fallback: number): number {
+      const el = $in(id);
+      if (!el) return fallback;
+      const v = Number(el.value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function renderSyncChips(sources: Partial<Record<ToolSourceId, string>> | null) {
+      const wrap = $('lp-sync-chips');
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      const keys = sources ? (Object.keys(sources) as ToolSourceId[]).filter((k) => Boolean(TOOL_SOURCE_LABELS[k])) : [];
+      if (keys.length === 0) {
+        const sp = document.createElement('span');
+        sp.className = 'badge badge-tag';
+        sp.textContent = '現在は標準初期値で表示中（他ツールを操作すると自動反映）';
+        wrap.appendChild(sp);
+        return;
+      }
+      const prefix = document.createElement('span');
+      prefix.className = 'lp-sync-ok-text';
+      prefix.textContent = '各ツールの試算データを取り込みました：';
+      wrap.appendChild(prefix);
+      keys.forEach((k) => {
+        const b = document.createElement('span');
+        b.className = 'badge badge-live';
+        b.textContent = TOOL_SOURCE_LABELS[k];
+        wrap.appendChild(b);
+      });
+    }
+
+    function applyStoredState() {
+      const stored = loadLifePlanState();
+      if (!stored) {
+        renderSyncChips(null);
+        return;
+      }
+      const d = stored.data;
+      if (typeof d.currentAge === 'number') $in('lp-age').value = String(Math.max(20, Math.min(64, Math.round(d.currentAge))));
+      if (typeof d.familyPreset === 'string') $sel('lp-family').value = d.familyPreset;
+      if (typeof d.annualIncomeMan === 'number') $in('lp-income-man').value = String(Math.max(0, Math.round(d.annualIncomeMan)));
+      if (d.housingMode === 'mortgage' || d.housingMode === 'rent') housingMode = d.housingMode;
+      if (typeof d.mortgagePrincipalMan === 'number') $in('lp-loan-man').value = String(Math.max(0, Math.round(d.mortgagePrincipalMan)));
+      if (typeof d.mortgageYears === 'number') $in('lp-loan-years').value = String(Math.max(1, Math.min(50, Math.round(d.mortgageYears))));
+      if (typeof d.mortgageRatePct === 'number') $in('lp-loan-rate').value = d.mortgageRatePct.toFixed(2);
+      if (typeof d.mortgageCategory === 'string') $sel('lp-loan-cat').value = d.mortgageCategory;
+      if (typeof d.nisaMonthlyYen === 'number') $in('lp-nisa-mo-yen').value = String(Math.max(0, Math.round(d.nisaMonthlyYen)));
+      if (typeof d.idecoMonthlyYen === 'number') $in('lp-ideco-mo-yen').value = String(Math.max(0, Math.round(d.idecoMonthlyYen)));
+      if (typeof d.currentAssetsMan === 'number') $in('lp-assets-man').value = String(Math.max(0, Math.round(d.currentAssetsMan)));
+      if (typeof d.activeReturnPct === 'number') $in('lp-active-ret').value = String(d.activeReturnPct);
+      if (typeof d.retirementReturnPct === 'number') $in('lp-retire-ret').value = String(d.retirementReturnPct);
+      if (typeof d.retirementLivingMonthlyMan === 'number') $in('lp-retire-living-man').value = String(d.retirementLivingMonthlyMan);
+      if (typeof d.pensionMonthly65Man === 'number') $in('lp-pension-man').value = String(d.pensionMonthly65Man);
+      if (typeof d.inflationPct === 'number') $sel('lp-inflation-pct').value = String(d.inflationPct);
+      renderSyncChips(stored.sources);
+    }
+
+    function resetToDefaults() {
+      clearLifePlanState();
+      $in('lp-age').value = String(LIFEPLAN_DEFAULTS.currentAge);
+      $sel('lp-family').value = LIFEPLAN_DEFAULTS.familyPreset;
+      $in('lp-income-man').value = String(LIFEPLAN_DEFAULTS.annualIncomeMan);
+      housingMode = LIFEPLAN_DEFAULTS.housingMode as 'rent' | 'mortgage';
+      $in('lp-rent-man').value = String(LIFEPLAN_DEFAULTS.monthlyRentMan);
+      $in('lp-loan-man').value = String(LIFEPLAN_DEFAULTS.mortgagePrincipalMan);
+      $in('lp-loan-years').value = String(LIFEPLAN_DEFAULTS.mortgageYears);
+      $in('lp-loan-rate').value = LIFEPLAN_DEFAULTS.mortgageRatePct.toFixed(2);
+      $sel('lp-loan-cat').value = LIFEPLAN_DEFAULTS.mortgageCategory;
+      $in('lp-nisa-mo-yen').value = String(LIFEPLAN_DEFAULTS.nisaMonthlyYen);
+      $in('lp-ideco-mo-yen').value = String(LIFEPLAN_DEFAULTS.idecoMonthlyYen);
+      $in('lp-assets-man').value = String(LIFEPLAN_DEFAULTS.currentAssetsMan);
+      $in('lp-living-man').value = String(LIFEPLAN_DEFAULTS.basicLivingMonthlyMan);
+      $in('lp-pension-man').value = String(LIFEPLAN_DEFAULTS.pensionMonthly65Man);
+      $in('lp-retire-living-man').value = String(LIFEPLAN_DEFAULTS.retirementLivingMonthlyMan);
+      $in('lp-active-ret').value = String(LIFEPLAN_DEFAULTS.activeReturnPct);
+      $in('lp-retire-ret').value = String(LIFEPLAN_DEFAULTS.retirementReturnPct);
+      $sel('lp-inflation-pct').value = String(LIFEPLAN_DEFAULTS.inflationPct);
+      renderSyncChips(null);
+      update();
+    }
+
+    function renderTimelineSvg(points: LifePlanTimelinePoint[]) {
+      const svg = document.getElementById('lp-timeline-svg');
+      if (!svg || points.length === 0) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      };
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const svgW = 760;
+      const svgH = 290;
+      const padL = 66;
+      const padR = 24;
+      const padT = 26;
+      const padB = 36;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+
+      const maxRaw = Math.max(
+        10000000,
+        ...points.map((p) => Math.max(p.financialAssetsYen, p.netWorthYen, p.loanBalanceYen))
+      );
+      const minRaw = Math.min(0, ...points.map((p) => p.netWorthYen));
+      const yMax = Math.ceil(maxRaw / 10000000) * 10000000;
+      const yMin = minRaw < 0 ? Math.floor(minRaw / 10000000) * 10000000 : 0;
+      const span = Math.max(10000000, yMax - yMin);
+
+      const xAt = (i: number) => padL + (points.length > 1 ? (i / (points.length - 1)) * plotW : 0);
+      const yAt = (v: number) => padT + plotH - ((v - yMin) / span) * plotH;
+
+      for (let step = 0; step <= 4; step++) {
+        const val = yMin + (span * step) / 4;
+        const y = yAt(val);
+        svg.appendChild(make('line', { x1: padL, y1: y, x2: svgW - padR, y2: y, stroke: val === 0 ? '#94a3b8' : '#e2e8f0', 'stroke-width': val === 0 ? 1.4 : 1 }));
+        const t = make('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#64748b' });
+        t.textContent = `${Math.round(val / 10000).toLocaleString('ja-JP')}万`;
+        svg.appendChild(t);
+      }
+
+      // 65歳ライン（現役→老後区切り）
+      const idx65 = points.findIndex((p) => p.age === 65);
+      if (idx65 >= 0) {
+        const x65 = xAt(idx65);
+        svg.appendChild(make('line', { x1: x65, y1: padT, x2: x65, y2: padT + plotH, stroke: '#6366f1', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
+        const isRight = x65 >= svgW - padR - 60;
+        const isLeft = x65 <= padL + 60;
+        const lbl65 = make('text', {
+          x: isRight ? Math.min(svgW - padR - 2, x65 + 4) : isLeft ? Math.max(padL + 2, x65 - 4) : x65,
+          y: padT - 8,
+          'text-anchor': isRight ? 'end' : isLeft ? 'start' : 'middle',
+          'font-size': 10.5,
+          'font-weight': 700,
+          fill: '#4338ca',
+        });
+        lbl65.textContent = '65歳（老後開始）';
+        svg.appendChild(lbl65);
+      }
+
+      const toPath = (getter: (p: LifePlanTimelinePoint) => number) =>
+        points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(getter(p)).toFixed(1)}`).join(' ');
+
+      if (points.some((p) => p.loanBalanceYen > 0)) {
+        svg.appendChild(
+          make('path', {
+            d: toPath((p) => p.loanBalanceYen),
+            fill: 'none',
+            stroke: '#d97706',
+            'stroke-width': 2.2,
+            'stroke-dasharray': '5 4',
+          })
+        );
+      }
+      svg.appendChild(
+        make('path', {
+          d: toPath((p) => p.financialAssetsYen),
+          fill: 'none',
+          stroke: '#0f766e',
+          'stroke-width': 3.2,
+        })
+      );
+      svg.appendChild(
+        make('path', {
+          d: toPath((p) => p.netWorthYen),
+          fill: 'none',
+          stroke: '#4f46e5',
+          'stroke-width': 2.4,
+        })
+      );
+
+      points.forEach((p, i) => {
+        if (i === 0 || i === points.length - 1 || p.age % 10 === 0) {
+          const tx = make('text', {
+            x: xAt(i),
+            y: svgH - 12,
+            'text-anchor': i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle',
+            'font-size': 10.5,
+            fill: '#475569',
+          });
+          tx.textContent = `${p.age}歳`;
+          svg.appendChild(tx);
+        }
+      });
+    }
+
+    function update() {
+      const currentAge = Math.round(Math.max(20, Math.min(64, num('lp-age', 40))));
+      const familyPreset = $sel('lp-family')?.value || 'spouse_child';
+      const incomeMan = Math.max(0, Math.min(3000, num('lp-income-man', 600)));
+      const rentMan = Math.max(0, Math.min(100, num('lp-rent-man', 11)));
+      const loanMan = Math.max(0, Math.min(20000, num('lp-loan-man', 3500)));
+      const loanYears = Math.round(Math.max(1, Math.min(50, num('lp-loan-years', 30))));
+      const loanRate = Math.max(0, Math.min(10, num('lp-loan-rate', 0.6)));
+      const loanCat = $sel('lp-loan-cat')?.value || 'new_zeh';
+      const nisaMoYen = Math.max(0, Math.min(300000, num('lp-nisa-mo-yen', 30000)));
+      const idecoMoYen = Math.max(0, Math.min(75000, num('lp-ideco-mo-yen', 20000)));
+      const assetsMan = Math.max(0, Math.min(50000, num('lp-assets-man', 500)));
+      const livingMan = Math.max(0, Math.min(200, num('lp-living-man', 20)));
+      const pensionMan = Math.max(0, Math.min(100, num('lp-pension-man', 16)));
+      const retireLivingMan = Math.max(0, Math.min(200, num('lp-retire-living-man', 22)));
+      const activeRet = Math.max(0, Math.min(12, num('lp-active-ret', 5)));
+      const retireRet = Math.max(0, Math.min(10, num('lp-retire-ret', 3)));
+      const infPct = Number($sel('lp-inflation-pct')?.value) || 0;
+
+      $('lp-income-pill').textContent = `${incomeMan.toLocaleString('ja-JP')}万円`;
+      $in('lp-income-slider').value = String(Math.max(200, Math.min(1800, incomeMan)));
+      $('lp-rent-fields').hidden = housingMode !== 'rent';
+      $('lp-loan-fields').hidden = housingMode !== 'mortgage';
+      document.querySelectorAll<HTMLButtonElement>('.lp-housing-btn').forEach((b) => {
+        const active = b.dataset.housing === housingMode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      $('lp-adv-summary').textContent = `現役${activeRet.toFixed(1)}%・老後${retireRet.toFixed(1)}%・老後生活費${retireLivingMan.toFixed(1)}万/月・インフレ${infPct}%`;
+
+      const res = simulateLifePlan({
+        currentAge,
+        familyPreset,
+        annualIncomeYen: Math.round(incomeMan * 10000),
+        housingMode,
+        monthlyRentYen: Math.round(rentMan * 10000),
+        mortgagePrincipalYen: Math.round(loanMan * 10000),
+        mortgageYears: loanYears,
+        mortgageRatePct: loanRate,
+        mortgageCategory: loanCat,
+        nisaMonthlyYen: Math.round(nisaMoYen),
+        idecoMonthlyYen: Math.round(idecoMoYen),
+        currentAssetsYen: Math.round(assetsMan * 10000),
+        basicLivingMonthlyYen: Math.round(livingMan * 10000),
+        pensionMonthly65Yen: Math.round(pensionMan * 10000),
+        retirementLivingMonthlyYen: Math.round(retireLivingMan * 10000),
+        activeReturnPct: activeRet,
+        retirementReturnPct: retireRet,
+        inflationPct: infPct,
+      });
+
+      $('lp-work-years-badge').textContent = `65歳まであと${res.workingYears}年`;
+      $('lp-housing-cost-badge').textContent = `住居費目安 ${formatYen(res.monthlyHousingYen)}/月`;
+      $('lp-invest-total-badge').textContent = `毎月計 ${formatYen(res.monthlyInvestYen)}`;
+
+      const gradeBadge = $('lp-grade-badge');
+      gradeBadge.className = `lp-grade-badge is-grade-${res.grade.toLowerCase()}`;
+      gradeBadge.textContent = `総合ランク ${res.grade}（${res.score}点）・${res.gradeLabel}`;
+
+      // 3-pillar cards
+      $('lp-kpi-takehome').textContent = `${formatMan(res.takehome.takeHomeAnnualYen)}/年`;
+      const freeCfEl = $('lp-kpi-free-cf');
+      freeCfEl.textContent =
+        res.monthlyFreeCashflowYen >= 0
+          ? `積立後の自由余力：+${formatYen(res.monthlyFreeCashflowYen)}/月`
+          : `積立後の不足：-${formatYen(Math.abs(res.monthlyFreeCashflowYen))}/月`;
+      freeCfEl.style.color = res.monthlyFreeCashflowYen >= 0 ? '' : '#b91c1c';
+      $('lp-kpi-takehome-meta').textContent =
+        `ふるさと納税上限 ${formatYen(res.takehome.furusatoLimitYen)} ／ 貯蓄率 ${res.savingsRatePct.toFixed(1)}%`;
+
+      $('lp-kpi-assets65').textContent = formatMan(res.assetsAt65NetYen);
+      $('lp-kpi-loan65').textContent = `65歳時ローン残債：${formatMan(res.loanBalanceAt65Yen)}`;
+      $('lp-kpi-networth65').textContent = `純資産目安：${formatMan(res.netWorthAt65Yen)}（現役運用年率 ${res.activeReturnPct.toFixed(1)}%）`;
+
+      const lsEl = $('lp-kpi-lifespan');
+      if (res.retirement.patternA.depletionAge !== null) {
+        lsEl.textContent = `${res.retirement.patternA.depletionAge}歳枯渇目安`;
+        lsEl.style.color = '#b91c1c';
+        $('lp-kpi-ret-meta').textContent = `100歳維持の上限予算：${formatMan(res.retirement.safeMonthlyBudget100Yen)}/月`;
+      } else {
+        lsEl.textContent = '100歳維持';
+        lsEl.style.color = '#0f766e';
+        $('lp-kpi-ret-meta').textContent = `100歳時点残高目安：${formatMan(res.retirement.patternA.finalBalanceYen)}`;
+      }
+      $('lp-kpi-pension-net').textContent = `年金手取り月額：約${formatYen(res.retirement.activePension.netMonthlyYen)}`;
+
+      // Timeline SVG
+      renderTimelineSvg(res.timeline);
+
+      // Priority Actions TOP 3
+      const actGrid = $('lp-actions-grid');
+      while (actGrid.firstChild) actGrid.removeChild(actGrid.firstChild);
+      res.priorityActions.forEach((act, idx) => {
+        const art = document.createElement('article');
+        art.className = `lp-action-card is-${act.severity}`;
+
+        const top = document.createElement('div');
+        top.className = 'lp-action-top';
+        const rank = document.createElement('span');
+        rank.className = 'lp-action-rank';
+        rank.textContent = `優先 ${idx + 1}`;
+        const sev = document.createElement('span');
+        sev.className = `lp-sev-badge is-${act.severity}`;
+        sev.textContent = act.impactLabel;
+        top.appendChild(rank);
+        top.appendChild(sev);
+
+        const h3 = document.createElement('h3');
+        h3.className = 'lp-action-title';
+        h3.textContent = act.title;
+
+        const p = document.createElement('p');
+        p.className = 'lp-action-detail';
+        p.textContent = act.detail;
+
+        const a = document.createElement('a');
+        a.className = 'lp-action-link lp-no-print';
+        a.href = act.href;
+        a.textContent = act.linkLabel;
+
+        art.appendChild(top);
+        art.appendChild(h3);
+        art.appendChild(p);
+        art.appendChild(a);
+        actGrid.appendChild(art);
+      });
+
+      // 5-tool summary cards
+      $('lp-sum-t3').textContent = `${formatMan(res.takehome.takeHomeAnnualYen)}/年`;
+      $('lp-sum-t3-sub').textContent = `手取り率 ${res.takehome.takeHomeRatePct.toFixed(1)}% ／ 上限 ${formatYen(res.takehome.furusatoLimitYen)}`;
+
+      $('lp-sum-t1').textContent = `住居費 ${res.housingRatioPct.toFixed(1)}%`;
+      $('lp-sum-t1-sub').textContent = `月 ${formatYen(res.monthlyHousingYen)}（対手取り比率）`;
+
+      $('lp-sum-t5').textContent = res.mortgage ? formatMan(res.mortgage.principalYen) : 'ローンなし';
+      $('lp-sum-t5-sub').textContent = res.mortgage
+        ? `月 ${formatYen(res.monthlyLoanPaymentYen)} ／ 65歳残債 ${formatMan(res.loanBalanceAt65Yen)}`
+        : '賃貸モードで試算中';
+
+      $('lp-sum-t2').textContent = `月 ${formatYen(res.monthlyInvestYen)}`;
+      $('lp-sum-t2-sub').textContent = `65歳到達目安 ${formatMan(res.assetsAt65NetYen)}（税引後）`;
+
+      $('lp-sum-t4').textContent = res.retirement.patternA.depletionAge !== null
+        ? `${res.retirement.patternA.depletionAge}歳枯渇`
+        : '100歳維持';
+      $('lp-sum-t4-sub').textContent = `年金手取り ${formatYen(res.retirement.activePension.netMonthlyYen)}/月`;
+      const link4 = document.getElementById('lp-sum-t4-link') as HTMLAnchorElement | null;
+      if (link4) {
+        link4.href = `/tools/retirement-drawdown/?assets=${Math.max(0, Math.round(res.assetsAt65NetYen / 10000))}`;
+      }
+    }
+
+    // Bind controls
+    $in('lp-income-slider')?.addEventListener('input', () => {
+      $in('lp-income-man').value = $in('lp-income-slider').value;
+      update();
+    });
+
+    [
+      'lp-age', 'lp-family', 'lp-income-man', 'lp-rent-man',
+      'lp-loan-man', 'lp-loan-years', 'lp-loan-rate', 'lp-loan-cat',
+      'lp-nisa-mo-yen', 'lp-ideco-mo-yen', 'lp-assets-man',
+      'lp-living-man', 'lp-pension-man', 'lp-retire-living-man',
+      'lp-active-ret', 'lp-retire-ret', 'lp-inflation-pct',
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', update);
+      el?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-housing-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        housingMode = btn.dataset.housing === 'mortgage' ? 'mortgage' : 'rent';
+        update();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lp-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $in('lp-age').value = btn.dataset.age ?? '40';
+        $sel('lp-family').value = btn.dataset.family ?? 'spouse_child';
+        $in('lp-income-man').value = btn.dataset.incomeMan ?? '600';
+        housingMode = btn.dataset.housing === 'mortgage' ? 'mortgage' : 'rent';
+        $in('lp-rent-man').value = btn.dataset.rentMan ?? '11';
+        $in('lp-loan-man').value = btn.dataset.loanMan ?? '3500';
+        $in('lp-loan-years').value = btn.dataset.loanYears ?? '30';
+        $in('lp-loan-rate').value = Number(btn.dataset.loanRate ?? 0.6).toFixed(2);
+        $sel('lp-loan-cat').value = btn.dataset.loanCat ?? 'new_zeh';
+        $in('lp-nisa-mo-yen').value = btn.dataset.nisaMo ?? '30000';
+        $in('lp-ideco-mo-yen').value = btn.dataset.idecoMo ?? '20000';
+        $in('lp-assets-man').value = btn.dataset.assetsMan ?? '500';
+        $in('lp-living-man').value = btn.dataset.livingMan ?? '20';
+        $in('lp-pension-man').value = btn.dataset.pensionMan ?? '16';
+        $in('lp-retire-living-man').value = btn.dataset.retireLivingMan ?? '22';
+        update();
+      });
+    });
+
+    $('lp-reset-btn')?.addEventListener('click', resetToDefaults);
+    $('lp-print-btn')?.addEventListener('click', () => window.print());
+
+    applyStoredState();
+    update();
+  }
+</script>

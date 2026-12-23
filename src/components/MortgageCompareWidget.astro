@@ -450,6 +450,7 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     type HousingCategoryId,
     type MortgageYearlyPoint,
   } from '../lib/calc-mortgage';
+  import { saveToolSnapshot } from '../lib/lifeplan-storage';
 
   const root = document.getElementById('mc-simulator');
   if (root) {
@@ -459,6 +460,7 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
 
     let stressScenario: StressScenarioId = MORTGAGE_DEFAULTS.stressScenario as StressScenarioId;
     let chartMode: 'cumulative' | 'balance' = 'cumulative';
+    let hasHydrated = false;
 
     function num(id: string, fallback: number): number {
       const el = $in(id);
@@ -746,6 +748,16 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
       const cardNisa = $('mc-card-nisa');
       cardPrepay.className = pv.winner === 'prepay' ? 'th-cmp-card is-plus' : 'th-cmp-card';
       cardNisa.className = pv.winner === 'nisa' ? 'th-cmp-card is-plus' : 'th-cmp-card';
+
+      if (hasHydrated) {
+        saveToolSnapshot('mortgage', {
+          housingMode: 'mortgage',
+          mortgagePrincipalMan: principalMan,
+          mortgageYears: years,
+          mortgageRatePct: varRate,
+          mortgageCategory: housingCategory,
+        });
+      }
     }
 
     // Bind sliders
@@ -814,5 +826,6 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     }
 
     update();
+    hasHydrated = true;
   }
 </script>

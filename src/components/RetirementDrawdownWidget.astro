@@ -348,6 +348,7 @@ const claimLabel = (age: number) => {
     formatYen,
     type DrawdownAccountType,
   } from '../lib/calc-retirement';
+  import { saveToolSnapshot } from '../lib/lifeplan-storage';
 
   const root = document.getElementById('rd-simulator');
   if (root) {
@@ -356,6 +357,7 @@ const claimLabel = (age: number) => {
     const $sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
 
     let pensionStartAge = RETIREMENT_DEFAULTS.pensionStartAge;
+    let hasHydrated = false;
 
     function num(id: string, fallback: number): number {
       const el = $in(id);
@@ -575,6 +577,15 @@ const claimLabel = (age: number) => {
         });
         tbody.appendChild(tr);
       });
+
+      if (hasHydrated) {
+        saveToolSnapshot('retirement', {
+          retirementLivingMonthlyMan: livingMan,
+          pensionMonthly65Man: pensionMan,
+          retirementReturnPct: returnPct,
+          inflationPct,
+        });
+      }
     }
 
     // Bind sliders & inputs
@@ -626,5 +637,6 @@ const claimLabel = (age: number) => {
     }
 
     update();
+    hasHydrated = true;
   }
 </script>

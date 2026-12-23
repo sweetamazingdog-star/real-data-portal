@@ -73,13 +73,14 @@ const modeLabel =
         <nav class="site-nav" aria-label="主要ナビゲーション">
           <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>2自治体比較</a>
           <a href="/cities/" class={`nav-link ${currentPath.startsWith('/cities') ? 'active' : ''}`}>主要100自治体</a>
-          <a href="/tools/takehome-tax/" class={`nav-link ${currentPath.startsWith('/tools/takehome-tax') ? 'active' : ''}`}>手取り・ふるさと納税</a>
+          <a href="/tools/life-plan/" class={`nav-link ${currentPath.startsWith('/tools/life-plan') ? 'active' : ''}`}>人生マネー診断</a>
+          <a href="/tools/takehome-tax/" class={`nav-link ${currentPath.startsWith('/tools/takehome-tax') ? 'active' : ''}`}>手取り・節税</a>
           <a href="/tools/mortgage-compare/" class={`nav-link ${currentPath.startsWith('/tools/mortgage-compare') ? 'active' : ''}`}>住宅ローン</a>
-          <a href="/tools/retirement-drawdown/" class={`nav-link ${currentPath.startsWith('/tools/retirement-drawdown') ? 'active' : ''}`}>老後資金・年金</a>
+          <a href="/tools/retirement-drawdown/" class={`nav-link ${currentPath.startsWith('/tools/retirement-drawdown') ? 'active' : ''}`}>老後・年金</a>
           <a href="/tools/" class={`nav-link ${currentPath === '/tools/' ? 'active' : ''}`}>
             ツール一覧 ({PORTAL_TOOLS.length})
           </a>
-          <a href="/methodology/" class={`nav-link ${currentPath.startsWith('/methodology') ? 'active' : ''}`}>算出ロジック・出典</a>
+          <a href="/methodology/" class={`nav-link ${currentPath.startsWith('/methodology') ? 'active' : ''}`}>算出ロジック</a>
         </nav>
       </div>
     </header>
@@ -113,6 +114,7 @@ const modeLabel =
           <p style="margin:0 0 8px;font-weight:700;color:var(--rdl-ink);">サイト構成</p>
           <ul class="footer-links">
             <li><a href="/">2自治体比較インタラクティブ診断</a></li>
+            <li><a href="/tools/life-plan/">人生マネー総合診断ダッシュボード（全5ツール統合）</a></li>
             <li><a href="/cities/">主要100自治体一覧・ランキング</a></li>
             <li><a href="/tools/takehome-tax/">年収→手取り・ふるさと納税上限シミュレーター</a></li>
             <li><a href="/tools/mortgage-compare/">住宅ローン比較（変動vs固定・繰上vsNISA）</a></li>

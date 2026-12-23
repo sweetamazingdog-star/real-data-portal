@@ -96,6 +96,21 @@ export const PORTAL_TOOLS: PortalTool[] = [
     dataSources: ['国土交通省 令和8年住宅ローン減税基準', '国税庁 No.1211-1', '新NISA制度基準'],
     accentColor: '#0284c7',
   },
+  {
+    id: 'life-plan',
+    slug: 'life-plan',
+    href: '/tools/life-plan/',
+    shortTitle: '人生マネー総合診断',
+    title: '人生マネー総合診断ダッシュボード（全5ツール統合キャッシュフロー）',
+    category: '統合診断・ライフプラン',
+    status: 'live',
+    statusLabel: '公開中・統合版',
+    summary:
+      '手取り・ふるさと納税、自治体比較、住宅ローン、NISA・iDeCo、老後取り崩しの全5ツールを統合。現在年齢〜100歳の純資産推移・総合ランク（S〜C）・優先アクションTOP3を一画面で自動診断します。',
+    targetAudience: '現役から老後までの家計全体・資産推移をまとめて点検したい方',
+    dataSources: ['全5ツールの統合計算エンジン', '令和8年度税制・年金基準', 'ブラウザ内localStorage連携'],
+    accentColor: '#7c3aed',
+  },
 ];
 
 export const LIVE_TOOLS = PORTAL_TOOLS.filter((t) => t.status === 'live');

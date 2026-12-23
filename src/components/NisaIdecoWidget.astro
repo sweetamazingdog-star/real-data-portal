@@ -1595,6 +1595,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     yenToMan,
   } from '../lib/parse-prospectus-core.mjs';
   import { extractTextFromPdfFile } from '../lib/pdf-browser-extract';
+  import { saveToolSnapshot } from '../lib/lifeplan-storage';
 
   const root = document.getElementById('ni-simulator');
   if (root) {
@@ -1610,6 +1611,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     let latestPdfSummary: ReturnType<typeof summarizePortfolioCosts> | null = null;
     let pdfCostManualOverride = false;
     const initCashMonthlyYen = 4000;
+    let hasHydrated = false;
 
     // 4タブ切替
     const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#ni-detail-tabs .tab-btn'));
@@ -2468,6 +2470,16 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
         const assetsManRounded = Math.max(0, Math.round(dispNomYen / 10000));
         link4.href = `/tools/retirement-drawdown/?assets=${assetsManRounded}`;
         link4.textContent = `この${assetsManRounded.toLocaleString('ja-JP')}万円で何歳まで持つか試算する →`;
+      }
+
+      if (hasHydrated) {
+        saveToolSnapshot('nisa_ideco', {
+          currentAge: currentAgeVal,
+          nisaMonthlyYen: Math.round(effNisaMonthlyYen),
+          idecoMonthlyYen: Math.round(effIdecoMonthlyYen),
+          currentAssetsMan: Math.round((effNisaBalYen + effIdecoBalYen) / 10000),
+          activeReturnPct: retPctVal,
+        });
       }
     }
 
@@ -3686,5 +3698,6 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     }
 
     update();
+    hasHydrated = true;
   }
 </script>
