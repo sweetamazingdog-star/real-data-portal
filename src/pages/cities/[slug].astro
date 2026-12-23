@@ -72,10 +72,10 @@ const peers = city.compare_peers
 
 const ctaCats: AffiliateCategory[] =
   city.maintenance_risk_score >= 55 || city.vacancy_rate_pct >= 14.0
-    ? ['sell_appraisal', 'mortgage']
+    ? ['sell_appraisal', 'mortgage', 'internet']
     : baseRent.realDisposableAnnualYen < medianRent.realDisposableAnnualYen
-      ? ['career', 'moving']
-      : ['mortgage', 'moving'];
+      ? ['career', 'moving', 'internet']
+      : ['mortgage', 'moving', 'internet'];
 
 const pagePath = `/cities/${city.slug}/`;
 const structuredData = [
@@ -258,7 +258,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
     </div>
   </section>
 
-  <ContextualCta categories={ctaCats} heading={`${city.name}の診断結果に関連する確認メニュー`} />
+  <ContextualCta categories={ctaCats} heading={`${city.name}への移住・引越し時の固定費・通信費見直し`} />
 
   <section class="card section-gap">
     <h2 class="card-title">近隣・同規模・同価格帯の比較対象自治体</h2>

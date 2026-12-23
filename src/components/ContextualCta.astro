@@ -25,11 +25,12 @@ const offers = getActiveOffers(categories).slice(0, 2);
           <a
             href={offer.url}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel="nofollow sponsored noopener"
             class="cta-btn"
-          >
-            {offer.ctaText} →
-          </a>
+          >{offer.exactAnchorText ? offer.ctaText : `${offer.ctaText} →`}</a>
+          {offer.pixelUrl && (
+            <img border="0" width="1" height="1" src={offer.pixelUrl} alt="" loading="lazy" />
+          )}
         </div>
       ))}
     </div>
