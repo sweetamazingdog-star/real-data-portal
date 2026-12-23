@@ -95,7 +95,32 @@
     "max_receive_age": 75,
     "contribution_max_age": 65,
     "default_annuity_years": 10,
-    "payout_fee_per_transfer_yen": 440
+    "payout_fee_per_transfer_yen": 440,
+    "cap_reform_effective_from": "2027-01-01",
+    "cap_reform_label": "2027年1月改正ベースの拠出限度額に対応",
+    "monthly_caps_2027": {
+      "category1": {
+        "id": "category1",
+        "label": "第1号被保険者（自営業・フリーランス等）",
+        "monthly_yen": 75000,
+        "annual_yen": 900000,
+        "note": "国民年金基金・付加年金と合算で月額75,000円上限"
+      },
+      "category2": {
+        "id": "category2",
+        "label": "第2号被保険者（会社員・公務員等）",
+        "monthly_yen": 62000,
+        "annual_yen": 744000,
+        "note": "企業年金がある場合は企業年金掛金（DB・企業型DC等）と合算して月額62,000円上限"
+      },
+      "category3": {
+        "id": "category3",
+        "label": "第3号被保険者（専業主婦・主夫等）",
+        "monthly_yen": 23000,
+        "annual_yen": 276000,
+        "note": "月額23,000円上限"
+      }
+    }
   },
   "retirement_income_tax": {
     "threshold_years": 20,

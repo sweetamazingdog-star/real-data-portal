@@ -252,6 +252,230 @@ export function calcIdecoAnnualTaxSaving(annualIncomeYen, idecoAnnualYen) {
 }
 
 /**
+ * 課税所得（給与所得控除・各種所得控除後）ベースのiDeCo掛金年間節税額（所得税＋住民税）
+ * @param {number} taxableIncomeYen
+ * @param {number} idecoAnnualYen
+ */
+export function calcIdecoAnnualTaxSavingFromTaxableIncome(taxableIncomeYen, idecoAnnualYen) {
+  const base = Math.max(0, Math.round(Number(taxableIncomeYen) || 0));
+  const contrib = Math.max(0, Math.round(Number(idecoAnnualYen) || 0));
+  if (base <= 0 || contrib <= 0) {
+    return {
+      annualSavingYen: 0,
+      incomeTaxSavingYen: 0,
+      residentTaxSavingYen: 0,
+      effectiveSavingRatePct: 0,
+    };
+  }
+  const reduced = Math.max(0, base - contrib);
+  const incomeTaxSavingYen = Math.max(0, calcIncomeTax(base) - calcIncomeTax(reduced));
+  const residentTaxSavingYen = Math.max(
+    0,
+    Math.round((base - reduced) * taxRules.resident_tax_rate)
+  );
+  const annualSavingYen = incomeTaxSavingYen + residentTaxSavingYen;
+  const effectiveSavingRatePct = Math.round((annualSavingYen / contrib) * 1000) / 10;
+
+  return {
+    annualSavingYen,
+    incomeTaxSavingYen,
+    residentTaxSavingYen,
+    effectiveSavingRatePct,
+  };
+}
+
+function resolveIdecoAnnualTaxSaving({ annualIncomeYen, taxableIncomeYen, idecoAnnualYen }) {
+  if (
+    taxableIncomeYen !== undefined &&
+    taxableIncomeYen !== null &&
+    Number.isFinite(Number(taxableIncomeYen))
+  ) {
+    return calcIdecoAnnualTaxSavingFromTaxableIncome(Number(taxableIncomeYen), idecoAnnualYen);
+  }
+  return calcIdecoAnnualTaxSaving(annualIncomeYen, idecoAnnualYen);
+}
+
+/**
+ * 2027年1月改正 iDeCo拠出限度額（被保険者区分別）
+ */
+export const IDECO_CAPS_2027 = taxRules.ideco.monthly_caps_2027;
+
+/**
+ * 2027年1月改正 iDeCo月額拠出上限を取得
+ * @param {string|number} category
+ */
+export function getIdecoMonthlyCap2027(category) {
+  const raw = String(category ?? '').trim().toLowerCase();
+  let key = 'category2';
+  if (raw === 'category1' || raw === 'cat1' || raw === '1' || raw === 'self_employed') {
+    key = 'category1';
+  } else if (raw === 'category3' || raw === 'cat3' || raw === '3' || raw === 'dependent') {
+    key = 'category3';
+  } else if (raw === 'category2' || raw === 'cat2' || raw === '2' || raw === 'employee') {
+    key = 'category2';
+  }
+  const entry = IDECO_CAPS_2027[key];
+  return {
+    id: entry.id,
+    label: entry.label,
+    monthlyYen: entry.monthly_yen,
+    annualYen: entry.annual_yen,
+    note: entry.note,
+    effectiveFrom: taxRules.ideco.cap_reform_effective_from,
+  };
+}
+
+/**
+ * 毎年のiDeCo節税額をNISA枠（枠超過分は課税口座20.315%）へ再投資した場合の複利運用額を試算
+ */
+export function simulateTaxSavingReinvestment(params = {}) {
+  const enabled = Boolean(params.enabled);
+  const annualTaxSavingYen = Math.max(0, Math.round(Number(params.annualTaxSavingYen ?? 0) || 0));
+  const idecoRule = taxRules.ideco;
+  const nisaRule = taxRules.nisa;
+  const currentAge = clamp(Math.round(Number(params.currentAge ?? NISA_IDECO_DEFAULTS.currentAge)), 18, 74);
+  const minRecAge = Math.max(idecoRule.min_receive_age, currentAge + 1);
+  const receiveAge = clamp(
+    Math.round(Number(params.receiveAge ?? NISA_IDECO_DEFAULTS.receiveAge)),
+    minRecAge,
+    idecoRule.max_receive_age
+  );
+  const yearsToReceive = receiveAge - currentAge;
+
+  if (!enabled || annualTaxSavingYen <= 0 || yearsToReceive <= 0) {
+    return {
+      enabled,
+      principalYen: 0,
+      nisaPrincipalYen: 0,
+      taxablePrincipalYen: 0,
+      nisaEndYen: 0,
+      taxableEndGrossYen: 0,
+      taxableEndNetYen: 0,
+      totalEndNetYen: 0,
+      upliftYen: 0,
+      overflowToTaxableYen: 0,
+    };
+  }
+
+  const expectedReturnPct = Number(params.expectedReturnPct ?? NISA_IDECO_DEFAULTS.expectedReturnPct);
+  const trustFeePct = Math.max(0, Number(params.trustFeePct ?? NISA_IDECO_DEFAULTS.trustFeePct));
+  const netAnnualReturn = Math.max(-0.99, (expectedReturnPct - trustFeePct) / 100);
+  const monthlyRate = Math.pow(1 + netAnnualReturn, 1 / 12) - 1;
+  const totalMonths = yearsToReceive * 12;
+  const contribStopAge = Math.min(receiveAge, idecoRule.contribution_max_age);
+  const nisaMonthlyCap = nisaRule.annual_limit_yen / 12;
+  const nisaMonthlyInput = Math.max(0, Number(params.nisaMonthlyYen ?? 0));
+
+  let nisaBookUsed = clamp(Number(params.nisaStartBookUsedYen ?? 0), 0, nisaRule.lifetime_limit_yen);
+  let yearNisaContrib = 0;
+  let reinvestNisaBal = 0;
+  let reinvestTaxableBal = 0;
+  let nisaPrincipal = 0;
+  let taxablePrincipal = 0;
+
+  for (let m = 1; m <= totalMonths; m++) {
+    const yearStartAge = currentAge + Math.floor((m - 1) / 12);
+    if ((m - 1) % 12 === 0) {
+      yearNisaContrib = 0;
+    }
+
+    const remLifeReg = Math.max(0, nisaRule.lifetime_limit_yen - nisaBookUsed);
+    const regNisa = Math.min(nisaMonthlyInput, nisaMonthlyCap, remLifeReg);
+    if (regNisa > 0) {
+      nisaBookUsed += regNisa;
+      yearNisaContrib += regNisa;
+    }
+
+    reinvestNisaBal *= 1 + monthlyRate;
+    reinvestTaxableBal *= 1 + monthlyRate;
+
+    if (m % 12 === 0 && yearStartAge < contribStopAge) {
+      const remAnnual = Math.max(0, nisaRule.annual_limit_yen - yearNisaContrib);
+      const remLife = Math.max(0, nisaRule.lifetime_limit_yen - nisaBookUsed);
+      const toNisa = Math.min(annualTaxSavingYen, remAnnual, remLife);
+      const toTaxable = Math.max(0, annualTaxSavingYen - toNisa);
+
+      if (toNisa > 0) {
+        reinvestNisaBal += toNisa;
+        nisaBookUsed += toNisa;
+        yearNisaContrib += toNisa;
+        nisaPrincipal += toNisa;
+      }
+      if (toTaxable > 0) {
+        reinvestTaxableBal += toTaxable;
+        taxablePrincipal += toTaxable;
+      }
+    }
+  }
+
+  const taxableGain = Math.max(0, reinvestTaxableBal - taxablePrincipal);
+  const taxableEndGrossYen = Math.round(reinvestTaxableBal);
+  const taxableEndNetYen = Math.round(reinvestTaxableBal - taxableGain * nisaRule.capital_gains_tax_rate);
+  const nisaEndYen = Math.round(reinvestNisaBal);
+  const totalEndNetYen = nisaEndYen + taxableEndNetYen;
+  const principalYen = Math.round(nisaPrincipal + taxablePrincipal);
+  const upliftYen = Math.max(0, totalEndNetYen - principalYen);
+
+  return {
+    enabled: true,
+    principalYen,
+    nisaPrincipalYen: Math.round(nisaPrincipal),
+    taxablePrincipalYen: Math.round(taxablePrincipal),
+    nisaEndYen,
+    taxableEndGrossYen,
+    taxableEndNetYen,
+    totalEndNetYen,
+    upliftYen,
+    overflowToTaxableYen: Math.round(taxablePrincipal),
+  };
+}
+
+/**
+ * NISA 積立早見表（年率5%・非課税目安・生涯枠1,800万円上限反映）
+ */
+export function buildNisaQuickTable({
+  ratePct = 5.0,
+  monthlyAmountsYen = [10000, 30000, 50000, 100000],
+  yearsList = [10, 15, 20, 30],
+} = {}) {
+  const nisaLimit = taxRules.nisa.lifetime_limit_yen;
+  const monthlyRate = Math.pow(1 + ratePct / 100, 1 / 12) - 1;
+  const monthlyCap = taxRules.nisa.annual_limit_yen / 12;
+
+  const rows = monthlyAmountsYen.map((monthlyYen) => {
+    const cells = yearsList.map((years) => {
+      const totalMonths = Math.max(0, Math.round(years * 12));
+      let bal = 0;
+      let principal = 0;
+      let capReached = false;
+      for (let m = 1; m <= totalMonths; m++) {
+        bal *= 1 + monthlyRate;
+        const rem = Math.max(0, nisaLimit - principal);
+        const contrib = Math.min(monthlyYen, monthlyCap, rem);
+        if (contrib > 0) {
+          bal += contrib;
+          principal += contrib;
+        }
+        if (principal >= nisaLimit - 1) capReached = true;
+      }
+      const finalYen = Math.round(bal);
+      const principalYen = Math.round(principal);
+      return {
+        monthlyYen,
+        years,
+        principalYen,
+        finalYen,
+        gainYen: Math.max(0, finalYen - principalYen),
+        capReached,
+      };
+    });
+    return { monthlyYen, cells };
+  });
+
+  return { ratePct, yearsList, rows };
+}
+
+/**
  * 月数を「X年Yヶ月」へ変換
  * @param {number} months
  */
@@ -361,7 +585,11 @@ export function simulateAccumulation(input) {
   let idecoContributedYen = 0;
   let idecoContribMonths = 0;
 
-  const annualSavingInfo = calcIdecoAnnualTaxSaving(annualIncomeYen, idecoMonthlyInput * 12);
+  const annualSavingInfo = resolveIdecoAnnualTaxSaving({
+    annualIncomeYen,
+    taxableIncomeYen: input.taxableIncomeYen,
+    idecoAnnualYen: idecoMonthlyInput * 12,
+  });
   let totalIdecoTaxSavingYen = 0;
 
   const yearlySnapshots = [
@@ -432,6 +660,19 @@ export function simulateAccumulation(input) {
   const idecoTotalRemMonths = idecoTotalMonths % 12;
   const idecoDeductionYears = idecoTotalMonths > 0 ? Math.ceil(idecoTotalMonths / 12) : 0;
   const idecoTotalYears = idecoTotalMonths / 12;
+  const reinvestment = simulateTaxSavingReinvestment({
+    enabled: Boolean(input.reinvestTaxSaving),
+    annualTaxSavingYen: annualSavingInfo.annualSavingYen,
+    currentAge,
+    receiveAge,
+    nisaStartBookUsedYen: initialBook,
+    nisaMonthlyYen: nisaMonthlyInput,
+    expectedReturnPct,
+    trustFeePct,
+    inflationPct,
+  });
+  const totalNominalWithReinvestYen = totalNominalYen + reinvestment.totalEndNetYen;
+  const totalRealWithReinvestYen = Math.round(totalNominalWithReinvestYen / deflator);
 
   return {
     currentAge,
@@ -456,6 +697,9 @@ export function simulateAccumulation(input) {
     idecoContribMonths,
     totalNominalYen,
     totalRealYen,
+    reinvestment,
+    totalNominalWithReinvestYen,
+    totalRealWithReinvestYen,
     annualIdecoTaxSavingYen: annualSavingInfo.annualSavingYen,
     totalIdecoTaxSavingYen: Math.round(totalIdecoTaxSavingYen),
     effectiveTaxSavingRatePct: annualSavingInfo.effectiveSavingRatePct,
@@ -1246,16 +1490,23 @@ export function classifyVixStatus(vix) {
   return { status: 'shock', label: 'ショック水準' };
 }
 
-export const IDECO_CONTRIBUTION_TIERS = [5000, 12000, 20000, 23000, 68000];
+export const IDECO_CONTRIBUTION_TIERS = [5000, 12000, 20000, 23000, 62000, 75000];
 export const DEFAULT_IDECO_ANNUAL_FEE_YEN = 2052;
 
 /**
- * iDeCo 掛金別 節税メリット比較（5水準＋現在選択掛金の実質負担サマリー）
- * @param {{ annualIncomeMan?: number, currentAge?: number, endAge?: number, currentMonthlyYen?: number }} params
+ * iDeCo 掛金別 節税メリット比較（2027年1月改正上限対応6水準＋現在選択掛金の実質負担サマリー）
+ * @param {{ annualIncomeMan?: number, taxableIncomeMan?: number, currentAge?: number, endAge?: number, currentMonthlyYen?: number }} params
  */
 export function compareIdecoContributionTiers(params) {
   const annualIncomeMan = Math.max(0, Number(params?.annualIncomeMan ?? NISA_IDECO_DEFAULTS.annualIncomeYen / 10000) || 0);
   const annualIncomeYen = Math.round(annualIncomeMan * 10000);
+  const hasTaxableOverride =
+    params?.taxableIncomeMan !== undefined &&
+    params?.taxableIncomeMan !== null &&
+    Number.isFinite(Number(params.taxableIncomeMan));
+  const taxableIncomeYen = hasTaxableOverride
+    ? Math.max(0, Math.round(Number(params.taxableIncomeMan) * 10000))
+    : undefined;
   const currentAge = clamp(Math.round(Number(params?.currentAge ?? NISA_IDECO_DEFAULTS.currentAge) || NISA_IDECO_DEFAULTS.currentAge), 18, 74);
   const targetEndAge = clamp(Math.round(Number(params?.endAge ?? NISA_IDECO_DEFAULTS.receiveAge) || NISA_IDECO_DEFAULTS.receiveAge), currentAge, taxRules.ideco.max_receive_age);
   const contribStopAge = Math.min(targetEndAge, taxRules.ideco.contribution_max_age);
@@ -1274,7 +1525,11 @@ export function compareIdecoContributionTiers(params) {
 
   const buildRow = (monthlyYen) => {
     const annualYen = monthlyYen * 12;
-    const saving = calcIdecoAnnualTaxSaving(annualIncomeYen, annualYen);
+    const saving = resolveIdecoAnnualTaxSaving({
+      annualIncomeYen,
+      taxableIncomeYen,
+      idecoAnnualYen: annualYen,
+    });
     const monthlyTaxSavingYen = Math.round(saving.annualSavingYen / 12);
     const effectiveMonthlyBurdenYen = Math.max(0, monthlyYen - monthlyTaxSavingYen);
     const effectiveDiscountPct =
@@ -1547,6 +1802,15 @@ export function buildObjectiveSummary(params = {}) {
     );
     const discountPct = Number(params.currentTierSummary?.effectiveDiscountPct ?? 0) || 0;
 
+    const hasTaxableIncome =
+      params.taxableIncomeMan !== undefined && params.taxableIncomeMan !== null
+        ? Number(params.taxableIncomeMan) > 0
+        : annualIncomeMan >= 300;
+    const incomeBasisLabel =
+      params.taxableIncomeMan !== undefined && params.taxableIncomeMan !== null
+        ? `課税所得 ${Math.round(Number(params.taxableIncomeMan))}万円水準`
+        : `年収 ${Math.round(annualIncomeMan)}万円水準`;
+
     if (idecoMonthlyYen > 0 && netBenefitYen > 0) {
       taxAxis = {
         axis: 'tax',
@@ -1557,14 +1821,14 @@ export function buildObjectiveSummary(params = {}) {
         detail: `月 ${formatYen(idecoMonthlyYen)} 拠出時の実質月額負担は ${formatYen(burdenYen)}（約${discountPct.toFixed(1)}%オフ目安）。入口・運用中・出口・手数料の通算でプラス試算です。`,
         checkSummary: '',
       };
-    } else if (idecoMonthlyYen === 0 && annualIncomeMan >= 300) {
+    } else if (idecoMonthlyYen === 0 && hasTaxableIncome) {
       taxAxis = {
         axis: 'tax',
         title: 'iDeCo 節税・枠活用',
         status: 'check',
         badge: '活用余地あり',
-        headline: `掛金0円（年収 ${Math.round(annualIncomeMan)}万円水準）`,
-        detail: '現在の年収水準は課税所得が生じる前提のため、iDeCoの掛金所得控除による税負担軽減を試算比較する余地があります。',
+        headline: `掛金0円（${incomeBasisLabel}）`,
+        detail: '現在の所得水準は課税所得が生じる前提のため、iDeCoの掛金所得控除による税負担軽減を試算比較する余地があります。',
         checkSummary: 'iDeCo所得控除の活用余地（掛金0円→試算比較）',
       };
     } else {
@@ -1693,12 +1957,26 @@ export function buildObjectiveSummary(params = {}) {
   const nisaGainVal = Math.max(0, Math.round(Number(params.nisaGainYen ?? 0) || 0));
   const nisaTaxSavedVal = Math.round(nisaGainVal * taxRules.nisa.capital_gains_tax_rate);
   const idecoNetBenefitVal = Math.round(Number(params.netTaxBenefit?.netTaxBenefitYen ?? 0) || 0);
+  const reinvestEnabled = Boolean(params.reinvestEnabled) && accountMode !== 'nisa';
+  const reinvestUpliftYen = reinvestEnabled
+    ? Math.max(0, Math.round(Number(params.reinvestUpliftYen ?? 0) || 0))
+    : 0;
+  const reinvestTotalNetEndYen = reinvestEnabled
+    ? Math.max(0, Math.round(Number(params.reinvestTotalNetEndYen ?? 0) || 0))
+    : 0;
+  const reinvestOverflowYen = reinvestEnabled
+    ? Math.max(0, Math.round(Number(params.reinvestOverflowToTaxableYen ?? 0) || 0))
+    : 0;
   const totalTaxBenefitYen =
-    accountMode === 'nisa'
+    (accountMode === 'nisa'
       ? nisaTaxSavedVal
       : accountMode === 'ideco'
         ? idecoNetBenefitVal
-        : nisaTaxSavedVal + idecoNetBenefitVal;
+        : nisaTaxSavedVal + idecoNetBenefitVal) + reinvestUpliftYen;
+  const reinvestLine =
+    reinvestEnabled && reinvestUpliftYen > 0
+      ? `節税額再投資による上乗せ効果：+${formatMan(reinvestUpliftYen)}（再投資運用後手取り ${formatMan(reinvestTotalNetEndYen)}${reinvestOverflowYen > 0 ? '・NISA枠超過分は課税口座試算' : ''}）`
+      : '';
 
   const totalNomYen = Math.max(0, Math.round(Number(params.totalNominalYen ?? 0) || 0));
   const totalRealYenVal = Math.max(0, Math.round(Number(params.totalRealYen ?? totalNomYen) || 0));
@@ -1758,6 +2036,8 @@ export function buildObjectiveSummary(params = {}) {
     totalTaxBenefitYen,
     nisaTaxSavedYen: nisaTaxSavedVal,
     idecoNetBenefitYen: idecoNetBenefitVal,
+    reinvestUpliftYen,
+    reinvestLine,
     headlineValue: `${benefitSign}${formatMan(Math.abs(totalTaxBenefitYen))}`,
     subtitle: gainSubtitle,
     balanceLine: `受取開始時（${recAgeVal}歳）の想定残高：名目 ${formatMan(totalNomYen)} ／ 実質購買力 ${formatMan(totalRealYenVal)}`,
@@ -1837,7 +2117,11 @@ export function buildObjectiveSummary(params = {}) {
       `一時金・年金の併用比率や受取時期のずらしを確認（最不利比 ＋${formatMan(exitSavingsRef)}の差）`
     );
   }
-  if (accountMode !== 'nisa' && idecoMonthlyVal === 0 && annualIncomeManVal >= 300) {
+  const isTaxableForIdecoCheck =
+    params.taxableIncomeMan !== undefined && params.taxableIncomeMan !== null
+      ? Number(params.taxableIncomeMan) > 0
+      : annualIncomeManVal >= 300;
+  if (accountMode !== 'nisa' && idecoMonthlyVal === 0 && isTaxableForIdecoCheck) {
     actionCandidates.push('iDeCo の所得控除枠の活用余地を確認（掛金0円→少額拠出で比較）');
   }
   const hasExplicitCash = params.cashMonthlyYen !== undefined && params.cashMonthlyYen !== null;
@@ -1945,8 +2229,23 @@ export function buildTaxAdvantageSeries(input = {}) {
   const yearsToReceive = receiveAge - currentAge;
   const totalMonths = yearsToReceive * 12;
   const contribStopAge = Math.min(receiveAge, idecoRule.contribution_max_age);
-  const annualSavingInfo = calcIdecoAnnualTaxSaving(annualIncomeYen, idecoMonthlyInput * 12);
+  const annualSavingInfo = resolveIdecoAnnualTaxSaving({
+    annualIncomeYen,
+    taxableIncomeYen: input.taxableIncomeYen,
+    idecoAnnualYen: idecoMonthlyInput * 12,
+  });
+  const useReinvest = Boolean(input.reinvestTaxSaving) && accountMode !== 'nisa' && idecoMonthlyInput > 0;
   let cumIdecoTaxSavingYen = 0;
+  let yearNisaContrib = 0;
+  let reinvestNisaBal = 0;
+  let reinvestTaxableBal = 0;
+  let reinvestNisaPrin = 0;
+  let reinvestTaxablePrin = 0;
+
+  const getReinvestNetSoFar = () => {
+    const tGain = Math.max(0, reinvestTaxableBal - reinvestTaxablePrin);
+    return Math.round(reinvestNisaBal + (reinvestTaxableBal - tGain * taxRate));
+  };
 
   const makePoint = (age) => {
     const gross = Math.max(0, Math.round(nisaBalance + idecoBalance));
@@ -1954,7 +2253,8 @@ export function buildTaxAdvantageSeries(input = {}) {
     const gain = Math.max(0, gross - prin);
     const taxableAccountYen = Math.max(0, Math.round(prin + gain * (1 - taxRate)));
     const cumSaving = Math.max(0, Math.round(cumIdecoTaxSavingYen));
-    const advantagedTotalYen = gross + cumSaving;
+    const reinvestNet = useReinvest ? getReinvestNetSoFar() : 0;
+    const advantagedTotalYen = useReinvest ? gross + reinvestNet : gross + cumSaving;
     const advantageDiffYen = advantagedTotalYen - taxableAccountYen;
     return {
       age,
@@ -1962,6 +2262,7 @@ export function buildTaxAdvantageSeries(input = {}) {
       grossPortfolioYen: gross,
       taxableAccountYen,
       cumIdecoTaxSavingYen: cumSaving,
+      reinvestNetYen: reinvestNet,
       advantagedTotalYen,
       advantageDiffYen,
     };
@@ -1971,15 +2272,20 @@ export function buildTaxAdvantageSeries(input = {}) {
 
   for (let m = 1; m <= totalMonths; m++) {
     const ageAtStart = currentAge + (m - 1) / 12;
+    const yearStartAge = currentAge + Math.floor((m - 1) / 12);
+    if ((m - 1) % 12 === 0) yearNisaContrib = 0;
 
     nisaBalance *= 1 + monthlyRate;
     idecoBalance *= 1 + monthlyRate;
+    reinvestNisaBal *= 1 + monthlyRate;
+    reinvestTaxableBal *= 1 + monthlyRate;
 
     const remainingLifetime = Math.max(0, nisaRule.lifetime_limit_yen - nisaBookUsed);
     const nisaContrib = Math.min(nisaMonthlyInput, nisaMonthlyCap, remainingLifetime);
     if (nisaContrib > 0) {
       nisaBalance += nisaContrib;
       nisaBookUsed += nisaContrib;
+      yearNisaContrib += nisaContrib;
       principalYen += nisaContrib;
     }
 
@@ -1990,17 +2296,35 @@ export function buildTaxAdvantageSeries(input = {}) {
     }
 
     if (m % 12 === 0) {
+      if (useReinvest && yearStartAge < contribStopAge && annualSavingInfo.annualSavingYen > 0) {
+        const remAnn = Math.max(0, nisaRule.annual_limit_yen - yearNisaContrib);
+        const remLife = Math.max(0, nisaRule.lifetime_limit_yen - nisaBookUsed);
+        const toNisa = Math.min(annualSavingInfo.annualSavingYen, remAnn, remLife);
+        const toTaxable = Math.max(0, annualSavingInfo.annualSavingYen - toNisa);
+        if (toNisa > 0) {
+          reinvestNisaBal += toNisa;
+          nisaBookUsed += toNisa;
+          yearNisaContrib += toNisa;
+          reinvestNisaPrin += toNisa;
+        }
+        if (toTaxable > 0) {
+          reinvestTaxableBal += toTaxable;
+          reinvestTaxablePrin += toTaxable;
+        }
+      }
       points.push(makePoint(currentAge + m / 12));
     }
   }
 
   const finalPoint = points[points.length - 1];
+  const finalReinvestPrin = Math.round(reinvestNisaPrin + reinvestTaxablePrin);
+  const reinvestUpliftYen = useReinvest ? Math.max(0, finalPoint.reinvestNetYen - finalReinvestPrin) : 0;
   const advantagedLabel =
     accountMode === 'nisa'
       ? 'NISA（運用益非課税）'
       : accountMode === 'ideco'
-        ? 'iDeCo（非課税＋所得控除節税）'
-        : 'NISA・iDeCo（非課税＋節税込み）';
+        ? `iDeCo（非課税＋所得控除節税${useReinvest ? '＋節税再投資' : ''}）`
+        : `NISA・iDeCo（非課税＋節税込み${useReinvest ? '＋節税再投資' : ''}）`;
 
   return {
     accountMode,
@@ -2010,6 +2334,7 @@ export function buildTaxAdvantageSeries(input = {}) {
     yearsToReceive,
     points,
     finalPoint,
+    reinvestUpliftYen,
     finalAdvantageYen: finalPoint.advantageDiffYen,
   };
 }

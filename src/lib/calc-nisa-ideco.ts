@@ -7,6 +7,11 @@ import {
   calcPublicPensionDeduction,
   calcAnnualPensionTax,
   calcIdecoAnnualTaxSaving,
+  calcIdecoAnnualTaxSavingFromTaxableIncome,
+  IDECO_CAPS_2027,
+  getIdecoMonthlyCap2027,
+  simulateTaxSavingReinvestment,
+  buildNisaQuickTable,
   formatMonthsAsYearsMonths,
   calcIdecoContributionDuration,
   simulateAccumulation,
@@ -35,6 +40,8 @@ import {
 } from './calc-nisa-ideco-core.mjs';
 
 export type AccountMode = 'nisa' | 'ideco' | 'both';
+export type ExperienceMode = 'beginner' | 'active';
+export type IdecoCategoryId = 'category1' | 'category2' | 'category3';
 export type LifecyclePresetId = 'age20_30' | 'age40' | 'age50' | 'age60' | 'custom';
 export type StressScenarioId = 'mild' | 'severe' | 'stagflation';
 
@@ -117,6 +124,8 @@ export interface DecisionPillars {
     totalTaxBenefitYen: number;
     nisaTaxSavedYen: number;
     idecoNetBenefitYen: number;
+    reinvestUpliftYen?: number;
+    reinvestLine?: string;
     headlineValue: string;
     subtitle: string;
     balanceLine: string;
@@ -143,6 +152,11 @@ export {
   calcPublicPensionDeduction,
   calcAnnualPensionTax,
   calcIdecoAnnualTaxSaving,
+  calcIdecoAnnualTaxSavingFromTaxableIncome,
+  IDECO_CAPS_2027,
+  getIdecoMonthlyCap2027,
+  simulateTaxSavingReinvestment,
+  buildNisaQuickTable,
   formatMonthsAsYearsMonths,
   calcIdecoContributionDuration,
   simulateAccumulation,
