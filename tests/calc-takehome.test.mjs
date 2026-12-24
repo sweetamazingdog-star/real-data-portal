@@ -8,6 +8,7 @@ import {
   calcSocialInsurance2026,
   calculateTakehome,
   buildTakehomeQuickTable,
+  buildIncomePageData,
   QUICK_TABLE_INCOMES_MAN,
 } from '../src/lib/calc-takehome-core.mjs';
 
@@ -117,4 +118,79 @@ test('edge cases (0 yen, negative clamp, extreme 500M income, spouse tapering, b
   const qt = buildTakehomeQuickTable({ ageGroup: '40_64' });
   assert.deepEqual(qt.map((r) => r.incomeMan), QUICK_TABLE_INCOMES_MAN);
   assert.equal(qt.length, 13);
+});
+
+test('buildIncomePageData generates consistent data, boundaries, FAQs, and links for all 13 incomes', () => {
+  const forbidden = [
+    '買ってはいけない',
+    '必ず儲かる',
+    '絶対に得',
+    '必ず得する',
+    '悪質な商品',
+    '危険な商品',
+    '今すぐ売れ',
+    '今すぐ買え',
+    'おすすめ銘柄',
+    'Tool #',
+    'ツール#',
+  ];
+
+  assert.equal(QUICK_TABLE_INCOMES_MAN.length, 13);
+
+  QUICK_TABLE_INCOMES_MAN.forEach((man, idx) => {
+    const data = buildIncomePageData(man);
+    assert.equal(data.incomeMan, man);
+    assert.equal(data.base.annualIncomeYen, man * 10000);
+    assert.equal(
+      data.base.takeHomeAnnualYen +
+        data.base.socialInsurance.totalYen +
+        data.base.incomeTaxYen +
+        data.base.residentTaxYen,
+      data.base.annualIncomeYen
+    );
+
+    // Basic deduction thresholds (2026 Dec reform)
+    if (man <= 600) {
+      assert.equal(data.base.basicDeductionItYen, 1040000, `expected 104万 basic deduction for ${man}万`);
+    } else if (man <= 800) {
+      assert.equal(data.base.basicDeductionItYen, 670000, `expected 67万 basic deduction for ${man}万`);
+    } else {
+      assert.equal(data.base.basicDeductionItYen, 620000, `expected 62万 basic deduction for ${man}万`);
+    }
+    assert.equal(data.base.basicDeductionRtYen, 430000);
+
+    // 3 comparison patterns
+    assert.equal(data.familyComparison.length, 4);
+    assert.equal(data.familyComparison[0].id, 'single');
+    assert.equal(data.familyComparison[0].diffFromSingleYen, 0);
+
+    assert.ok(data.ageComparison.nursingDiffAnnualYen > 0);
+    assert.ok(data.ageComparison.takeHomeDiffAnnualYen < 0);
+
+    assert.equal(data.idecoComparisonRows.rows.length, 2);
+    assert.ok(data.idecoComparisonRows.totalTaxSavingYen > 0);
+    assert.ok(data.idecoComparisonRows.netCombinedBenefitYen > 0);
+
+    // Band analysis & FAQs
+    assert.ok(data.bandAnalysis.points.length >= 4);
+    assert.equal(data.faqs.length, 4);
+    const qs = data.faqs.map((f) => f.q);
+    assert.equal(new Set(qs).size, 4);
+    for (const f of data.faqs) {
+      assert.ok(f.q.trim().length > 0 && f.a.trim().length > 0);
+      assert.ok(f.q.includes(data.amountLabel));
+    }
+
+    const joined = JSON.stringify({ bandAnalysis: data.bandAnalysis, faqs: data.faqs });
+    for (const bad of forbidden) {
+      assert.equal(joined.includes(bad), false, `forbidden phrase "${bad}" found for ${man}万`);
+    }
+
+    // Prev / Next linkage
+    assert.equal(data.prevIncomeMan, idx === 0 ? null : QUICK_TABLE_INCOMES_MAN[idx - 1]);
+    assert.equal(
+      data.nextIncomeMan,
+      idx === QUICK_TABLE_INCOMES_MAN.length - 1 ? null : QUICK_TABLE_INCOMES_MAN[idx + 1]
+    );
+  });
 });

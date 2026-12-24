@@ -318,6 +318,7 @@ svg text {
   margin-top: 0;
   margin-bottom: 0;
   height: 100%;
+  min-width: 0;
 }
 
 .grid-2 > article.card,
@@ -503,6 +504,8 @@ svg text {
 /* Tables */
 .table-scroll {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 table {
@@ -3403,5 +3406,169 @@ tr:hover td {
   .card {
     box-shadow: none;
     break-inside: avoid;
+  }
+}
+
+/* Income-specific SEO pages (/tools/takehome-tax/income-[amount]/) */
+.grid-2 > article.card > .badge,
+.grid-3 > article.card > .badge {
+  align-self: flex-start;
+}
+
+.income-link-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.income-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  color: var(--rdl-ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.income-link-card:hover,
+.income-link-card:focus-visible {
+  border-color: var(--rdl-primary);
+  background: var(--rdl-primary-soft);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.income-link-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--rdl-primary-dark);
+}
+
+.income-link-meta {
+  font-size: 0.76rem;
+  color: var(--rdl-ink-muted);
+  line-height: 1.4;
+}
+
+.income-prev-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.income-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid var(--rdl-border-strong);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--rdl-primary-dark);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.income-nav-btn:hover,
+.income-nav-btn:focus-visible {
+  border-color: var(--rdl-primary);
+  background: var(--rdl-primary-soft);
+  text-decoration: none;
+}
+
+.income-nav-btn.is-parent {
+  color: var(--rdl-ink-muted);
+}
+
+.income-nav-btn.is-next {
+  margin-left: auto;
+}
+
+.income-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.income-chip-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid var(--rdl-border-strong);
+  border-radius: 999px;
+  background: var(--rdl-surface-sub);
+  color: var(--rdl-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.income-chip-link:hover,
+.income-chip-link:focus-visible {
+  border-color: var(--rdl-primary);
+  background: var(--rdl-primary-soft);
+  color: var(--rdl-primary-dark);
+  text-decoration: none;
+}
+
+.income-chip-link.active {
+  border-color: var(--rdl-primary);
+  background: var(--rdl-primary);
+  color: #ffffff;
+}
+
+.income-point-card {
+  border: 1px solid var(--rdl-border);
+  border-left: 4px solid var(--rdl-primary);
+  border-radius: var(--rdl-radius-sm);
+  background: var(--rdl-surface-sub);
+  padding: 14px 16px;
+}
+
+.income-point-card.is-secondary {
+  border-left-color: var(--rdl-secondary);
+}
+
+.income-point-title {
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--rdl-ink);
+}
+
+.income-point-detail {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--rdl-ink-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+  .income-link-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .income-link-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .income-prev-next {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .income-nav-btn.is-next {
+    margin-left: 0;
   }
 }

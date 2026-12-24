@@ -3,7 +3,29 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TakehomeTaxWidget from '../../components/TakehomeTaxWidget.astro';
 import ContextualCta from '../../components/ContextualCta.astro';
 import { SITE_CONFIG } from '../../config/site';
-import { taxRules, TAKEHOME_RULES } from '../../lib/calc-takehome';
+import {
+  taxRules,
+  TAKEHOME_RULES,
+  QUICK_TABLE_INCOMES_MAN,
+  calculateTakehomeCore,
+  formatMan,
+  formatYen,
+} from '../../lib/calc-takehome';
+
+const incomeDirectory = QUICK_TABLE_INCOMES_MAN.map((man) => {
+  const res = calculateTakehomeCore({
+    annualIncomeYen: man * 10000,
+    ageGroup: 'under_40',
+    hasSpouseDeduction: false,
+    idecoMonthlyYen: 0,
+  });
+  return {
+    incomeMan: man,
+    label: man.toLocaleString('ja-JP'),
+    takeHomeAnnualYen: res.takeHomeAnnualYen,
+    furusatoLimitYen: res.furusatoLimitYen,
+  };
+});
 
 const title = `年収→手取り・社会保険・ふるさと納税上限 一発シミュレーター（令和8年12月改正対応）｜${SITE_CONFIG.name}`;
 const description =
@@ -84,6 +106,25 @@ const structuredData = [
   </section>
 
   <TakehomeTaxWidget />
+
+  <section class="card section-gap" id="th-income-directory" aria-label="年収別の詳細試算ページ一覧">
+    <h2 class="card-title">
+      <span>年収別の詳細試算ページ一覧（300万〜1,500万円）</span>
+      <span class="badge badge-tag">全13ページ・令和8年改正基準</span>
+    </h2>
+    <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+      各年収ごとの手取り内訳・家族構成別比較・40歳介護保険の差額・iDeCo併用シミュレーション・税制解説をまとめた専用ページです（独身・40歳未満・iDeCo 0円基準の目安を併記）。
+    </p>
+    <div class="income-link-grid">
+      {incomeDirectory.map((item) => (
+        <a href={`/tools/takehome-tax/income-${item.incomeMan}/`} class="income-link-card">
+          <div class="income-link-title tabular">年収{item.label}万円</div>
+          <div class="income-link-meta tabular">手取り目安：<strong>{formatMan(item.takeHomeAnnualYen)}</strong></div>
+          <div class="income-link-meta tabular">ふるさと納税：<strong>{formatYen(item.furusatoLimitYen)}</strong></div>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <ContextualCta
     categories={['fp_consultation', 'securities_account', 'internet']}

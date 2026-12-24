@@ -11,10 +11,20 @@ import {
   formatYen,
 } from '../lib/calc-takehome';
 
+interface Props {
+  initialIncome?: number;
+  showCrossLinks?: boolean;
+}
+
+const { initialIncome, showCrossLinks = true } = Astro.props;
 const def = TAKEHOME_DEFAULTS;
+const initialIncomeMan =
+  typeof initialIncome === 'number' && Number.isFinite(initialIncome) && initialIncome >= 0
+    ? Math.round(initialIncome)
+    : def.annualIncomeMan;
 const initFam = FAMILY_PRESETS[def.familyPreset];
 const initRes = calculateTakehome({
-  annualIncomeYen: def.annualIncomeMan * 10000,
+  annualIncomeYen: initialIncomeMan * 10000,
   ageGroup: def.ageGroup,
   bonusMonths: def.bonusMonths,
   hasSpouseDeduction: initFam.hasSpouseDeduction,
@@ -60,7 +70,7 @@ const initDonut = initSegments
 const familyList = Object.values(FAMILY_PRESETS);
 ---
 
-<section class="card" id="th-simulator">
+<section class="card" id="th-simulator" data-initial-income={initialIncomeMan}>
   <div class="card-title">
     <span>年収・家族・iDeCo を入力（リアルタイム自動計算）</span>
     <span class="badge badge-live">{TAKEHOME_RULES.label}</span>
@@ -71,10 +81,10 @@ const familyList = Object.values(FAMILY_PRESETS);
     <div class="th-input-card">
       <div class="th-input-head">
         <label for="th-income-man" class="th-input-title">1. 額面年収（万円）</label>
-        <span class="th-income-pill tabular" id="th-income-pill">{def.annualIncomeMan.toLocaleString('ja-JP')}万円</span>
+        <span class="th-income-pill tabular" id="th-income-pill">{initialIncomeMan.toLocaleString('ja-JP')}万円</span>
       </div>
       <div class="th-income-row">
-        <input id="th-income-man" type="number" min="0" max="50000" step="10" value={def.annualIncomeMan} />
+        <input id="th-income-man" type="number" min="0" max="50000" step="10" value={initialIncomeMan} />
         <span class="th-unit">万円</span>
       </div>
       <input
@@ -84,7 +94,7 @@ const familyList = Object.values(FAMILY_PRESETS);
         min="100"
         max="2000"
         step="10"
-        value={def.annualIncomeMan}
+        value={Math.max(100, Math.min(2000, initialIncomeMan))}
         aria-label="額面年収スライダー（万円）"
       />
       <div class="th-slider-marks">
@@ -384,7 +394,7 @@ const familyList = Object.values(FAMILY_PRESETS);
       </thead>
       <tbody id="th-quick-tbody">
         {initQuick.map((row) => (
-          <tr class={row.incomeMan === def.annualIncomeMan ? 'is-current-tier' : ''}>
+          <tr class={row.incomeMan === initialIncomeMan ? 'is-current-tier' : ''}>
             <td>
               <button type="button" class="th-quick-btn" data-income-man={row.incomeMan}>
                 {row.incomeMan.toLocaleString('ja-JP')}万円
@@ -404,29 +414,31 @@ const familyList = Object.values(FAMILY_PRESETS);
 </section>
 
 <!-- 他ツールへの相互導線 -->
-<section class="grid-2 section-gap" id="th-cross-links">
-  <article class="card" style="border-top:4px solid var(--rdl-secondary);">
-    <span class="badge badge-live">NISA・iDeCo試算</span>
-    <h3 style="margin:8px 0 6px;font-size:1.02rem;">浮いた手取り・節税額をNISA・iDeCoで運用すると将来いくらになる？</h3>
-    <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
-      現在の年収・iDeCo掛金をそのまま引き継いで、長期複利・再投資効果・出口税制まで一気通貫で試算できます。
-    </p>
-    <a id="th-link-tool2" href={`/tools/nisa-ideco-exit/?income=${def.annualIncomeMan}&ideco=${def.idecoMonthlyYen}`} class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">
-      NISA・iDeCo試算へ →
-    </a>
-  </article>
+{showCrossLinks && (
+  <section class="grid-2 section-gap" id="th-cross-links">
+    <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+      <span class="badge badge-live">NISA・iDeCo試算</span>
+      <h3 style="margin:8px 0 6px;font-size:1.02rem;">浮いた手取り・節税額をNISA・iDeCoで運用すると将来いくらになる？</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        現在の年収・iDeCo掛金をそのまま引き継いで、長期複利・再投資効果・出口税制まで一気通貫で試算できます。
+      </p>
+      <a id="th-link-tool2" href={`/tools/nisa-ideco-exit/?income=${initialIncomeMan}&ideco=${def.idecoMonthlyYen}`} class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">
+        NISA・iDeCo試算へ →
+      </a>
+    </article>
 
-  <article class="card" style="border-top:4px solid var(--rdl-primary);">
-    <span class="badge badge-tag">自治体・生活費比較</span>
-    <h3 style="margin:8px 0 6px;font-size:1.02rem;">同じ手取りでも住む街で可処分所得はこんなに違う（100自治体比較）</h3>
-    <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
-      税・社保を引いたあとの「住居費・物価」まで差し引いた実質可処分余力を、全国主要100自治体で比較できます。
-    </p>
-    <a href="/" class="cta-btn" style="margin-top:0;">
-      100自治体比較へ →
-    </a>
-  </article>
-</section>
+    <article class="card" style="border-top:4px solid var(--rdl-primary);">
+      <span class="badge badge-tag">自治体・生活費比較</span>
+      <h3 style="margin:8px 0 6px;font-size:1.02rem;">同じ手取りでも住む街で可処分所得はこんなに違う（100自治体比較）</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        税・社保を引いたあとの「住居費・物価」まで差し引いた実質可処分余力を、全国主要100自治体で比較できます。
+      </p>
+      <a href="/" class="cta-btn" style="margin-top:0;">
+        100自治体比較へ →
+      </a>
+    </article>
+  </section>
+)}
 
 <script>
   import {
@@ -459,7 +471,8 @@ const familyList = Object.values(FAMILY_PRESETS);
     }
 
     function readBaseInput() {
-      const incomeMan = Math.max(0, Math.min(50000, num('th-income-man', 500)));
+      const initialFallback = Number(root.dataset.initialIncome) || TAKEHOME_DEFAULTS.annualIncomeMan;
+      const incomeMan = Math.max(0, Math.min(50000, num('th-income-man', initialFallback)));
       const bonusMonths = Math.max(0, Number($sel('th-bonus-months')?.value) || 0);
       const lifeIns = Math.max(0, Math.min(120000, num('th-life-ins', 0)));
       const housingLoan = Math.max(0, Math.min(500000, num('th-housing-loan', 0)));

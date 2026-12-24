@@ -1,0 +1,393 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TakehomeTaxWidget from '../../../components/TakehomeTaxWidget.astro';
+import ContextualCta from '../../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../../config/site';
+import {
+  QUICK_TABLE_INCOMES_MAN,
+  TAKEHOME_RULES,
+  taxRules,
+  buildIncomePageData,
+  formatMan,
+  formatYen,
+} from '../../../lib/calc-takehome';
+
+export function getStaticPaths() {
+  return QUICK_TABLE_INCOMES_MAN.map((man) => ({
+    params: { amount: String(man) },
+    props: { incomeMan: man },
+  }));
+}
+
+interface Props {
+  incomeMan: number;
+}
+
+const { incomeMan } = Astro.props;
+const data = buildIncomePageData(incomeMan);
+const {
+  amountLabel,
+  prevIncomeMan,
+  nextIncomeMan,
+  base,
+  familyComparison,
+  ageComparison,
+  idecoComparisonRows,
+  bandAnalysis,
+  faqs,
+} = data;
+
+const basicItMan = Math.round(base.basicDeductionItYen / 10000);
+const basicRtMan = Math.round(base.basicDeductionRtYen / 10000);
+const title = `年収${amountLabel}万円の手取り・社会保険・ふるさと納税上限【令和8年12月改正対応】｜${SITE_CONFIG.name}`;
+const description = `年収${amountLabel}万円（独身・40歳未満・令和8年12月改正基準）の年間手取りは約${formatYen(base.takeHomeAnnualYen)}（月換算 約${formatYen(base.takeHomeMonthlyYen)}・手取り率${base.takeHomeRatePct.toFixed(1)}%）。ふるさと納税上限目安${formatYen(base.furusatoLimitYen)}、所得税基礎控除${basicItMan}万円。家族構成別・40歳介護保険・iDeCo併用比較と自動試算フォームを掲載。`;
+
+const canonicalPath = `/tools/takehome-tax/income-${incomeMan}/`;
+const canonicalUrl = `${SITE_CONFIG.url}${canonicalPath}`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: '手取り・節税', item: `${SITE_CONFIG.url}/tools/takehome-tax/` },
+      { '@type': 'ListItem', position: 3, name: `年収${amountLabel}万円`, item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const prevLabel = prevIncomeMan !== null ? prevIncomeMan.toLocaleString('ja-JP') : null;
+const nextLabel = nextIncomeMan !== null ? nextIncomeMan.toLocaleString('ja-JP') : null;
+---
+
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/tools/takehome-tax/">手取り・節税</a><span>/</span>
+    <span>年収{amountLabel}万円</span>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-kicker">{TAKEHOME_RULES.label}・{bandAnalysis.zoneLabel}</span>
+    <h1>年収{amountLabel}万円の手取り・社会保険・<br />ふるさと納税上限シミュレーション</h1>
+    <p>
+      令和8年（2026年）12月1日施行の最新税制改正を反映し、年収{amountLabel}万円の年間手取り・月換算・社会保険料・
+      ふるさと納税上限・iDeCo併用時の節税効果をまとめました。下部のフォームで家族構成や控除条件も自由に調整できます。
+    </p>
+  </section>
+
+  <!-- 1. 結論サマリー（静的HTML） -->
+  <section class="card" id="inc-summary" aria-label={`年収${amountLabel}万円の結論サマリー`}>
+    <h2 class="card-title">
+      <span>結論：年収{amountLabel}万円の年間手取り・上限目安（独身・40歳未満・iDeCo 0円）</span>
+      <span class="badge badge-tag">基礎控除：所得税 {basicItMan}万 ／ 住民税 {basicRtMan}万</span>
+    </h2>
+
+    <div class="th-pillars-grid">
+      <article class="th-pillar is-takehome">
+        <div class="th-pillar-label">年間手取り額</div>
+        <div class="th-pillar-val tabular">{formatYen(base.takeHomeAnnualYen)}</div>
+        <div class="th-pillar-sub tabular">月換算 {formatYen(base.takeHomeMonthlyYen)}（手取り率 {base.takeHomeRatePct.toFixed(1)}%）</div>
+        <div class="th-pillar-meta">賞与0ヶ月（年俸12分割）・協会けんぽ東京都目安</div>
+      </article>
+
+      <article class="th-pillar is-furusato">
+        <div class="th-pillar-label">ふるさと納税 上限目安</div>
+        <div class="th-pillar-val tabular">{formatYen(base.furusatoLimitYen)}</div>
+        <div class="th-pillar-sub">自己負担2,000円（1,000円未満切捨て）</div>
+        <div class="th-pillar-meta tabular">返礼品3割相当の目安：{formatYen(Math.round(base.furusatoLimitYen * 0.3))}</div>
+      </article>
+
+      <article class="th-pillar is-ideco">
+        <div class="th-pillar-label">控除合計（税＋社会保険料）</div>
+        <div class="th-pillar-val tabular">{formatYen(base.totalDeductionYen)}</div>
+        <div class="th-pillar-sub tabular">額面比 {(100 - base.takeHomeRatePct).toFixed(1)}%（月換算 {formatYen(Math.round(base.totalDeductionYen / 12))}）</div>
+        <div class="th-pillar-meta tabular">税合計 {formatYen(base.totalTaxYen)} ＋ 社保 {formatYen(base.socialInsurance.totalYen)}</div>
+      </article>
+    </div>
+
+    <div class="grid-4" style="margin-top:12px;">
+      <div class="kpi">
+        <div class="kpi-label">所得税（年額）</div>
+        <div class="kpi-value tabular" style="font-size:1.15rem;">{formatYen(base.incomeTaxYen)}</div>
+        <div class="kpi-sub tabular">月換算 {formatYen(Math.round(base.incomeTaxYen / 12))}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">住民税（年額）</div>
+        <div class="kpi-value tabular" style="font-size:1.15rem;">{formatYen(base.residentTaxYen)}</div>
+        <div class="kpi-sub tabular">月換算 {formatYen(Math.round(base.residentTaxYen / 12))}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">社会保険料（年額）</div>
+        <div class="kpi-value tabular" style="font-size:1.15rem;">{formatYen(base.socialInsurance.totalYen)}</div>
+        <div class="kpi-sub tabular">月換算 {formatYen(Math.round(base.socialInsurance.totalYen / 12))}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">基礎控除（令和8年改正）</div>
+        <div class="kpi-value tabular" style="font-size:1.15rem;">所得税 {basicItMan}万円</div>
+        <div class="kpi-sub tabular">住民税 {basicRtMan}万円（分離計算）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 年収固有の比較テーブル（3パターン静的出力） -->
+  <section class="card section-gap" id="inc-compare-family">
+    <h2 class="card-title">
+      <span>年収{amountLabel}万円・家族構成別の手取り＆ふるさと納税上限比較</span>
+      <span class="badge badge-tag">40歳未満・iDeCo 0円基準</span>
+    </h2>
+    <p style="margin:0 0 10px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+      配偶者控除（合計所得900万円超で逓減・1,000万円超で対象外）および一般扶養・所得金額調整控除（850万円超＋23歳未満扶養あり）を反映した比較です。
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:170px;">家族構成</th>
+            <th class="num">年間手取り</th>
+            <th class="num">月換算</th>
+            <th class="num">手取り率</th>
+            <th class="num">独身比の差額</th>
+            <th class="num">所得税＋住民税</th>
+            <th class="num">ふるさと納税上限</th>
+          </tr>
+        </thead>
+        <tbody>
+          {familyComparison.map((row) => (
+            <tr class={row.id === 'single' ? 'is-current-tier' : ''}>
+              <td><strong>{row.label}</strong></td>
+              <td class="num"><strong>{formatYen(row.takeHomeAnnualYen)}</strong></td>
+              <td class="num">{formatYen(row.takeHomeMonthlyYen)}</td>
+              <td class="num">{row.takeHomeRatePct.toFixed(1)}%</td>
+              <td class="num">{row.diffFromSingleYen === 0 ? '基準' : `+${formatYen(row.diffFromSingleYen)}`}</td>
+              <td class="num">{formatYen(row.totalTaxYen)}</td>
+              <td class="num"><strong>{formatYen(row.furusatoLimitYen)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-2 section-gap" id="inc-compare-age-ideco">
+    <article class="card">
+      <h2 class="card-title">
+        <span>40歳未満 vs 40〜64歳（介護保険あり）</span>
+        <span class="badge badge-tag">独身・iDeCo 0円</span>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>年齢区分</th>
+              <th class="num">介護保険料</th>
+              <th class="num">年間手取り</th>
+              <th class="num">ふるさと納税上限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{ageComparison.under40.label}</td>
+              <td class="num">{formatYen(ageComparison.under40.nursingYen)}</td>
+              <td class="num"><strong>{formatYen(ageComparison.under40.takeHomeAnnualYen)}</strong></td>
+              <td class="num">{formatYen(ageComparison.under40.furusatoLimitYen)}</td>
+            </tr>
+            <tr>
+              <td>{ageComparison.age40To64.label}</td>
+              <td class="num">{formatYen(ageComparison.age40To64.nursingYen)}</td>
+              <td class="num"><strong>{formatYen(ageComparison.age40To64.takeHomeAnnualYen)}</strong></td>
+              <td class="num">{formatYen(ageComparison.age40To64.furusatoLimitYen)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.8rem;color:var(--rdl-ink-muted);line-height:1.55;">
+        満40〜64歳は介護保険料が年 <strong class="tabular">{formatYen(ageComparison.nursingDiffAnnualYen)}</strong> 加算されますが、
+        社会保険料控除の増加で税額がわずかに下がるため、年間手取り差は
+        <strong class="tabular">{formatYen(Math.abs(ageComparison.takeHomeDiffAnnualYen))}減（月約{formatYen(Math.abs(ageComparison.takeHomeDiffMonthlyYen))}減）</strong>
+        が目安です。
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">
+        <span>iDeCo 0円 vs 月23,000円併用</span>
+        <span class="badge badge-live">同時最適化目安</span>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>条件</th>
+              <th class="num">税合計</th>
+              <th class="num">ふるさと納税上限</th>
+              <th class="num">年間節税額</th>
+            </tr>
+          </thead>
+          <tbody>
+            {idecoComparisonRows.rows.map((row) => (
+              <tr class={row.idecoMonthlyYen > 0 ? 'is-current-tier' : ''}>
+                <td>{row.label}</td>
+                <td class="num">{formatYen(row.totalTaxYen)}</td>
+                <td class="num">{formatYen(row.furusatoLimitYen)}</td>
+                <td class="num"><strong>{row.taxSavingAnnualYen > 0 ? `+${formatYen(row.taxSavingAnnualYen)}` : '基準'}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.8rem;color:var(--rdl-ink-muted);line-height:1.55;">
+        年間節税 <strong class="tabular">+{formatYen(idecoComparisonRows.totalTaxSavingYen)}</strong>
+        （所得税 {formatYen(idecoComparisonRows.incomeTaxSavingYen)} ＋ 住民税 {formatYen(idecoComparisonRows.residentTaxSavingYen)}）に対し、
+        ふるさと納税返礼品3割相当の影響は <strong class="tabular">-{formatYen(idecoComparisonRows.furusatoGiftImpactYen)}</strong>。
+        差し引き年間純効果目安は <strong class="tabular" style="color:var(--rdl-secondary);">+{formatYen(idecoComparisonRows.netCombinedBenefitYen)}</strong> です。
+      </p>
+    </article>
+  </section>
+
+  <!-- 3. 年収帯ならではの税制・家計ポイント解説 -->
+  <section class="card section-gap" id="inc-band-points">
+    <h2 class="card-title">
+      <span>{bandAnalysis.heading}</span>
+      <span class="badge badge-tag">{bandAnalysis.zoneLabel}</span>
+    </h2>
+    <div class="grid-2">
+      {bandAnalysis.points.map((pt) => (
+        <div class={`income-point-card ${pt.accent === 'secondary' ? 'is-secondary' : 'is-primary'}`}>
+          <h3 class="income-point-title">{pt.title}</h3>
+          <p class="income-point-detail">{pt.detail}</p>
+        </div>
+      ))}
+    </div>
+    <p style="margin:12px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+      公式出典：
+      <a href={taxRules.source_urls.nta_basic_deduction} target="_blank" rel="noopener noreferrer">国税庁 No.1199（基礎控除）</a> ／
+      <a href={taxRules.source_urls.nta_salary_deduction} target="_blank" rel="noopener noreferrer">No.1410（給与所得控除）</a> ／
+      <a href={taxRules.source_urls.nta_income_tax} target="_blank" rel="noopener noreferrer">No.2260（所得税率）</a> ／
+      <a href={taxRules.source_urls.kyoukaikenpo_rates} target="_blank" rel="noopener noreferrer">協会けんぽ（保険料率）</a>
+    </p>
+  </section>
+
+  <!-- 4. 初期値プリセット済みインタラクティブ試算 -->
+  <div class="section-gap" id="inc-widget-wrap">
+    <TakehomeTaxWidget initialIncome={incomeMan} showCrossLinks={false} />
+  </div>
+
+  <!-- 5. 前後年収リンク ＋ 全13年収チップ一覧 -->
+  <section class="card section-gap" id="inc-internal-nav" aria-label="他の年収ページへ移動">
+    <h2 class="card-title">
+      <span>他の年収ページと比較する（300万〜1,500万円）</span>
+      <a href="/tools/takehome-tax/" style="font-size:0.82rem;font-weight:700;">手取り・節税トップへ →</a>
+    </h2>
+
+    <div class="income-prev-next">
+      {prevIncomeMan !== null && prevLabel !== null ? (
+        <a href={`/tools/takehome-tax/income-${prevIncomeMan}/`} class="income-nav-btn">
+          ← 年収{prevLabel}万円を見る
+        </a>
+      ) : (
+        <a href="/tools/takehome-tax/" class="income-nav-btn is-parent">
+          ← 手取り・節税トップへ戻る
+        </a>
+      )}
+      {nextIncomeMan !== null && nextLabel !== null ? (
+        <a href={`/tools/takehome-tax/income-${nextIncomeMan}/`} class="income-nav-btn is-next">
+          年収{nextLabel}万円を見る →
+        </a>
+      ) : (
+        <a href="/tools/takehome-tax/" class="income-nav-btn is-parent is-next">
+          手取り・節税トップへ戻る →
+        </a>
+      )}
+    </div>
+
+    <div class="income-chip-list" role="navigation" aria-label="年収別ページ一覧">
+      {QUICK_TABLE_INCOMES_MAN.map((man) => {
+        const label = man.toLocaleString('ja-JP');
+        const isCurrent = man === incomeMan;
+        return (
+          <a
+            href={`/tools/takehome-tax/income-${man}/`}
+            class={`income-chip-link tabular ${isCurrent ? 'active' : ''}`}
+            aria-current={isCurrent ? 'page' : undefined}
+          >
+            {label}万円
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 6. 関連ツール導線（3列等高カード） -->
+  <section class="grid-3 section-gap" id="inc-cross-links">
+    <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+      <span class="badge badge-live">NISA・iDeCo試算</span>
+      <h3 style="margin:8px 0 6px;font-size:1.0rem;">浮いた手取り・節税額を運用すると将来いくらになる？</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        年収{amountLabel}万円を引き継いで、長期複利・再投資効果・出口税制まで一気通貫で試算できます。
+      </p>
+      <a href={`/tools/nisa-ideco-exit/?income=${incomeMan}&ideco=0`} class="cta-btn" style="background:var(--rdl-secondary);">
+        NISA・iDeCo試算へ →
+      </a>
+    </article>
+
+    <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+      <span class="badge badge-live">人生マネー総合診断</span>
+      <h3 style="margin:8px 0 6px;font-size:1.0rem;">住居・資産運用・老後まで一生の収支をまとめて確認</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        手取り・住宅ローン・NISA・年金を1つのキャッシュフローへ統合し、100歳までの純資産推移を可視化します。
+      </p>
+      <a href="/tools/life-plan/" class="cta-btn" style="background:var(--rdl-secondary);">
+        人生マネー総合診断へ →
+      </a>
+    </article>
+
+    <article class="card" style="border-top:4px solid var(--rdl-primary);">
+      <span class="badge badge-tag">自治体・生活費比較</span>
+      <h3 style="margin:8px 0 6px;font-size:1.0rem;">年収{amountLabel}万円の手取りは住む街でどれくらい差が出る？</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        税・社保を引いたあとの「住居費・物価」まで差し引いた実質可処分余力を、全国主要100自治体で比較できます。
+      </p>
+      <a href="/" class="cta-btn">
+        100自治体比較へ →
+      </a>
+    </article>
+  </section>
+
+  <!-- 7. 外部サービス導線（A8 auひかり等） -->
+  <ContextualCta
+    categories={['fp_consultation', 'securities_account', 'internet']}
+    heading={`年収${amountLabel}万円の手取り最適化・固定費見直しに役立つ外部サービス`}
+  />
+
+  <!-- 8. よくある質問（FAQ） -->
+  <section class="card section-gap" id="inc-faq">
+    <h2 class="card-title">年収{amountLabel}万円に関するよくある質問（FAQ）</h2>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    <strong>重要免責事項：</strong>
+    本ページの数値は令和8年（2026年）12月1日施行の税制改正および標準的な社会保険料率（協会けんぽ東京都目安）に基づく概算試算であり、
+    個別の税務相談や確定申告額・手取り額の保証を行うものではありません。
+    都道府県・健康保険組合ごとの料率差、標準報酬月額の等級丸め、賞与比率、各種控除の有無等により実際の金額は異なります。
+    最終的な税務・控除の判断は勤務先・所轄税務署・自治体・税理士等の専門家へご確認ください。
+  </div>
+</BaseLayout>
