@@ -1,6 +1,6 @@
 {
-  "as_of_date": "2026-12-22",
-  "updated_at": "2026-12-23T22:27:34Z",
+  "as_of_date": "2026-12-23",
+  "updated_at": "2026-12-24T22:26:54Z",
   "source": "FRED（米セントルイス連銀）",
   "vix_status": "normal",
   "vix_status_label": "平常水準",
@@ -9,9 +9,9 @@
     "vix": {
       "label": "VIX指数（恐怖指数）",
       "unit": "",
-      "value": 17.35,
-      "delta": 0.35,
-      "date": "2026-12-22",
+      "value": 15.68,
+      "delta": -1.67,
+      "date": "2026-12-23",
       "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
     },
     "us10y": {
