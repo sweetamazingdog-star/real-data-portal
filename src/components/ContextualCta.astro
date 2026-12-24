@@ -16,21 +16,23 @@ const offers = getActiveOffers(categories).slice(0, 2);
       <strong style="font-size:0.9rem;">{heading}</strong>
       <span class="badge badge-pr">PR</span>
     </div>
-    <div class={offers.length > 1 ? 'grid-2' : ''}>
+    <div class={offers.length > 1 ? 'grid-2 cta-offers-grid' : 'cta-offers-single'}>
       {offers.map((offer) => (
-        <div>
+        <div class="cta-offer-item">
           <div style="font-size:0.74rem;color:var(--rdl-ink-subtle);font-weight:700;">{offer.label}</div>
           <div style="font-weight:700;font-size:0.95rem;margin-top:2px;">{offer.title}</div>
-          <p style="margin:4px 0 0;font-size:0.82rem;color:var(--rdl-ink-muted);">{offer.description}</p>
-          <a
-            href={offer.url}
-            target="_blank"
-            rel="nofollow sponsored noopener"
-            class="cta-btn"
-          >{offer.exactAnchorText ? offer.ctaText : `${offer.ctaText} →`}</a>
-          {offer.pixelUrl && (
-            <img border="0" width="1" height="1" src={offer.pixelUrl} alt="" loading="lazy" />
-          )}
+          <p style="margin:4px 0 0;font-size:0.82rem;color:var(--rdl-ink-muted);line-height:1.55;">{offer.description}</p>
+          <div class="cta-action-row">
+            <a
+              href={offer.url}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              class="cta-btn"
+            >{offer.exactAnchorText ? offer.ctaText : `${offer.ctaText} →`}</a>
+            {offer.pixelUrl && (
+              <img border="0" width="1" height="1" src={offer.pixelUrl} alt="" loading="lazy" />
+            )}
+          </div>
         </div>
       ))}
     </div>

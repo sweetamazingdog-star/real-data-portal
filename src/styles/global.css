@@ -563,7 +563,31 @@ tr:hover td {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.cta-offers-grid > .cta-offer-item,
+.cta-offers-single > .cta-offer-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--rdl-border);
+  border-radius: var(--rdl-radius-sm);
+  background: #ffffff;
+}
+
+.cta-action-row {
+  margin-top: auto;
+  padding-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+}
+
+.cta-action-row .cta-btn {
+  margin-top: 0;
 }
 
 .cta-btn {
