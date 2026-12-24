@@ -6,6 +6,8 @@ import {
   parseSafeListParam,
   parseSafeJsonParam,
   parseLifePlanShareParams,
+  safeJsonForScript,
+  sanitizeLifePlanStoredData,
 } from '../src/lib/url-params-core.mjs';
 
 const ALLOWED_LP = {
@@ -113,4 +115,63 @@ test('parseLifePlanShareParams handles valid links, clamps extremes, and ignores
   assert.equal(valid.values.st, 'crash25');
   assert.equal(valid.values.et, 'private_hs');
   assert.deepEqual(valid.values.wi, ['boostIdeco', 'delayPension70']);
+});
+
+test('safeJsonForScript escapes script-breaking characters while preserving JSON round-trip', () => {
+  const payload = { msg: '</script><!-- test\u2028line\u2029sep', n: 42 };
+  const escaped = safeJsonForScript(payload);
+  assert.equal(escaped.includes('<'), false);
+  assert.equal(escaped.includes('\u2028'), false);
+  assert.equal(escaped.includes('\u2029'), false);
+  assert.deepEqual(JSON.parse(escaped), payload);
+});
+
+test('sanitizeLifePlanStoredData enforces upper/lower bounds and enum whitelists', () => {
+  const dirty = {
+    currentAge: 10,
+    annualIncomeMan: 9999999,
+    mortgagePrincipalMan: -500,
+    mortgageYears: 99,
+    mortgageRatePct: 25.555,
+    nisaMonthlyYen: 900000,
+    idecoMonthlyYen: -100,
+    currentAssetsMan: 99999999,
+    activeReturnPct: 50,
+    retirementReturnPct: -5,
+    retirementLivingMonthlyMan: 999,
+    pensionMonthly65Man: 500,
+    familyPreset: '"><script>alert(1)</script>',
+    housingMode: 'invalid',
+    mortgageCategory: 'broken',
+    inflationPct: 99,
+  };
+  const clean = sanitizeLifePlanStoredData(dirty, {
+    families: ALLOWED_LP.families,
+    loanCategories: ALLOWED_LP.loanCategories,
+  });
+  assert.equal(clean.currentAge, 20);
+  assert.equal(clean.annualIncomeMan, 3000);
+  assert.equal(clean.mortgagePrincipalMan, 0);
+  assert.equal(clean.mortgageYears, 50);
+  assert.equal(clean.mortgageRatePct, 10);
+  assert.equal(clean.nisaMonthlyYen, 300000);
+  assert.equal(clean.idecoMonthlyYen, 0);
+  assert.equal(clean.currentAssetsMan, 50000);
+  assert.equal(clean.activeReturnPct, 12);
+  assert.equal(clean.retirementReturnPct, 0);
+  assert.equal(clean.retirementLivingMonthlyMan, 200);
+  assert.equal(clean.pensionMonthly65Man, 100);
+  assert.equal('familyPreset' in clean, false);
+  assert.equal('housingMode' in clean, false);
+  assert.equal('mortgageCategory' in clean, false);
+  assert.equal('inflationPct' in clean, false);
+
+  const ok = sanitizeLifePlanStoredData(
+    { familyPreset: 'single', housingMode: 'mortgage', mortgageCategory: 'new_zeh', inflationPct: 2 },
+    { families: ALLOWED_LP.families, loanCategories: ALLOWED_LP.loanCategories }
+  );
+  assert.equal(ok.familyPreset, 'single');
+  assert.equal(ok.housingMode, 'mortgage');
+  assert.equal(ok.mortgageCategory, 'new_zeh');
+  assert.equal(ok.inflationPct, '2');
 });

@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: daily-market-indicators-${{ github.ref }}
@@ -44,6 +45,81 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Check FRED freshness and failure status
+        id: market_health
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          p = Path("data/market_indicators/latest.json")
+          alert = False
+          reasons = []
+          if not p.exists():
+              alert = True
+              reasons.append("data/market_indicators/latest.json が存在しません")
+          else:
+              data = json.loads(p.read_text(encoding="utf-8"))
+              mode = data.get("fetch_mode", "")
+              as_of = str(data.get("as_of_date", ""))
+              if mode == "fallback":
+                  alert = True
+                  reasons.append("全4指標のFRED取得に失敗しました（fetch_mode=fallback）")
+              try:
+                  dt = datetime.strptime(as_of, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                  age_days = (datetime.now(timezone.utc) - dt).days
+                  if age_days > 14:
+                      alert = True
+                      reasons.append(f"指標の最終観測日 {as_of} から {age_days} 日経過しています（14日超停滞）")
+              except ValueError:
+                  alert = True
+                  reasons.append(f"as_of_date の形式が不正です: {as_of}")
+          out_path = os.environ["GITHUB_OUTPUT"]
+          with open(out_path, "a", encoding="utf-8") as fh:
+              fh.write(f"alert={'true' if alert else 'false'}\n")
+              fh.write(f"reason={'; '.join(reasons)}\n")
+          print(f"[market_health] alert={alert} reasons={reasons}")
+          PY
+
+      - name: Notify via GitHub Issue on FRED failure or staleness (deduplicated)
+        if: steps.market_health.outputs.alert == 'true'
+        uses: actions/github-script@v7
+        env:
+          ALERT_REASON: ${{ steps.market_health.outputs.reason }}
+        with:
+          script: |
+            const title = '[自動監視] 日次FRED市場指標の取得失敗または更新停滞を検知しました';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              '日次FRED市場指標の更新チェックで異常を検知しました。FRED CSVエンドポイントや `scripts/update_market_indicators.py` の状態を確認してください。',
+              `- 検知理由: ${process.env.ALERT_REASON || '不明'}`,
+              `- 実行ログ: ${runUrl}`,
+            ].join('\n');
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.data.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['market-alert'],
+              });
+            }
 
       - name: Install, test, and build static site
         if: steps.fetch_market.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'

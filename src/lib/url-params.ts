@@ -4,6 +4,8 @@ import {
   parseSafeListParam,
   parseSafeJsonParam,
   parseLifePlanShareParams,
+  safeJsonForScript,
+  sanitizeLifePlanStoredData,
 } from './url-params-core.mjs';
 
 export interface SafeNumberParamOptions {
@@ -25,4 +27,6 @@ export {
   parseSafeListParam,
   parseSafeJsonParam,
   parseLifePlanShareParams,
+  safeJsonForScript,
+  sanitizeLifePlanStoredData,
 };

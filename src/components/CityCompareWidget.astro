@@ -2,6 +2,7 @@
 import { ALL_CITIES, DATASET_META } from '../lib/dataset';
 import { SITE_CONFIG } from '../config/site';
 import { marketAssumptions } from '../lib/calc-disposable';
+import { safeJsonForScript } from '../lib/url-params';
 import {
   DEFAULT_ANNUAL_INCOME_MAN,
   DEFAULT_COMPARE_A,
@@ -166,7 +167,7 @@ const basePopYear = DATASET_META.population_years[0];
   </div>
 </section>
 
-<script id="compare-payload" type="application/json" set:html={JSON.stringify({ cities: ALL_CITIES, popYears: DATASET_META.population_years, priceYears: DATASET_META.price_years })} />
+<script id="compare-payload" type="application/json" set:html={safeJsonForScript({ cities: ALL_CITIES, popYears: DATASET_META.population_years, priceYears: DATASET_META.price_years })} />
 
 <script>
   import Chart from 'chart.js/auto';

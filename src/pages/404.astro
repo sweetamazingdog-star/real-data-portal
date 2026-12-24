@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const title = `ページが見つかりません（404）｜${SITE_CONFIG.name}`;
+const description = 'お探しのページは移動または削除された可能性があります。実態データ診断ラボの主要無料シミュレーターから再度お探しください。';
+
+const links = [
+  {
+    badge: '人生マネー総合診断',
+    badgeClass: 'badge badge-live',
+    accent: 'var(--rdl-secondary)',
+    title: '人生マネー総合診断',
+    desc: '手取り・住まい・住宅ローン・NISA・老後を1画面に統合し、100歳までの純資産推移を診断します。',
+    href: '/tools/life-plan/',
+    cta: '人生マネー総合診断へ →',
+    btnBg: 'var(--rdl-secondary)',
+  },
+  {
+    badge: '手取り・ふるさと納税',
+    badgeClass: 'badge badge-tag',
+    accent: 'var(--rdl-primary)',
+    title: '手取り・社会保険・ふるさと納税上限',
+    desc: '令和8年12月施行の最新税制改正を反映し、額面年収から手取り・上限額・iDeCo節税を一発試算します。',
+    href: '/tools/takehome-tax/',
+    cta: '手取り・税金試算へ →',
+    btnBg: 'var(--rdl-primary)',
+  },
+  {
+    badge: 'NISA・iDeCo試算',
+    badgeClass: 'badge badge-live',
+    accent: 'var(--rdl-secondary)',
+    title: 'NISA・iDeCo 積立〜出口税制試算',
+    desc: '目論見書PDFの信託報酬チェックから、積立・リバランス・10年ルール対応の出口税制まで確認できます。',
+    href: '/tools/nisa-ideco-exit/',
+    cta: 'NISA・iDeCo試算へ →',
+    btnBg: 'var(--rdl-secondary)',
+  },
+  {
+    badge: '住宅ローン比較',
+    badgeClass: 'badge badge-tag',
+    accent: 'var(--rdl-primary)',
+    title: '住宅ローン比較（変動 vs 固定）',
+    desc: '金利上昇ストレス・5年後損益分岐金利・繰上返済 vs 新NISA運用・令和8年減税をまとめて比較できます。',
+    href: '/tools/mortgage-compare/',
+    cta: '住宅ローン比較へ →',
+    btnBg: 'var(--rdl-primary)',
+  },
+  {
+    badge: '老後資金・年金試算',
+    badgeClass: 'badge badge-live',
+    accent: 'var(--rdl-secondary)',
+    title: '老後資金・年金手取り・取り崩し',
+    desc: '税・社会保険料を引いた年金手取りや資産寿命、4%定率ルール、繰下げ損益分岐年齢を試算できます。',
+    href: '/tools/retirement-drawdown/',
+    cta: '老後・年金試算へ →',
+    btnBg: 'var(--rdl-secondary)',
+  },
+  {
+    badge: '自治体・生活費比較',
+    badgeClass: 'badge badge-tag',
+    accent: 'var(--rdl-primary)',
+    title: '2自治体比較 ＆ 主要100自治体診断',
+    desc: '税・住居費・物価を差し引いた実質可処分余力と人口動態・空き家リスクを全国主要100自治体で比較できます。',
+    href: '/',
+    cta: '100自治体比較へ →',
+    btnBg: 'var(--rdl-primary)',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/404.html" noindex={true}>
+  <section class="hero" style="padding-bottom:12px;">
+    <span class="hero-kicker" style="background:#eff6ff;color:#1d4ed8;">HTTP 404 Not Found</span>
+    <h1>お探しのページが見つかりませんでした</h1>
+    <p>
+      URLが変更されたか、削除された可能性があります。下記の主要シミュレーターまたはトップページからご利用ください。
+    </p>
+  </section>
+
+  <section class="grid-3 section-gap" aria-label="主要シミュレーター一覧">
+    {links.map((item) => (
+      <article class="card" style={`border-top:4px solid ${item.accent};`}>
+        <span class={item.badgeClass}>{item.badge}</span>
+        <h2 style="margin:8px 0 6px;font-size:1.02rem;">{item.title}</h2>
+        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);line-height:1.55;">{item.desc}</p>
+        <a href={item.href} class="cta-btn" style={`background:${item.btnBg};`}>{item.cta}</a>
+      </article>
+    ))}
+  </section>
+</BaseLayout>

@@ -14,9 +14,16 @@ AFF_PATH = ROOT / "src" / "config" / "affiliates.ts"
 
 def extract_active_urls(ts_text: str) -> list[tuple[str, str]]:
     active: list[tuple[str, str]] = []
-    # Match object blocks like sell_appraisal: { ... }
-    pattern = re.compile(r"([a-z_]+)\s*:\s*\{([^{}]*)\}", re.DOTALL)
-    for m in pattern.finditer(ts_text):
+    # Restrict parsing strictly to the AFFILIATE_OFFERS object literal
+    start_m = re.search(r"export\s+const\s+AFFILIATE_OFFERS\b[^=]*=\s*\{", ts_text)
+    if not start_m:
+        return active
+    end_m = re.search(r"export\s+function\s+getActiveOffers\b", ts_text[start_m.end():])
+    section = ts_text[start_m.end(): start_m.end() + end_m.start()] if end_m else ts_text[start_m.end():]
+
+    # Match top-level offer blocks like sell_appraisal: { ... }
+    pattern = re.compile(r"^\s*([a-z_]+)\s*:\s*\{([^{}]*)\}", re.DOTALL | re.MULTILINE)
+    for m in pattern.finditer(section):
         key = m.group(1)
         block = m.group(2)
         if not re.search(r"\benabled\s*:\s*true\b", block):

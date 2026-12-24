@@ -189,3 +189,78 @@ export function parseLifePlanShareParams(search, allowed) {
 
   return { values, appliedCount };
 }
+
+/**
+ * <script> 内へ安全に JSON を埋め込むためのエスケープ（</script> / <!-- / U+2028 / U+2029 対策）
+ * @param {unknown} data
+ * @returns {string}
+ */
+export function safeJsonForScript(data) {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+const LIFEPLAN_STORED_NUM_SPECS = {
+  currentAge: { min: 20, max: 64, integer: true },
+  annualIncomeMan: { min: 0, max: 3000, integer: true },
+  mortgagePrincipalMan: { min: 0, max: 20000, integer: true },
+  mortgageYears: { min: 1, max: 50, integer: true },
+  mortgageRatePct: { min: 0, max: 10, decimals: 2 },
+  nisaMonthlyYen: { min: 0, max: 300000, integer: true },
+  idecoMonthlyYen: { min: 0, max: 75000, integer: true },
+  currentAssetsMan: { min: 0, max: 50000, integer: true },
+  activeReturnPct: { min: 0, max: 12 },
+  retirementReturnPct: { min: 0, max: 10 },
+  retirementLivingMonthlyMan: { min: 0, max: 200 },
+  pensionMonthly65Man: { min: 0, max: 100 },
+};
+
+/**
+ * localStorage（rdl_lifeplan_state_v1）から復元した値を厳密検証・クランプ
+ * @param {unknown} data
+ * @param {{ families: string[], loanCategories: string[] }} allowed
+ * @returns {Record<string, number | string>}
+ */
+export function sanitizeLifePlanStoredData(data, allowed) {
+  if (!data || typeof data !== 'object') return {};
+  const src = /** @type {Record<string, unknown>} */ (data);
+  /** @type {Record<string, number | string>} */
+  const clean = {};
+
+  for (const [key, spec] of Object.entries(LIFEPLAN_STORED_NUM_SPECS)) {
+    const raw = src[key];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      let clamped = Math.max(spec.min, Math.min(spec.max, raw));
+      if (spec.integer) clamped = Math.round(clamped);
+      else if (typeof spec.decimals === 'number') {
+        const f = Math.pow(10, spec.decimals);
+        clamped = Math.round(clamped * f) / f;
+      }
+      clean[key] = Object.is(clamped, -0) ? 0 : clamped;
+    }
+  }
+
+  const fam = parseSafeEnumParam(typeof src.familyPreset === 'string' ? src.familyPreset : null, allowed.families);
+  if (fam !== null) clean.familyPreset = fam;
+
+  if (src.housingMode === 'rent' || src.housingMode === 'mortgage') {
+    clean.housingMode = src.housingMode;
+  }
+
+  const lc = parseSafeEnumParam(
+    typeof src.mortgageCategory === 'string' ? src.mortgageCategory : null,
+    allowed.loanCategories
+  );
+  if (lc !== null) clean.mortgageCategory = lc;
+
+  if (typeof src.inflationPct === 'number' && Number.isFinite(src.inflationPct)) {
+    const infStr = String(Math.round(src.inflationPct));
+    if (infStr === '0' || infStr === '1' || infStr === '2') {
+      clean.inflationPct = infStr;
+    }
+  }
+
+  return clean;
+}

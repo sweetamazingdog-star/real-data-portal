@@ -4,6 +4,7 @@ import ContextualCta from '../../components/ContextualCta.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { ALL_CITIES, CITY_BY_SLUG, DATASET_META, DATASET_SUMMARY, GROUP_LABELS, riskBadgeClass } from '../../lib/dataset';
 import { calculateDisposable, formatMan, marketAssumptions, type CityData } from '../../lib/calc-disposable';
+import { safeJsonForScript } from '../../lib/url-params';
 import {
   DEFAULT_ANNUAL_INCOME_MAN,
   DEFAULT_ANNUAL_INCOME_YEN,
@@ -279,7 +280,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
     {SITE_CONFIG.disclaimer}
   </div>
 
-  <script id="single-city-payload" type="application/json" set:html={JSON.stringify({ city, popYears: DATASET_META.population_years, priceYears: DATASET_META.price_years })} />
+  <script id="single-city-payload" type="application/json" set:html={safeJsonForScript({ city, popYears: DATASET_META.population_years, priceYears: DATASET_META.price_years })} />
 
   <script>
     import Chart from 'chart.js/auto';

@@ -524,7 +524,7 @@ const crashText =
     TOOL_SOURCE_LABELS,
     type ToolSourceId,
   } from '../lib/lifeplan-storage';
-  import { parseLifePlanShareParams } from '../lib/url-params';
+  import { parseLifePlanShareParams, sanitizeLifePlanStoredData } from '../lib/url-params';
 
   const root = document.getElementById('lp-simulator');
   if (root) {
@@ -579,23 +579,25 @@ const crashText =
         renderSyncChips(null);
         return;
       }
-      const d = stored.data;
-      if (typeof d.currentAge === 'number') $in('lp-age').value = String(Math.max(20, Math.min(64, Math.round(d.currentAge))));
+      const families = Array.from($sel('lp-family').options).map((o) => o.value);
+      const loanCategories = Array.from($sel('lp-loan-cat').options).map((o) => o.value);
+      const d = sanitizeLifePlanStoredData(stored.data, { families, loanCategories });
+      if (typeof d.currentAge === 'number') $in('lp-age').value = String(d.currentAge);
       if (typeof d.familyPreset === 'string') $sel('lp-family').value = d.familyPreset;
-      if (typeof d.annualIncomeMan === 'number') $in('lp-income-man').value = String(Math.max(0, Math.round(d.annualIncomeMan)));
+      if (typeof d.annualIncomeMan === 'number') $in('lp-income-man').value = String(d.annualIncomeMan);
       if (d.housingMode === 'mortgage' || d.housingMode === 'rent') housingMode = d.housingMode;
-      if (typeof d.mortgagePrincipalMan === 'number') $in('lp-loan-man').value = String(Math.max(0, Math.round(d.mortgagePrincipalMan)));
-      if (typeof d.mortgageYears === 'number') $in('lp-loan-years').value = String(Math.max(1, Math.min(50, Math.round(d.mortgageYears))));
+      if (typeof d.mortgagePrincipalMan === 'number') $in('lp-loan-man').value = String(d.mortgagePrincipalMan);
+      if (typeof d.mortgageYears === 'number') $in('lp-loan-years').value = String(d.mortgageYears);
       if (typeof d.mortgageRatePct === 'number') $in('lp-loan-rate').value = d.mortgageRatePct.toFixed(2);
       if (typeof d.mortgageCategory === 'string') $sel('lp-loan-cat').value = d.mortgageCategory;
-      if (typeof d.nisaMonthlyYen === 'number') $in('lp-nisa-mo-yen').value = String(Math.max(0, Math.round(d.nisaMonthlyYen)));
-      if (typeof d.idecoMonthlyYen === 'number') $in('lp-ideco-mo-yen').value = String(Math.max(0, Math.round(d.idecoMonthlyYen)));
-      if (typeof d.currentAssetsMan === 'number') $in('lp-assets-man').value = String(Math.max(0, Math.round(d.currentAssetsMan)));
+      if (typeof d.nisaMonthlyYen === 'number') $in('lp-nisa-mo-yen').value = String(d.nisaMonthlyYen);
+      if (typeof d.idecoMonthlyYen === 'number') $in('lp-ideco-mo-yen').value = String(d.idecoMonthlyYen);
+      if (typeof d.currentAssetsMan === 'number') $in('lp-assets-man').value = String(d.currentAssetsMan);
       if (typeof d.activeReturnPct === 'number') $in('lp-active-ret').value = String(d.activeReturnPct);
       if (typeof d.retirementReturnPct === 'number') $in('lp-retire-ret').value = String(d.retirementReturnPct);
       if (typeof d.retirementLivingMonthlyMan === 'number') $in('lp-retire-living-man').value = String(d.retirementLivingMonthlyMan);
       if (typeof d.pensionMonthly65Man === 'number') $in('lp-pension-man').value = String(d.pensionMonthly65Man);
-      if (typeof d.inflationPct === 'number') $sel('lp-inflation-pct').value = String(d.inflationPct);
+      if (typeof d.inflationPct === 'string') $sel('lp-inflation-pct').value = d.inflationPct;
       renderSyncChips(stored.sources);
     }
 
