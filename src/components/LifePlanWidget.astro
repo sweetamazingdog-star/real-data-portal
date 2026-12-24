@@ -524,6 +524,7 @@ const crashText =
     TOOL_SOURCE_LABELS,
     type ToolSourceId,
   } from '../lib/lifeplan-storage';
+  import { parseLifePlanShareParams } from '../lib/url-params';
 
   const root = document.getElementById('lp-simulator');
   if (root) {
@@ -629,60 +630,53 @@ const crashText =
     }
 
     function applyShareParamsFromUrl(): boolean {
-      const p = new URLSearchParams(window.location.search);
-      const hasAny = ['inc', 'age', 'hm', 'lm', 'ast', 'nisa', 'ideco', 'wi', 'st'].some((k) => {
-        const raw = p.get(k);
-        return raw !== null && raw.trim() !== '';
+      const families = Array.from($sel('lp-family').options).map((o) => o.value);
+      const loanCategories = Array.from($sel('lp-loan-cat').options).map((o) => o.value);
+      const whatIfKeys = Object.keys(whatIf) as Array<keyof LifePlanWhatIfToggles>;
+
+      const { values, appliedCount } = parseLifePlanShareParams(window.location.search, {
+        families,
+        loanCategories,
+        whatIfKeys,
       });
-      if (!hasAny) return false;
+      if (appliedCount === 0) return false;
 
-      const setNum = (key: string, id: string, min: number, max: number, decimals?: number) => {
-        const raw = p.get(key);
-        if (raw === null || raw.trim() === '') return;
-        const v = Number(raw);
-        if (!Number.isFinite(v)) return;
-        const clamped = Math.max(min, Math.min(max, v));
-        $in(id).value = decimals !== undefined ? clamped.toFixed(decimals) : String(clamped);
-      };
-
-      setNum('age', 'lp-age', 20, 64);
-      setNum('inc', 'lp-income-man', 0, 3000);
-      setNum('rent', 'lp-rent-man', 0, 100);
-      setNum('lm', 'lp-loan-man', 0, 20000);
-      setNum('ly', 'lp-loan-years', 1, 50);
-      setNum('lr', 'lp-loan-rate', 0, 10, 2);
-      setNum('nisa', 'lp-nisa-mo-yen', 0, 300000);
-      setNum('ideco', 'lp-ideco-mo-yen', 0, 75000);
-      setNum('ast', 'lp-assets-man', 0, 50000);
-      setNum('liv', 'lp-living-man', 0, 200);
-      setNum('pen', 'lp-pension-man', 0, 100);
-      setNum('rliv', 'lp-retire-living-man', 0, 200);
-      setNum('ar', 'lp-active-ret', 0, 12);
-      setNum('rr', 'lp-retire-ret', 0, 10);
-      setNum('bon', 'lp-retire-bonus-man', 0, 10000);
-      setNum('maj', 'lp-major-cost-man', 0, 3000);
-
-      const fam = p.get('fam');
-      if (fam && fam.trim() !== '') $sel('lp-family').value = fam;
-      const hm = p.get('hm');
-      if (hm === 'mortgage' || hm === 'rent') housingMode = hm;
-      const lc = p.get('lc');
-      if (lc && lc.trim() !== '') $sel('lp-loan-cat').value = lc;
-      const inf = p.get('inf');
-      if (inf === '0' || inf === '1' || inf === '2') $sel('lp-inflation-pct').value = inf;
-      const st = p.get('st');
-      if (st === 'standard' || st === 'inflation2' || st === 'crash25') stressScenario = st;
-      const ch = p.get('ch');
-      if (ch !== null && ch.trim() !== '' && Number.isFinite(Number(ch))) {
-        childrenCount = Math.round(Math.max(0, Math.min(3, Number(ch))));
+      const numFieldMap: Array<[string, string, number?]> = [
+        ['age', 'lp-age'],
+        ['inc', 'lp-income-man'],
+        ['rent', 'lp-rent-man'],
+        ['lm', 'lp-loan-man'],
+        ['ly', 'lp-loan-years'],
+        ['lr', 'lp-loan-rate', 2],
+        ['nisa', 'lp-nisa-mo-yen'],
+        ['ideco', 'lp-ideco-mo-yen'],
+        ['ast', 'lp-assets-man'],
+        ['liv', 'lp-living-man'],
+        ['pen', 'lp-pension-man'],
+        ['rliv', 'lp-retire-living-man'],
+        ['ar', 'lp-active-ret'],
+        ['rr', 'lp-retire-ret'],
+        ['bon', 'lp-retire-bonus-man'],
+        ['maj', 'lp-major-cost-man'],
+      ];
+      for (const [key, id, decimals] of numFieldMap) {
+        const val = values[key];
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          $in(id).value = decimals !== undefined ? val.toFixed(decimals) : String(val);
+        }
       }
-      const et = p.get('et');
-      if (et === 'public' || et === 'private_hs') educationTrack = et;
 
-      const wi = p.get('wi');
-      if (wi !== null && wi.trim() !== '') {
-        const list = wi.split(',').map((s) => s.trim());
-        (Object.keys(whatIf) as Array<keyof LifePlanWhatIfToggles>).forEach((k) => {
+      if (typeof values.fam === 'string') $sel('lp-family').value = values.fam;
+      if (values.hm === 'mortgage' || values.hm === 'rent') housingMode = values.hm;
+      if (typeof values.lc === 'string') $sel('lp-loan-cat').value = values.lc;
+      if (values.inf === '0' || values.inf === '1' || values.inf === '2') $sel('lp-inflation-pct').value = values.inf;
+      if (values.st === 'standard' || values.st === 'inflation2' || values.st === 'crash25') stressScenario = values.st;
+      if (typeof values.ch === 'number') childrenCount = values.ch;
+      if (values.et === 'public' || values.et === 'private_hs') educationTrack = values.et;
+
+      if (Array.isArray(values.wi)) {
+        const list = values.wi;
+        whatIfKeys.forEach((k) => {
           whatIf[k] = list.includes(k);
         });
       }

@@ -351,6 +351,7 @@ const claimLabel = (age: number) => {
     type DrawdownAccountType,
   } from '../lib/calc-retirement';
   import { saveToolSnapshot } from '../lib/lifeplan-storage';
+  import { parseSafeNumberParam } from '../lib/url-params';
 
   const root = document.getElementById('rd-simulator');
   if (root) {
@@ -631,14 +632,15 @@ const claimLabel = (age: number) => {
       });
     });
 
-    // Tool #2 からの ?assets=<万円> クエリパラメータ自動引き継ぎ
-    const params = new URLSearchParams(window.location.search);
-    const rawAssets = params.get('assets');
-    if (rawAssets !== null && rawAssets.trim() !== '') {
-      const qAssets = Number(rawAssets);
-      if (Number.isFinite(qAssets) && qAssets >= 0 && qAssets <= 50000) {
-        $in('rd-assets-man').value = String(Math.round(qAssets));
+    // ?assets=<万円> クエリパラメータを安全に検証・クランプして引き継ぎ
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qAssets = parseSafeNumberParam(params.get('assets'), { min: 0, max: 50000, integer: true });
+      if (qAssets !== null) {
+        $in('rd-assets-man').value = String(qAssets);
       }
+    } catch {
+      // 不正なクエリ文字列は無視して初期値を維持
     }
 
     update();

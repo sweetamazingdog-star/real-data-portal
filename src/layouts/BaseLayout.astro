@@ -105,7 +105,10 @@ const modeLabel =
           </p>
           <p style="margin:0 0 6px;">{SITE_CONFIG.credits.estat}</p>
           <p style="margin:0 0 6px;">{SITE_CONFIG.credits.mlit}</p>
-          <p style="margin:0;">{SITE_CONFIG.disclaimer}</p>
+          <p style="margin:0 0 6px;">{SITE_CONFIG.disclaimer}</p>
+          <p style="margin:0;font-size:0.78rem;color:var(--rdl-ink-subtle);">
+            ※試算入力値・PDFはブラウザ内完結で外部送信しません。匿名アクセス統計のみCookie不使用のCloudflare Web Analyticsを利用しています。
+          </p>
           <span class="data-mode-note">
             データ状態：{modeLabel}（ビルド時点：{DATASET_META.generated_at.slice(0, 10)}）
           </span>

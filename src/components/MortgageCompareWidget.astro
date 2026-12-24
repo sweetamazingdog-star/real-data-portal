@@ -465,6 +465,7 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     type MortgageYearlyPoint,
   } from '../lib/calc-mortgage';
   import { saveToolSnapshot } from '../lib/lifeplan-storage';
+  import { parseSafeNumberParam } from '../lib/url-params';
 
   const root = document.getElementById('mc-simulator');
   if (root) {
@@ -866,14 +867,15 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
       });
     });
 
-    // ?principal=<万円> クエリパラメータ自動引き継ぎ（null->0 防止ガード）
-    const params = new URLSearchParams(window.location.search);
-    const rawPrincipal = params.get('principal');
-    if (rawPrincipal !== null && rawPrincipal.trim() !== '') {
-      const qPrincipal = Number(rawPrincipal);
-      if (Number.isFinite(qPrincipal) && qPrincipal >= 0 && qPrincipal <= 20000) {
-        $in('mc-principal-man').value = String(Math.round(qPrincipal));
+    // ?principal=<万円> クエリパラメータを安全に検証・クランプして引き継ぎ
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qPrincipal = parseSafeNumberParam(params.get('principal'), { min: 0, max: 20000, integer: true });
+      if (qPrincipal !== null) {
+        $in('mc-principal-man').value = String(qPrincipal);
       }
+    } catch {
+      // 不正なクエリ文字列は無視して初期値を維持
     }
 
     update();
