@@ -39,9 +39,9 @@ const initQuick = buildTakehomeQuickTable({
 const donutR = 72;
 const donutCirc = 2 * Math.PI * donutR;
 const initSegments = [
-  { key: 'takehome', label: '手取り額', val: initRes.takeHomeAnnualYen, color: '#0f766e' },
-  { key: 'health', label: '健康保険', val: initRes.socialInsurance.healthYen, color: '#2563eb' },
-  { key: 'nursing', label: '介護保険', val: initRes.socialInsurance.nursingYen, color: '#3b82f6' },
+  { key: 'takehome', label: '手取り額', val: initRes.takeHomeAnnualYen, color: '#059669' },
+  { key: 'health', label: '健康保険', val: initRes.socialInsurance.healthYen, color: '#1d4ed8' },
+  { key: 'nursing', label: '介護保険', val: initRes.socialInsurance.nursingYen, color: '#06b6d4' },
   { key: 'pension', label: '厚生年金', val: initRes.socialInsurance.pensionYen, color: '#475569' },
   { key: 'emp', label: '雇用保険', val: initRes.socialInsurance.employmentYen, color: '#94a3b8' },
   { key: 'it', label: '所得税', val: initRes.incomeTaxYen, color: '#d97706' },
@@ -232,14 +232,18 @@ const familyList = Object.values(FAMILY_PRESETS);
 
     <article class="th-pillar is-ideco">
       <div class="th-pillar-label">3. iDeCo・控除の年間節税効果</div>
-      <div class="th-pillar-val tabular" id="th-kpi-ideco-saving">{formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}</div>
+      <div class="th-pillar-val tabular" id="th-kpi-ideco-saving">
+        {initRes.idecoComparison.isGuidePreview ? '0円（現在）' : formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}
+      </div>
       <div class="th-pillar-sub" id="th-kpi-ideco-sub">
         {initRes.idecoComparison.isGuidePreview
-          ? `【試算ガイド】月23,000円なら年間約${formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}節税`
+          ? `月23,000円拠出なら年間約${formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}節税（試算目安）`
           : `所得税 ${formatYen(initRes.idecoComparison.idecoIncomeTaxSavingYen)} ＋ 住民税 ${formatYen(initRes.idecoComparison.idecoResidentTaxSavingYen)} 軽減`}
       </div>
       <div class="th-pillar-meta" id="th-kpi-ideco-net">
-        ふるさと納税影響差引後の年間純効果：+{formatYen(initRes.idecoComparison.netCombinedBenefitYen)}
+        {initRes.idecoComparison.isGuidePreview
+          ? `ふるさと納税影響差引後の年間純効果目安：+${formatYen(initRes.idecoComparison.netCombinedBenefitYen)}`
+          : `ふるさと納税影響差引後の年間純効果：+${formatYen(initRes.idecoComparison.netCombinedBenefitYen)}`}
       </div>
     </article>
   </div>
@@ -402,24 +406,24 @@ const familyList = Object.values(FAMILY_PRESETS);
 <!-- 他ツールへの相互導線 -->
 <section class="grid-2 section-gap" id="th-cross-links">
   <article class="card" style="border-top:4px solid var(--rdl-secondary);">
-    <span class="badge badge-live">Tool #2 連携</span>
+    <span class="badge badge-live">NISA・iDeCo試算</span>
     <h3 style="margin:8px 0 6px;font-size:1.02rem;">浮いた手取り・節税額をNISA・iDeCoで運用すると将来いくらになる？</h3>
     <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
       現在の年収・iDeCo掛金をそのまま引き継いで、長期複利・再投資効果・出口税制まで一気通貫で試算できます。
     </p>
     <a id="th-link-tool2" href={`/tools/nisa-ideco-exit/?income=${def.annualIncomeMan}&ideco=${def.idecoMonthlyYen}`} class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">
-      NISA・iDeCoシミュレーターへ引き継ぐ →
+      NISA・iDeCo試算へ →
     </a>
   </article>
 
   <article class="card" style="border-top:4px solid var(--rdl-primary);">
-    <span class="badge badge-tag">Tool #1 連携</span>
+    <span class="badge badge-tag">自治体・生活費比較</span>
     <h3 style="margin:8px 0 6px;font-size:1.02rem;">同じ手取りでも住む街で可処分所得はこんなに違う（100自治体比較）</h3>
     <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
       税・社保を引いたあとの「住居費・物価」まで差し引いた実質可処分余力を、全国主要100自治体で比較できます。
     </p>
     <a href="/" class="cta-btn" style="margin-top:0;">
-      2自治体比較診断を開く →
+      100自治体比較へ →
     </a>
   </article>
 </section>
@@ -580,17 +584,19 @@ const familyList = Object.values(FAMILY_PRESETS);
       $('th-kpi-furusato-rate').textContent = `返礼品3割相当の目安：${formatYen(Math.round(res.furusatoLimitYen * 0.3))}`;
 
       const cmp = res.idecoComparison;
-      $('th-kpi-ideco-saving').textContent = formatYen(cmp.idecoTaxSavingAnnualYen);
+      $('th-kpi-ideco-saving').textContent = cmp.isGuidePreview ? '0円（現在）' : formatYen(cmp.idecoTaxSavingAnnualYen);
       $('th-kpi-ideco-sub').textContent = cmp.isGuidePreview
-        ? `【試算ガイド】月23,000円なら年間約${formatYen(cmp.idecoTaxSavingAnnualYen)}節税`
+        ? `月23,000円拠出なら年間約${formatYen(cmp.idecoTaxSavingAnnualYen)}節税（試算目安）`
         : `所得税 ${formatYen(cmp.idecoIncomeTaxSavingYen)} ＋ 住民税 ${formatYen(cmp.idecoResidentTaxSavingYen)} 軽減`;
-      $('th-kpi-ideco-net').textContent = `ふるさと納税影響差引後の年間純効果：${cmp.netCombinedBenefitYen >= 0 ? '+' : '-'}${formatYen(Math.abs(cmp.netCombinedBenefitYen))}`;
+      $('th-kpi-ideco-net').textContent = cmp.isGuidePreview
+        ? `ふるさと納税影響差引後の年間純効果目安：${cmp.netCombinedBenefitYen >= 0 ? '+' : '-'}${formatYen(Math.abs(cmp.netCombinedBenefitYen))}`
+        : `ふるさと納税影響差引後の年間純効果：${cmp.netCombinedBenefitYen >= 0 ? '+' : '-'}${formatYen(Math.abs(cmp.netCombinedBenefitYen))}`;
 
       // Breakdown donut & table
       const segs = [
-        { label: '手取り額', val: res.takeHomeAnnualYen, color: '#0f766e' },
-        { label: '健康保険', val: res.socialInsurance.healthYen, color: '#2563eb' },
-        { label: '介護保険', val: res.socialInsurance.nursingYen, color: '#3b82f6' },
+        { label: '手取り額', val: res.takeHomeAnnualYen, color: '#059669' },
+        { label: '健康保険', val: res.socialInsurance.healthYen, color: '#1d4ed8' },
+        { label: '介護保険', val: res.socialInsurance.nursingYen, color: '#06b6d4' },
         { label: '厚生年金', val: res.socialInsurance.pensionYen, color: '#475569' },
         { label: '雇用保険', val: res.socialInsurance.employmentYen, color: '#94a3b8' },
         { label: '所得税', val: res.incomeTaxYen, color: '#d97706' },

@@ -610,8 +610,10 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
 <!-- 目論見書PDF自動チェック（どちらのモードでも利用可能・完全ブラウザ処理） -->
 <details class="card section-gap prospectus-panel" id="ni-pdf-panel" open>
   <summary>
-    <span>目論見書PDF自動チェック（信託報酬・コスト水準を自動判定）</span>
-    <span class="badge badge-live">100%ブラウザ処理・サーバー送信ゼロ</span>
+    <span class="prospectus-summary-main">
+      <span>目論見書PDF自動チェック（信託報酬・コスト水準を自動判定）</span>
+      <span class="badge badge-live">100%ブラウザ処理・データ外部送信なし</span>
+    </span>
   </summary>
 
   <p class="pdf-beginner-guide">
@@ -810,7 +812,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       id="ni-link-tool4"
       href={`/tools/retirement-drawdown/?assets=${Math.round(initAcc.totalNominalYen / 10000)}`}
       class="cta-btn"
-      style="background:#4f46e5;margin-top:0;white-space:nowrap;"
+      style="background:var(--rdl-primary);margin-top:0;white-space:nowrap;"
     >
       老後何歳まで持つか試算する →
     </a>
@@ -1312,7 +1314,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     </div>
 
     <h3 class="card-title">
-      <span id="ni-cf-title">老後の月次キャッシュフロー推移（{initAcc.receiveAge}歳〜{def.endAge}歳・軽量SVGグラフ）</span>
+      <span id="ni-cf-title">老後の月次キャッシュフロー推移（{initAcc.receiveAge}歳〜{def.endAge}歳）</span>
       <span class="badge badge-tag" id="ni-cf-mode-badge">最適戦略ベース＋NISA取り崩し</span>
     </h3>
 
@@ -2378,7 +2380,7 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       });
 
       // キャッシュフローKPI＋SVG
-      $('ni-cf-title').textContent = `老後の月次キャッシュフロー推移（${acc.receiveAge}歳〜95歳・軽量SVGグラフ）`;
+      $('ni-cf-title').textContent = `老後の月次キャッシュフロー推移（${acc.receiveAge}歳〜95歳）`;
       $('ni-cf-mode-badge').textContent =
         accountMode === 'nisa'
           ? '公的年金＋NISA非課税取り崩し'

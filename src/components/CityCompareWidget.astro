@@ -336,8 +336,27 @@ const basePopYear = DATASET_META.population_years[0];
         data: {
           labels: payload.popYears.map((y) => `${y}年`),
           datasets: [
-            { label: a.name, data: popIdxA, borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', tension: 0.25 },
-            { label: b.name, data: popIdxB, borderColor: '#0f766e', backgroundColor: '#0f766e', tension: 0.25 },
+            {
+              label: a.name,
+              data: popIdxA,
+              borderColor: '#1d4ed8',
+              backgroundColor: '#1d4ed8',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.25,
+            },
+            {
+              label: b.name,
+              data: popIdxB,
+              borderColor: '#059669',
+              backgroundColor: '#ffffff',
+              borderWidth: 2.5,
+              borderDash: [6, 4],
+              pointRadius: 4,
+              pointBorderColor: '#059669',
+              pointBorderWidth: 2,
+              tension: 0.25,
+            },
           ],
         },
         options: {

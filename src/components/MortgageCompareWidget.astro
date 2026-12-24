@@ -37,23 +37,25 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     <span class="badge badge-live">{MORTGAGE_RULES.label}</span>
   </div>
 
-  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;">
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;flex-direction:column;align-items:stretch;">
     <span class="preset-label">モデルケース：</span>
-    {MORTGAGE_PRESETS.map((p) => (
-      <button
-        type="button"
-        class="btn-preset mc-preset-btn"
-        data-principal-man={p.principalMan}
-        data-years={p.years}
-        data-var-rate={p.variableRatePct}
-        data-fix-rate={p.fixedRatePct}
-        data-category={p.housingCategory}
-        data-child={p.isChildHousehold ? '1' : '0'}
-        data-stress={p.stressScenario}
-      >
-        {p.label}
-      </button>
-    ))}
+    <div class="mc-preset-grid">
+      {MORTGAGE_PRESETS.map((p) => (
+        <button
+          type="button"
+          class="btn-preset mc-preset-btn"
+          data-principal-man={p.principalMan}
+          data-years={p.years}
+          data-var-rate={p.variableRatePct}
+          data-fix-rate={p.fixedRatePct}
+          data-category={p.housingCategory}
+          data-child={p.isChildHousehold ? '1' : '0'}
+          data-stress={p.stressScenario}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
   </div>
 
   <div class="th-input-grid">
@@ -412,30 +414,30 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
 <!-- 他ツールへの相互導線 -->
 <section class="grid-3 section-gap" id="mc-cross-links">
   <article class="card" style="border-top:4px solid var(--rdl-primary);">
-    <span class="badge badge-tag">Tool #1 連携</span>
+    <span class="badge badge-tag">自治体・生活費比較</span>
     <h3 style="margin:8px 0 6px;font-size:1rem;">住む街を変えると物件価格・可処分所得はどう変わる？</h3>
     <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
       全国主要100自治体の取引単価・物価・空き家リスクを並べて比較できます。
     </p>
-    <a href="/" class="cta-btn" style="margin-top:0;">2自治体比較へ →</a>
+    <a href="/" class="cta-btn" style="margin-top:0;">100自治体比較へ →</a>
   </article>
 
   <article class="card" style="border-top:4px solid var(--rdl-secondary);">
-    <span class="badge badge-live">Tool #2 連携</span>
+    <span class="badge badge-live">NISA・iDeCo試算</span>
     <h3 style="margin:8px 0 6px;font-size:1rem;">浮いた資金をNISA・iDeCoで長期運用したら？</h3>
     <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
       積立・コスト確認・老後出口税制まで一気通貫で資産推移を確認できます。
     </p>
-    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">Tool #2 へ →</a>
+    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">NISA・iDeCo試算へ →</a>
   </article>
 
-  <article class="card" style="border-top:4px solid #b45309;">
-    <span class="badge badge-live">Tool #3 連携</span>
+  <article class="card" style="border-top:4px solid var(--rdl-primary-dark);">
+    <span class="badge badge-live">手取り・ふるさと納税</span>
     <h3 style="margin:8px 0 6px;font-size:1rem;">住宅ローン控除を含めた手取り・ふるさと納税上限</h3>
     <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
       令和8年12月施行の最新税制で実際の手残りと控除影響を確認できます。
     </p>
-    <a href="/tools/takehome-tax/" class="cta-btn" style="background:#b45309;margin-top:0;">Tool #3 へ →</a>
+    <a href="/tools/takehome-tax/" class="cta-btn" style="background:var(--rdl-primary-dark);margin-top:0;">手取り・税金試算へ →</a>
   </article>
 </section>
 
@@ -555,25 +557,61 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
         }
       });
 
-      // 右端ラベル（見切れ防止ガード）
+      // 右端ラベル（折れ線との衝突回避＋白ピルハロー背景）
       if (chartMode === 'cumulative' && varYearly.length > 1) {
         const lastIdx = varYearly.length - 1;
         const vEnd = getVal(varYearly[lastIdx]);
         const fEnd = getVal(fixYearly[lastIdx]);
-        const xEnd = svgW - padR - 4;
+        const xEnd = svgW - padR - 6;
         const vY = yAt(vEnd);
         const fY = yAt(fEnd);
-        const separate = Math.abs(vY - fY) < 16;
-        const vLabelY = separate ? (vEnd <= fEnd ? Math.min(padT + plotH - 4, vY + 14) : Math.max(padT + 12, vY - 8)) : Math.max(padT + 12, vY - 8);
-        const fLabelY = separate ? (fEnd < vEnd ? Math.min(padT + plotH - 4, fY + 14) : Math.max(padT + 12, fY - 8)) : Math.max(padT + 12, fY - 8);
 
-        const lblV = make('text', { x: xEnd, y: vLabelY, 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 800, fill: '#0f766e' });
-        lblV.textContent = `変動 ${formatMan(vEnd)}`;
-        svg.appendChild(lblV);
+        // 終点マーカーを描画
+        svg.appendChild(make('circle', { cx: xAt(lastIdx), cy: fY, r: 3.5, fill: '#0284c7', stroke: '#ffffff', 'stroke-width': 1.2 }));
+        svg.appendChild(make('circle', { cx: xAt(lastIdx), cy: vY, r: 3.5, fill: '#0f766e', stroke: '#ffffff', 'stroke-width': 1.2 }));
 
-        const lblF = make('text', { x: xEnd, y: fLabelY, 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 800, fill: '#0284c7' });
-        lblF.textContent = `固定 ${formatMan(fEnd)}`;
-        svg.appendChild(lblF);
+        // 高い方を上・低い方を下に配置し、線と最低14px離しつつラベル同士も26px以上分離
+        const minGap = 26;
+        const fIsHigher = fEnd >= vEnd;
+        const hiY = Math.min(fY, vY);
+        const loY = Math.max(fY, vY);
+        let hiLabelY = Math.max(padT + 14, hiY - 14);
+        let loLabelY = Math.min(padT + plotH - 6, loY + 20);
+        if (loLabelY - hiLabelY < minGap) {
+          loLabelY = Math.min(padT + plotH - 6, hiLabelY + minGap);
+          if (loLabelY - hiLabelY < minGap) {
+            hiLabelY = Math.max(padT + 14, loLabelY - minGap);
+          }
+        }
+
+        const drawPillLabel = (text: string, y: number, color: string, borderColor: string) => {
+          const pillX = xEnd - 6;
+          const lbl = make('text', {
+            x: pillX,
+            y,
+            'text-anchor': 'end',
+            'font-size': 10.5,
+            'font-weight': 800,
+            fill: color,
+          });
+          lbl.textContent = text;
+          svg.appendChild(lbl);
+          const bb = (lbl as unknown as SVGGraphicsElement).getBBox();
+          const rect = make('rect', {
+            x: bb.x - 6,
+            y: bb.y - 2.5,
+            width: bb.width + 12,
+            height: bb.height + 5,
+            rx: 4,
+            fill: 'rgba(255,255,255,0.95)',
+            stroke: borderColor,
+            'stroke-width': 1,
+          });
+          svg.insertBefore(rect, lbl);
+        };
+
+        drawPillLabel(`固定 ${formatMan(fEnd)}`, fIsHigher ? hiLabelY : loLabelY, '#0284c7', '#bae6fd');
+        drawPillLabel(`変動 ${formatMan(vEnd)}`, fIsHigher ? loLabelY : hiLabelY, '#0f766e', '#99f6e4');
       }
     }
 
@@ -685,7 +723,7 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
         winEl.style.color = '#15803d';
       } else if (pv.winner === 'prepay') {
         winEl.textContent = `繰上返済が +${formatMan(advAbs)}`;
-        winEl.style.color = '#b45309';
+        winEl.style.color = '#1d4ed8';
       } else {
         winEl.textContent = 'ほぼ同額';
         winEl.style.color = '#334155';

@@ -71,16 +71,16 @@ const modeLabel =
           </span>
         </a>
         <nav class="site-nav" aria-label="主要ナビゲーション">
-          <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>2自治体比較</a>
-          <a href="/cities/" class={`nav-link ${currentPath.startsWith('/cities') ? 'active' : ''}`}>主要100自治体</a>
-          <a href="/tools/life-plan/" class={`nav-link ${currentPath.startsWith('/tools/life-plan') ? 'active' : ''}`}>人生マネー診断</a>
+          <a href="/tools/life-plan/" class={`nav-link nav-flagship ${currentPath.startsWith('/tools/life-plan') ? 'active' : ''}`}>人生マネー総合診断</a>
+          <span class="nav-divider" aria-hidden="true"></span>
           <a href="/tools/takehome-tax/" class={`nav-link ${currentPath.startsWith('/tools/takehome-tax') ? 'active' : ''}`}>手取り・節税</a>
+          <a href="/tools/nisa-ideco-exit/" class={`nav-link ${currentPath.startsWith('/tools/nisa-ideco-exit') ? 'active' : ''}`}>NISA・iDeCo</a>
           <a href="/tools/mortgage-compare/" class={`nav-link ${currentPath.startsWith('/tools/mortgage-compare') ? 'active' : ''}`}>住宅ローン</a>
           <a href="/tools/retirement-drawdown/" class={`nav-link ${currentPath.startsWith('/tools/retirement-drawdown') ? 'active' : ''}`}>老後・年金</a>
-          <a href="/tools/" class={`nav-link ${currentPath === '/tools/' ? 'active' : ''}`}>
-            ツール一覧 ({PORTAL_TOOLS.length})
-          </a>
-          <a href="/methodology/" class={`nav-link ${currentPath.startsWith('/methodology') ? 'active' : ''}`}>算出ロジック</a>
+          <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>2自治体比較</a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a href="/cities/" class={`nav-link nav-meta ${currentPath.startsWith('/cities') ? 'active' : ''}`}>100自治体一覧</a>
+          <a href="/methodology/" class={`nav-link nav-meta ${currentPath.startsWith('/methodology') ? 'active' : ''}`}>算出ロジック</a>
         </nav>
       </div>
     </header>

@@ -64,7 +64,7 @@ export const PORTAL_TOOLS: PortalTool[] = [
       '令和8年（2026年）12月1日施行の所得税基礎控除（最大104万円）・給与所得控除（最低74万円）に完全対応。手取り額・社会保険料・税の内訳・ふるさと納税2,000円上限とiDeCo併用時の年間純メリットを一発試算します。',
     targetAudience: '会社員・共働き世帯・ふるさと納税やiDeCoを検討する20〜60代',
     dataSources: ['国税庁 令和8年12月施行 税制改正公表値', '協会けんぽ 東京都目安料率', '総務省 地方税基準'],
-    accentColor: '#d97706',
+    accentColor: '#1d4ed8',
   },
   {
     id: 'retirement-drawdown',
@@ -79,7 +79,7 @@ export const PORTAL_TOOLS: PortalTool[] = [
       '令和8年度公的年金基準と所得税基礎控除104万円に対応。65歳資産・生活費・年金額面から「実質手取り年金」「資産寿命」「95/100歳まで持つ予算上限」「繰上げ・繰下げの手取り損益分岐点」を一発試算します。',
     targetAudience: '50〜70代・老後の取り崩しや年金受給年齢を検討するすべての方',
     dataSources: ['厚労省 令和8年度年金額基準', '国税庁 公的年金等控除・基礎控除104万', '標準国保・介護モデル'],
-    accentColor: '#4f46e5',
+    accentColor: '#1e40af',
   },
   {
     id: 'mortgage-compare',
@@ -108,8 +108,8 @@ export const PORTAL_TOOLS: PortalTool[] = [
     summary:
       '手取り・ふるさと納税、自治体比較、住宅ローン、NISA・iDeCo、老後取り崩しの全5ツールを統合。現在年齢〜100歳の純資産推移・総合ランク（S〜C）・優先アクションTOP3を一画面で自動診断します。',
     targetAudience: '現役から老後までの家計全体・資産推移をまとめて点検したい方',
-    dataSources: ['全5ツールの統合計算エンジン', '令和8年度税制・年金基準', 'ブラウザ内localStorage連携'],
-    accentColor: '#7c3aed',
+    dataSources: ['全5ツールの統合計算エンジン', '令和8年度税制・年金基準', 'ブラウザ内自動連携（データ外部送信なし）'],
+    accentColor: '#059669',
   },
 ];
 

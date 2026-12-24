@@ -362,7 +362,7 @@ const crashText =
       </div>
     </article>
 
-    <article class="th-pillar is-furusato">
+    <article class={`th-pillar ${initRes.retirement.patternA.depletionAge !== null ? 'is-danger' : 'is-takehome'}`} id="lp-pillar-lifespan">
       <div class="th-pillar-label">3. 老後の資産寿命</div>
       <div class="th-pillar-val tabular" id="lp-kpi-lifespan">
         {initRes.retirement.patternA.depletionAge !== null
@@ -386,7 +386,7 @@ const crashText =
 <section class="card section-gap" id="lp-chart-section">
   <h2 class="card-title">
     <span>Plan A（現状） vs Plan B（What-If 最適化）一生の純資産比較</span>
-    <span class="badge badge-tag">外部通信ゼロ・軽量SVG</span>
+    <span class="badge badge-tag">ブラウザ内完結・データ外部送信なし</span>
   </h2>
 
   <div class="lp-whatif-bar lp-no-print" role="group" aria-label="What-If 改善打ち手トグル">
@@ -403,9 +403,7 @@ const crashText =
   </div>
 
   <div class="svg-legend" id="lp-svg-legend" style="margin-top:0;margin-bottom:8px;">
-    <span class="svg-legend-item"><span class="svg-swatch" style="background:#0f766e;"></span>金融資産残高</span>
-    <span class="svg-legend-item"><span class="svg-swatch" style="background:#4f46e5;"></span>純資産（金融資産 − ローン残債）</span>
-    <span class="svg-legend-item"><span class="svg-swatch" style="background:#d97706;"></span>住宅ローン残債（破線）</span>
+    <span class="svg-legend-item"><span class="svg-swatch" style="background:#059669;"></span>金融資産（＝純資産）</span>
   </div>
 
   <div class="svg-chart-wrap">
@@ -466,44 +464,44 @@ const crashText =
     <span class="badge badge-tag">ワンクリック連携</span>
   </h2>
   <div class="lp-tools-grid" id="lp-tools-grid">
-    <article class="lp-mini-card" style="border-top:3px solid #d97706;">
-      <span class="badge badge-tag">Tool #3</span>
+    <article class="lp-mini-card" style="border-top:3px solid var(--rdl-primary);">
+      <span class="badge badge-tag">手取り・ふるさと納税</span>
       <h4>手取り・ふるさと納税</h4>
       <div class="lp-mini-val tabular" id="lp-sum-t3">{formatMan(initRes.takehome.takeHomeAnnualYen)}/年</div>
       <p id="lp-sum-t3-sub">手取り率 {initRes.takehome.takeHomeRatePct.toFixed(1)}% ／ 上限 {formatYen(initRes.takehome.furusatoLimitYen)}</p>
-      <a href="/tools/takehome-tax/" class="lp-no-print">詳細を調整 →</a>
+      <a href="/tools/takehome-tax/" class="lp-no-print">手取り・税金試算へ →</a>
     </article>
 
-    <article class="lp-mini-card" style="border-top:3px solid #1d4ed8;">
-      <span class="badge badge-tag">Tool #1</span>
+    <article class="lp-mini-card" style="border-top:3px solid var(--rdl-primary-dark);">
+      <span class="badge badge-tag">自治体・生活費比較</span>
       <h4>住まい・自治体比較</h4>
       <div class="lp-mini-val tabular" id="lp-sum-t1">住居費 {initRes.housingRatioPct.toFixed(1)}%</div>
       <p id="lp-sum-t1-sub">月 {formatYen(initRes.monthlyHousingYen)}（対手取り比率）</p>
-      <a href="/" class="lp-no-print">100自治体を比較 →</a>
+      <a href="/" class="lp-no-print">100自治体比較へ →</a>
     </article>
 
-    <article class="lp-mini-card" style="border-top:3px solid #0284c7;">
-      <span class="badge badge-tag">Tool #5</span>
+    <article class="lp-mini-card" style="border-top:3px solid var(--rdl-primary);">
+      <span class="badge badge-tag">住宅ローン比較</span>
       <h4>住宅ローン</h4>
       <div class="lp-mini-val tabular" id="lp-sum-t5">{initRes.mortgage ? formatMan(initRes.mortgage.principalYen) : 'ローンなし'}</div>
       <p id="lp-sum-t5-sub">{initRes.mortgage ? `月 ${formatYen(initRes.monthlyLoanPaymentYen)} ／ 65歳残債 ${formatMan(initRes.loanBalanceAt65Yen)}` : '賃貸モードで試算中'}</p>
-      <a href="/tools/mortgage-compare/" class="lp-no-print">変動vs固定を比較 →</a>
+      <a href="/tools/mortgage-compare/" class="lp-no-print">住宅ローン比較へ →</a>
     </article>
 
-    <article class="lp-mini-card" style="border-top:3px solid #0f766e;">
-      <span class="badge badge-tag">Tool #2</span>
+    <article class="lp-mini-card" style="border-top:3px solid var(--rdl-secondary);">
+      <span class="badge badge-tag">NISA・iDeCo試算</span>
       <h4>NISA・iDeCo</h4>
       <div class="lp-mini-val tabular" id="lp-sum-t2">月 {formatYen(initRes.monthlyInvestYen)}</div>
       <p id="lp-sum-t2-sub">65歳到達目安 {formatMan(initRes.assetsAt65NetYen)}（税引後）</p>
-      <a href="/tools/nisa-ideco-exit/" class="lp-no-print">目論見書・出口試算 →</a>
+      <a href="/tools/nisa-ideco-exit/" class="lp-no-print">NISA・iDeCo試算へ →</a>
     </article>
 
-    <article class="lp-mini-card" style="border-top:3px solid #4f46e5;">
-      <span class="badge badge-tag">Tool #4</span>
+    <article class="lp-mini-card" style="border-top:3px solid #059669;">
+      <span class="badge badge-tag">老後資金・年金試算</span>
       <h4>老後取り崩し・年金</h4>
       <div class="lp-mini-val tabular" id="lp-sum-t4">{initRes.retirement.patternA.depletionAge !== null ? `${initRes.retirement.patternA.depletionAge}歳枯渇` : '100歳維持'}</div>
       <p id="lp-sum-t4-sub">年金手取り {formatYen(initRes.retirement.activePension.netMonthlyYen)}/月</p>
-      <a href={`/tools/retirement-drawdown/?assets=${Math.round(initRes.assetsAt65NetYen / 10000)}`} id="lp-sum-t4-link" class="lp-no-print">4%ルールを試算 →</a>
+      <a href={`/tools/retirement-drawdown/?assets=${Math.round(initRes.assetsAt65NetYen / 10000)}`} id="lp-sum-t4-link" class="lp-no-print">老後・年金試算へ →</a>
     </article>
   </div>
 </section>
@@ -738,20 +736,22 @@ const crashText =
       update();
     }
 
-    function renderLegend(hasWhatIf: boolean) {
+    function renderLegend(hasWhatIf: boolean, hasLoan: boolean) {
       const leg = $('lp-svg-legend');
       while (leg.firstChild) leg.removeChild(leg.firstChild);
       const items: Array<[string, string]> = hasWhatIf
         ? [
             ['#059669', 'Plan B 純資産（What-If 最適化後）'],
             ['#94a3b8', 'Plan A 純資産（現状・破線）'],
-            ['#d97706', '住宅ローン残債（破線）'],
+            ...(hasLoan ? [['#d97706', '住宅ローン残債（破線）'] as [string, string]] : []),
           ]
-        : [
-            ['#0f766e', '金融資産残高'],
-            ['#4f46e5', '純資産（金融資産 − ローン残債）'],
-            ['#d97706', '住宅ローン残債（破線）'],
-          ];
+        : hasLoan
+          ? [
+              ['#059669', '金融資産残高'],
+              ['#1d4ed8', '純資産（金融資産 − ローン残債）'],
+              ['#d97706', '住宅ローン残債（破線）'],
+            ]
+          : [['#059669', '金融資産（＝純資産）']];
       items.forEach(([color, label]) => {
         const sp = document.createElement('span');
         sp.className = 'svg-legend-item';
@@ -769,7 +769,8 @@ const crashText =
       pointsB: LifePlanTimelinePoint[],
       hasWhatIf: boolean
     ) {
-      renderLegend(hasWhatIf);
+      const hasLoan = pointsA.some((p) => p.loanBalanceYen > 0);
+      renderLegend(hasWhatIf, hasLoan);
       const svg = document.getElementById('lp-timeline-svg');
       if (!svg || pointsA.length === 0) return;
       const NS = 'http://www.w3.org/2000/svg';
@@ -818,7 +819,7 @@ const crashText =
       const idx65 = pointsA.findIndex((p) => p.age === 65);
       if (idx65 >= 0) {
         const x65 = xAt(idx65);
-        svg.appendChild(make('line', { x1: x65, y1: padT, x2: x65, y2: padT + plotH, stroke: '#6366f1', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
+        svg.appendChild(make('line', { x1: x65, y1: padT, x2: x65, y2: padT + plotH, stroke: '#1d4ed8', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
         const isRight = x65 >= svgW - padR - 60;
         const isLeft = x65 <= padL + 60;
         const lbl65 = make('text', {
@@ -827,7 +828,7 @@ const crashText =
           'text-anchor': isRight ? 'end' : isLeft ? 'start' : 'middle',
           'font-size': 10.5,
           'font-weight': 700,
-          fill: '#4338ca',
+          fill: '#1e40af',
         });
         lbl65.textContent = '65歳（老後開始）';
         svg.appendChild(lbl65);
@@ -878,18 +879,20 @@ const crashText =
           make('path', {
             d: toPath(pointsA, (p) => p.financialAssetsYen),
             fill: 'none',
-            stroke: '#0f766e',
+            stroke: '#059669',
             'stroke-width': 3.2,
           })
         );
-        svg.appendChild(
-          make('path', {
-            d: toPath(pointsA, (p) => p.netWorthYen),
-            fill: 'none',
-            stroke: '#4f46e5',
-            'stroke-width': 2.4,
-          })
-        );
+        if (hasLoan) {
+          svg.appendChild(
+            make('path', {
+              d: toPath(pointsA, (p) => p.netWorthYen),
+              fill: 'none',
+              stroke: '#1d4ed8',
+              'stroke-width': 2.4,
+            })
+          );
+        }
       }
 
       pointsA.forEach((p, i) => {
@@ -1047,14 +1050,17 @@ const crashText =
       $('lp-kpi-loan65').textContent = `65歳時ローン残債：${formatMan(res.loanBalanceAt65Yen)}`;
       $('lp-kpi-networth65').textContent = `純資産目安：${formatMan(res.netWorthAt65Yen)}（現役運用年率 ${res.activeReturnPct.toFixed(1)}%）`;
 
+      const lsCard = document.getElementById('lp-pillar-lifespan');
       const lsEl = $('lp-kpi-lifespan');
       if (res.retirement.patternA.depletionAge !== null) {
+        if (lsCard) lsCard.className = 'th-pillar is-danger';
         lsEl.textContent = `${res.retirement.patternA.depletionAge}歳枯渇目安`;
         lsEl.style.color = '#b91c1c';
         $('lp-kpi-ret-meta').textContent = `100歳維持の上限予算：${formatMan(res.retirement.safeMonthlyBudget100Yen)}/月`;
       } else {
+        if (lsCard) lsCard.className = 'th-pillar is-takehome';
         lsEl.textContent = '100歳維持';
-        lsEl.style.color = '#0f766e';
+        lsEl.style.color = '#059669';
         $('lp-kpi-ret-meta').textContent = `100歳時点残高目安：${formatMan(res.retirement.patternA.finalBalanceYen)}`;
       }
       $('lp-kpi-pension-net').textContent = `年金手取り月額：約${formatYen(res.retirement.activePension.netMonthlyYen)}`;

@@ -36,21 +36,23 @@ const claimLabel = (age: number) => {
     <span class="badge badge-live">{RETIREMENT_RULES.label}</span>
   </div>
 
-  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;">
+  <div class="preset-row" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:14px;flex-direction:column;align-items:stretch;">
     <span class="preset-label">モデルケース：</span>
-    {RETIREMENT_PRESETS.map((p) => (
-      <button
-        type="button"
-        class="btn-preset rd-preset-btn"
-        data-assets-man={p.assetsMan}
-        data-living-man={p.livingMan}
-        data-pension-man={p.pensionMan}
-        data-return-pct={p.returnPct}
-        data-has-spouse={p.hasSpouse ? '1' : '0'}
-      >
-        {p.label}
-      </button>
-    ))}
+    <div class="rd-preset-grid">
+      {RETIREMENT_PRESETS.map((p) => (
+        <button
+          type="button"
+          class="btn-preset rd-preset-btn"
+          data-assets-man={p.assetsMan}
+          data-living-man={p.livingMan}
+          data-pension-man={p.pensionMan}
+          data-return-pct={p.returnPct}
+          data-has-spouse={p.hasSpouse ? '1' : '0'}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
   </div>
 
   <div class="th-input-grid">
@@ -203,7 +205,7 @@ const claimLabel = (age: number) => {
   </h2>
 
   <div class="th-pillars-grid">
-    <article class="th-pillar is-takehome">
+    <article class={`th-pillar ${initRes.patternA.depletionAge !== null ? 'is-danger' : 'is-takehome'}`} id="rd-pillar-lifespan">
       <div class="th-pillar-label">1. 資産寿命（何歳まで持つか）</div>
       <div class="th-pillar-val tabular" id="rd-kpi-lifespan">
         {initRes.patternA.depletionAge !== null
@@ -248,7 +250,7 @@ const claimLabel = (age: number) => {
 <section class="card section-gap" id="rd-chart-section">
   <h2 class="card-title">
     <span>65〜100歳 資産残高推移グラフ（運用あり・現金0%・4%定率比較）</span>
-    <span class="badge badge-tag" id="rd-chart-badge">外部通信ゼロ・軽量SVG</span>
+    <span class="badge badge-tag" id="rd-chart-badge">ブラウザ内完結・データ外部送信なし</span>
   </h2>
 
   <div class="svg-legend" style="margin-top:0;margin-bottom:8px;">
@@ -313,30 +315,30 @@ const claimLabel = (age: number) => {
 <!-- 他ツールへの相互導線 -->
 <section class="grid-3 section-gap" id="rd-cross-links">
   <article class="card" style="border-top:4px solid var(--rdl-secondary);">
-    <span class="badge badge-live">Tool #2 連携</span>
+    <span class="badge badge-live">NISA・iDeCo試算</span>
     <h3 style="margin:8px 0 6px;font-size:1rem;">老後資産をNISA・iDeCoで作る積立〜出口試算</h3>
     <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
       積立・コスト確認・退職金重複ルールを踏まえて65歳残高を逆算できます。
     </p>
-    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">Tool #2 へ →</a>
+    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">NISA・iDeCo試算へ →</a>
   </article>
 
-  <article class="card" style="border-top:4px solid #b45309;">
-    <span class="badge badge-live">Tool #3 連携</span>
+  <article class="card" style="border-top:4px solid var(--rdl-primary-dark);">
+    <span class="badge badge-live">手取り・ふるさと納税</span>
     <h3 style="margin:8px 0 6px;font-size:1rem;">現役期の手取り・ふるさと納税上限を試算</h3>
     <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
       令和8年12月施行の最新税制で現役時代の手残りと節税枠を確認できます。
     </p>
-    <a href="/tools/takehome-tax/" class="cta-btn" style="background:#b45309;margin-top:0;">Tool #3 へ →</a>
+    <a href="/tools/takehome-tax/" class="cta-btn" style="background:var(--rdl-primary-dark);margin-top:0;">手取り・税金試算へ →</a>
   </article>
 
   <article class="card" style="border-top:4px solid var(--rdl-primary);">
-    <span class="badge badge-tag">Tool #1 連携</span>
+    <span class="badge badge-tag">自治体・生活費比較</span>
     <h3 style="margin:8px 0 6px;font-size:1rem;">老後の生活費が安い街を探す（100自治体比較）</h3>
     <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
       物価・家賃・空き家率から老後コストを抑えられる移住先候補を比較できます。
     </p>
-    <a href="/" class="cta-btn" style="margin-top:0;">2自治体比較へ →</a>
+    <a href="/" class="cta-btn" style="margin-top:0;">100自治体比較へ →</a>
   </article>
 </section>
 
@@ -513,12 +515,15 @@ const claimLabel = (age: number) => {
       });
 
       // 3-pillar cards
+      const lifespanCard = document.getElementById('rd-pillar-lifespan');
       const lifespanEl = $('rd-kpi-lifespan');
       if (res.patternA.depletionAge !== null) {
+        if (lifespanCard) lifespanCard.className = 'th-pillar is-danger';
         lifespanEl.textContent = `${res.patternA.depletionAge}歳で枯渇目安`;
         lifespanEl.style.color = '#b91c1c';
         $('rd-kpi-lifespan-sub').textContent = `現金0%運用比：${res.patternCash.depletionAge !== null ? `${res.patternCash.depletionAge}歳枯渇` : '100歳維持'}`;
       } else {
+        if (lifespanCard) lifespanCard.className = 'th-pillar is-takehome';
         lifespanEl.textContent = '100歳維持';
         lifespanEl.style.color = '#0f766e';
         $('rd-kpi-lifespan-sub').textContent = `100歳時点の想定残高：${formatMan(res.patternA.finalBalanceYen)}`;
