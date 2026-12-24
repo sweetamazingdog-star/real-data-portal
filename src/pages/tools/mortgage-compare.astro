@@ -3,7 +3,26 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import MortgageCompareWidget from '../../components/MortgageCompareWidget.astro';
 import ContextualCta from '../../components/ContextualCta.astro';
 import { SITE_CONFIG } from '../../config/site';
-import { taxRules, MORTGAGE_RULES, HOUSING_CATEGORY_LIST, formatMan } from '../../lib/calc-mortgage';
+import {
+  taxRules,
+  MORTGAGE_RULES,
+  HOUSING_CATEGORY_LIST,
+  MORTGAGE_LOAN_PAGES_MAN,
+  buildMortgageLoanPageData,
+  formatMan,
+  formatYen,
+} from '../../lib/calc-mortgage';
+
+const loanDirectory = MORTGAGE_LOAN_PAGES_MAN.map((man) => {
+  const d = buildMortgageLoanPageData(man);
+  return {
+    loanMan: man,
+    label: man.toLocaleString('ja-JP'),
+    varMonthlyYen: d.varFlat.initialMonthlyPaymentYen,
+    income25Man: d.incomeGuide.incomeAt25Man,
+    income20Man: d.incomeGuide.incomeAt20Man,
+  };
+});
 
 const title = `住宅ローン（変動 vs 固定・金利上昇・繰上返済 vs 新NISA）シミュレーター｜${SITE_CONFIG.name}`;
 const description =
@@ -84,6 +103,25 @@ const structuredData = [
   </section>
 
   <MortgageCompareWidget />
+
+  <section class="card section-gap" id="mc-loan-directory" aria-label="借入額別の詳細試算ページ一覧">
+    <h2 class="card-title">
+      <span>借入額別の詳細試算ページ一覧（2,000万〜8,000万円）</span>
+      <span class="badge badge-tag">全11ページ・令和8年改正基準</span>
+    </h2>
+    <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+      各借入額ごとの返済期間別比較（25/30/35年）・金利上昇ストレステスト・繰上返済 vs 新NISA比較・目安世帯年収をまとめた専用ページです（変動0.60%・35年返済基準の目安を併記）。
+    </p>
+    <div class="income-link-grid">
+      {loanDirectory.map((item) => (
+        <a href={`/tools/mortgage-compare/loan-${item.loanMan}/`} class="income-link-card">
+          <div class="income-link-title tabular">借入 {item.label}万円</div>
+          <div class="income-link-meta tabular">月々目安：<strong>{formatYen(item.varMonthlyYen)}</strong></div>
+          <div class="income-link-meta tabular">目安年収：<strong>{item.income25Man.toLocaleString('ja-JP')}万〜</strong></div>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <ContextualCta
     categories={['mortgage', 'fp_consultation', 'internet']}

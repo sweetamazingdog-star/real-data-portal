@@ -1,5 +1,5 @@
 import { taxRules, formatMan, formatYen } from './calc-disposable-core.mjs';
-import { calculateTakehomeCore } from './calc-takehome-core.mjs';
+import { calculateTakehomeCore, QUICK_TABLE_INCOMES_MAN } from './calc-takehome-core.mjs';
 
 export { taxRules, formatMan, formatYen };
 
@@ -600,5 +600,347 @@ export function simulateMortgageCompare(input = {}) {
     breakeven,
     prepayVsNisa,
     burden,
+  };
+}
+
+export const MORTGAGE_LOAN_PAGES_MAN = [
+  2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 7000, 8000,
+];
+
+function nearestQuickIncomeMan(targetMan) {
+  let best = QUICK_TABLE_INCOMES_MAN[0];
+  let bestDiff = Math.abs(best - targetMan);
+  for (const m of QUICK_TABLE_INCOMES_MAN) {
+    const d = Math.abs(m - targetMan);
+    if (d < bestDiff) {
+      best = m;
+      bestDiff = d;
+    }
+  }
+  return best;
+}
+
+function buildMortgageBandAnalysis(loanMan, ctx) {
+  const {
+    amountLabel,
+    baseCompare,
+    varFlat,
+    maxTaxCredit,
+    incomeGuide,
+    rateStressComparison,
+    prepayVsNisaComparison,
+  } = ctx;
+  const stressPlus1 = rateStressComparison.find((r) => r.deltaPct === 1.0);
+  const stressPlus2 = rateStressComparison.find((r) => r.deltaPct === 2.0);
+  const pv = prepayVsNisaComparison.prepayVsNisa;
+  const diffFixedMinusVarFlat = baseCompare.fixed.totalPaymentYen - varFlat.totalPaymentYen;
+
+  if (loanMan <= 3000) {
+    return {
+      zoneLabel: '地方・中古・リノベ層ゾーン',
+      heading: `借入額${amountLabel}万円の返済・控除ポイント（地方・中古・リノベ検討層）`,
+      points: [
+        {
+          title: `手取り負担を抑えやすい返済水準（固定基準の目安年収 ${incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万〜${incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円）`,
+          detail: `35年・元利均等での月々返済額は変動0.60%で${formatYen(varFlat.initialMonthlyPaymentYen)}、全期間固定1.90%でも${formatYen(baseCompare.fixed.initialMonthlyPaymentYen)}です。金利上昇余力を見込んだ固定基準でも、返済負担率25%以内の目安年収は${incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万円、ゆとり水準（20%）は${incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円となります。`,
+          accent: 'primary',
+        },
+        {
+          title: '令和8年改正・中古省エネ13年控除の対象確認',
+          detail: `中古住宅でも省エネ基準適合なら一般2,000万円・子育て等3,000万円（13年）まで控除対象が拡充されています。借入額${amountLabel}万円で中古省エネ（一般）を適用した場合の13年控除累計目安は${formatMan(maxTaxCredit.usedEnergyGeneralYen)}、新築長期優良（子育て最大）なら${formatMan(maxTaxCredit.newLongChildYen)}です。`,
+          accent: 'secondary',
+        },
+        {
+          title: `金利上昇+1.0%〜+2.0%でも増加額を把握しやすい`,
+          detail: `変動金利0.60%から+1.0%（1.60%）上昇すると月+${formatYen(stressPlus1.monthlyDiffYen)}、+2.0%（2.60%）上昇すると月+${formatYen(stressPlus2.monthlyDiffYen)}の増加目安です。現行固定1.90%との35年総返済額差（上昇なし時）は${formatMan(diffFixedMinusVarFlat)}となります。`,
+          accent: 'primary',
+        },
+        {
+          title: `余剰資金（一括${prepayVsNisaComparison.prepayLumpMan}万＋月${prepayVsNisaComparison.prepayMonthlyMan}万）の比較目安`,
+          detail: `5年目以降の繰上返済による利息軽減は${formatMan(pv.interestSavedYen)}（控除減少${formatMan(pv.taxCreditLostYen)}差引後の純メリット${formatMan(pv.prepayNetBenefitYen)}）。同額を新NISA（想定年率${pv.nisaReturnPct.toFixed(1)}%）で運用した場合は利益目安${formatMan(pv.nisaNetBenefitYen)}となり、手元流動性とリスク許容度を踏まえた検討が目安になります。`,
+          accent: 'secondary',
+        },
+      ],
+    };
+  }
+
+  if (loanMan <= 4500) {
+    const gapFrom4500 = 4500 - loanMan;
+    const boundaryText =
+      gapFrom4500 === 0
+        ? `借入額${amountLabel}万円は新築長期優良（一般世帯）の控除上限4,500万円ちょうどに位置します。`
+        : `借入額${amountLabel}万円は新築長期優良（一般世帯）上限4,500万円の範囲内に収まり、ZEH水準（一般3,500万円・子育て4,500万円）との差を確認しておきたい帯域です。`;
+    return {
+      zoneLabel: '一次取得ボリュームゾーン',
+      heading: `借入額${amountLabel}万円の返済・控除ポイント（一次取得ボリュームゾーン）`,
+      points: [
+        {
+          title: `新築長期優良4,500万円上限との境界確認`,
+          detail: `${boundaryText} 住宅区分・世帯区分別の13年控除累計目安は、新築長期優良（子育て最大）で${formatMan(maxTaxCredit.newLongChildYen)}、新築ZEH（一般）で${formatMan(baseCompare.variable.totalTaxCreditYen)}、中古省エネ（一般）で${formatMan(maxTaxCredit.usedEnergyGeneralYen)}です。`,
+          accent: 'primary',
+        },
+        {
+          title: `変動 vs 固定の総額差${formatMan(diffFixedMinusVarFlat)}と分岐金利`,
+          detail: `35年・上昇なし時の総返済額は変動0.60%が${formatMan(varFlat.totalPaymentYen)}、固定1.90%が${formatMan(baseCompare.fixed.totalPaymentYen)}です。5年後以降に変動金利が${baseCompare.breakeven.ratePct.toFixed(2)}%超へ上昇すると、実質負担総額で固定金利を上回る計算になります。`,
+          accent: 'secondary',
+        },
+        {
+          title: `金利上昇+1.0%で月+${formatYen(stressPlus1.monthlyDiffYen)}／+2.0%で月+${formatYen(stressPlus2.monthlyDiffYen)}`,
+          detail: `初期月額は変動${formatYen(varFlat.initialMonthlyPaymentYen)}・固定${formatYen(baseCompare.fixed.initialMonthlyPaymentYen)}。教育費や車の買替え時期と金利上昇が重なる可能性があるため、固定基準の目安世帯年収（25%水準：${incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万円／20%水準：${incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円）と手取り余力を照合しておくと安心です。`,
+          accent: 'primary',
+        },
+        {
+          title: `控除期間中の逆ザヤ確認（繰上返済 vs 新NISA）`,
+          detail: `一括${prepayVsNisaComparison.prepayLumpMan}万円＋月${prepayVsNisaComparison.prepayMonthlyMan}万円を5年目から繰上返済すると純メリット${formatMan(pv.prepayNetBenefitYen)}（期間短縮${Math.floor(pv.monthsSaved / 12)}年${pv.monthsSaved % 12}ヶ月）。一方、新NISA年率${pv.nisaReturnPct.toFixed(1)}%試算の利益目安は${formatMan(pv.nisaNetBenefitYen)}です。低金利の控除期間中は逆ザヤに留意が必要です。`,
+          accent: 'secondary',
+        },
+      ],
+    };
+  }
+
+  const overChildCap = Math.max(0, loanMan - 5000);
+  const capNote =
+    overChildCap > 0
+      ? `子育て・若者夫婦世帯の上限5,000万円を${overChildCap.toLocaleString('ja-JP')}万円超える残高は控除計算の対象外となります。`
+      : `子育て・若者夫婦世帯の新築長期優良上限（5,000万円）にちょうど収まり、上限枠をフル活用できる水準です。`;
+  return {
+    zoneLabel: '都市部・ペアローン検討ゾーン',
+    heading: `借入額${amountLabel}万円の返済・控除ポイント（都市部・ペアローン検討層）`,
+    points: [
+      {
+        title: `子育て世帯上限5,000万円との差と控除の考え方`,
+        detail: `${capNote} 単独ローン時の13年控除累計目安は新築長期優良（子育て最大）で${formatMan(maxTaxCredit.newLongChildYen)}、一般世帯（上限4,500万円）で${formatMan(maxTaxCredit.newLongGeneralYen)}です。共働きペアローン時は各自の年末残高・税額に応じて控除額を個別に確認する考え方もあります。`,
+        accent: 'primary',
+      },
+      {
+        title: `借入額が大きいため金利+1.0%〜+2.0%の影響幅が拡大`,
+        detail: `変動0.60%・35年の初期月額${formatYen(varFlat.initialMonthlyPaymentYen)}に対し、+1.0%上昇時は月+${formatYen(stressPlus1.monthlyDiffYen)}（年+${formatYen(stressPlus1.annualDiffYen)}）、+2.0%上昇時は月+${formatYen(stressPlus2.monthlyDiffYen)}（年+${formatYen(stressPlus2.annualDiffYen)}）の増加目安となります。`,
+        accent: 'secondary',
+      },
+      {
+        title: `固定基準の目安世帯年収は${incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万〜${incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円`,
+        detail: `固定1.90%（月${formatYen(baseCompare.fixed.initialMonthlyPaymentYen)}）を返済負担率25%以内で収める目安世帯年収は${incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万円、20%ゆとり水準は${incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円です。育児・介護・収入変動を見込んだ単独返済余力や生活防衛資金の確保もあわせて確認しておきましょう。`,
+        accent: 'primary',
+      },
+      {
+        title: `余剰資金（一括${prepayVsNisaComparison.prepayLumpMan}万＋月${prepayVsNisaComparison.prepayMonthlyMan}万）と流動性の両立`,
+        detail: `5年目からの繰上返済純メリットは${formatMan(pv.prepayNetBenefitYen)}（利息軽減${formatMan(pv.interestSavedYen)}・短縮${Math.floor(pv.monthsSaved / 12)}年${pv.monthsSaved % 12}ヶ月）、同額の新NISA年率${pv.nisaReturnPct.toFixed(1)}%試算の利益目安は${formatMan(pv.nisaNetBenefitYen)}です。団信保障や手元資金の厚みを維持しながら配分を検討するのが目安です。`,
+        accent: 'secondary',
+      },
+    ],
+  };
+}
+
+/**
+ * 住宅ローン借入額別 専用ページ（2,000万〜8,000万円・11本）の静的生成データを動的算出
+ * @param {number} loanMan
+ */
+export function buildMortgageLoanPageData(loanMan) {
+  const man = Math.round(Number(loanMan) || 4000);
+  const amountLabel = man.toLocaleString('ja-JP');
+  const principalYen = man * 10000;
+  const idx = MORTGAGE_LOAN_PAGES_MAN.indexOf(man);
+  const prevLoanMan = idx > 0 ? MORTGAGE_LOAN_PAGES_MAN[idx - 1] : null;
+  const nextLoanMan = idx >= 0 && idx < MORTGAGE_LOAN_PAGES_MAN.length - 1 ? MORTGAGE_LOAN_PAGES_MAN[idx + 1] : null;
+
+  const baseVarRate = MORTGAGE_DEFAULTS.variableRatePct;
+  const baseFixRate = MORTGAGE_DEFAULTS.fixedRatePct;
+
+  const baseCompare = simulateMortgageCompare({
+    principalYen,
+    years: 35,
+    variableRatePct: baseVarRate,
+    fixedRatePct: baseFixRate,
+    stressScenario: MORTGAGE_DEFAULTS.stressScenario,
+    housingCategory: MORTGAGE_DEFAULTS.housingCategory,
+    isChildHousehold: false,
+    prepayLumpYen: MORTGAGE_DEFAULTS.prepayLumpMan * 10000,
+    prepayMonthlyYen: MORTGAGE_DEFAULTS.prepayMonthlyMan * 10000,
+    prepayStartYear: MORTGAGE_DEFAULTS.prepayStartYear,
+    nisaReturnPct: MORTGAGE_DEFAULTS.nisaReturnPct,
+    annualIncomeYen: MORTGAGE_DEFAULTS.householdIncomeMan * 10000,
+  });
+
+  const varFlat = simulateLoanSchedule({
+    principalYen,
+    years: 35,
+    baseRatePct: baseVarRate,
+    scenario: 'none',
+    housingCategory: MORTGAGE_DEFAULTS.housingCategory,
+    isChildHousehold: false,
+  });
+
+  const newLongChild = simulateLoanSchedule({
+    principalYen,
+    years: 35,
+    baseRatePct: baseVarRate,
+    scenario: 'none',
+    housingCategory: 'new_long_term',
+    isChildHousehold: true,
+  });
+  const newLongGeneral = simulateLoanSchedule({
+    principalYen,
+    years: 35,
+    baseRatePct: baseVarRate,
+    scenario: 'none',
+    housingCategory: 'new_long_term',
+    isChildHousehold: false,
+  });
+  const usedEnergyGeneral = simulateLoanSchedule({
+    principalYen,
+    years: 35,
+    baseRatePct: baseVarRate,
+    scenario: 'none',
+    housingCategory: 'used_energy',
+    isChildHousehold: false,
+  });
+
+  const maxTaxCredit = {
+    newLongChildYen: newLongChild.totalTaxCreditYen,
+    newLongGeneralYen: newLongGeneral.totalTaxCreditYen,
+    usedEnergyGeneralYen: usedEnergyGeneral.totalTaxCreditYen,
+  };
+
+  // 目安世帯年収（固定1.90%・35年ベースで金利上昇余力込み）
+  const fixedAnnualYen = baseCompare.fixed.initialMonthlyPaymentYen * 12;
+  const varAnnualYen = varFlat.initialMonthlyPaymentYen * 12;
+  const incomeAt25Man = Math.ceil(fixedAnnualYen / 0.25 / 100000) * 10;
+  const incomeAt20Man = Math.ceil(fixedAnnualYen / 0.20 / 100000) * 10;
+  const varIncomeAt25Man = Math.ceil(varAnnualYen / 0.25 / 100000) * 10;
+  const varIncomeAt20Man = Math.ceil(varAnnualYen / 0.20 / 100000) * 10;
+
+  const linkMap = new Map();
+  const addLink = (targetMan, roleLabel) => {
+    const snapped = nearestQuickIncomeMan(targetMan);
+    if (!linkMap.has(snapped)) {
+      linkMap.set(snapped, {
+        incomeMan: snapped,
+        label: snapped.toLocaleString('ja-JP'),
+        href: `/tools/takehome-tax/income-${snapped}/`,
+        roleLabel,
+      });
+    }
+  };
+  addLink(incomeAt25Man, '標準目安（25%水準）付近');
+  addLink(incomeAt20Man, 'ゆとり目安（20%水準）付近');
+  if (linkMap.size < 2) {
+    const idxInc = QUICK_TABLE_INCOMES_MAN.indexOf(Array.from(linkMap.keys())[0]);
+    if (idxInc > 0) addLink(QUICK_TABLE_INCOMES_MAN[idxInc - 1], '低めシミュレーション');
+    else if (idxInc < QUICK_TABLE_INCOMES_MAN.length - 1) addLink(QUICK_TABLE_INCOMES_MAN[idxInc + 1], '高めシミュレーション');
+  }
+  const linkedIncomes = Array.from(linkMap.values()).sort((a, b) => a.incomeMan - b.incomeMan);
+
+  const incomeGuide = {
+    incomeAt25Man,
+    incomeAt20Man,
+    varIncomeAt25Man,
+    varIncomeAt20Man,
+    linkedIncomes,
+    primaryIncomeMan: linkedIncomes[0].incomeMan,
+  };
+
+  // 1) 返済期間別比較（25 / 30 / 35年）
+  const termComparison = [25, 30, 35].map((years) => {
+    const v = simulateLoanSchedule({ principalYen, years, baseRatePct: baseVarRate, scenario: 'none', housingCategory: 'none' });
+    const f = simulateLoanSchedule({ principalYen, years, baseRatePct: baseFixRate, scenario: 'none', housingCategory: 'none' });
+    return {
+      years,
+      varMonthlyYen: v.initialMonthlyPaymentYen,
+      varInterestYen: v.totalInterestYen,
+      varTotalYen: v.totalPaymentYen,
+      fixMonthlyYen: f.initialMonthlyPaymentYen,
+      fixInterestYen: f.totalInterestYen,
+      fixTotalYen: f.totalPaymentYen,
+    };
+  });
+
+  // 2) 金利上昇ストレステスト比較（現行 / +0.5 / +1.0 / +1.5 / +2.0%）
+  const rateStressComparison = [0, 0.5, 1.0, 1.5, 2.0].map((deltaPct) => {
+    const ratePct = round2(baseVarRate + deltaPct);
+    const s = simulateLoanSchedule({ principalYen, years: 35, baseRatePct: ratePct, scenario: 'none', housingCategory: 'none' });
+    const monthlyDiffYen = s.initialMonthlyPaymentYen - varFlat.initialMonthlyPaymentYen;
+    return {
+      deltaPct,
+      label: deltaPct === 0 ? `現行（${ratePct.toFixed(2)}%）` : `+${deltaPct.toFixed(1)}%（${ratePct.toFixed(2)}%）`,
+      ratePct,
+      monthlyPaymentYen: s.initialMonthlyPaymentYen,
+      monthlyDiffYen,
+      annualDiffYen: monthlyDiffYen * 12,
+      totalInterestYen: s.totalInterestYen,
+      totalPaymentYen: s.totalPaymentYen,
+    };
+  });
+
+  // 3) 繰上返済 vs 新NISA運用比較（借入額に応じた現実的な余剰資金設定）
+  const prepayLumpMan = Math.round(Math.min(500, Math.max(200, man * 0.08)) / 50) * 50;
+  const prepayMonthlyMan = man >= 5000 ? 5 : man >= 3500 ? 3 : 2;
+  const prepaySim = simulateMortgageCompare({
+    principalYen,
+    years: 35,
+    variableRatePct: baseVarRate,
+    fixedRatePct: baseFixRate,
+    stressScenario: 'gradual',
+    housingCategory: MORTGAGE_DEFAULTS.housingCategory,
+    isChildHousehold: man >= 5000,
+    prepayLumpYen: prepayLumpMan * 10000,
+    prepayMonthlyYen: prepayMonthlyMan * 10000,
+    prepayStartYear: 5,
+    nisaReturnPct: 5.0,
+    annualIncomeYen: incomeAt25Man * 10000,
+  });
+  const prepayVsNisaComparison = {
+    prepayLumpMan,
+    prepayMonthlyMan,
+    prepayStartYear: 5,
+    prepayVsNisa: prepaySim.prepayVsNisa,
+  };
+
+  const bandAnalysis = buildMortgageBandAnalysis(man, {
+    amountLabel,
+    baseCompare,
+    varFlat,
+    maxTaxCredit,
+    incomeGuide,
+    rateStressComparison,
+    prepayVsNisaComparison,
+  });
+
+  const stressPlus1 = rateStressComparison.find((r) => r.deltaPct === 1.0);
+  const stressPlus2 = rateStressComparison.find((r) => r.deltaPct === 2.0);
+  const faqs = [
+    {
+      q: `住宅ローン${amountLabel}万円（35年返済）の月々返済額はいくらですか？`,
+      a: `35年・元利均等返済の試算目安では、変動金利${baseVarRate.toFixed(2)}%（初期）で月${formatYen(varFlat.initialMonthlyPaymentYen)}（上昇なし時の総返済額${formatMan(varFlat.totalPaymentYen)}）、全期間固定金利${baseFixRate.toFixed(2)}%で月${formatYen(baseCompare.fixed.initialMonthlyPaymentYen)}（総返済額${formatMan(baseCompare.fixed.totalPaymentYen)}）となります。変動金利が段階上昇（5年後+0.5%・10年後+1.0%）するケースの最大月額目安は${formatYen(baseCompare.variable.maxMonthlyPaymentYen)}です。`,
+    },
+    {
+      q: `住宅ローン${amountLabel}万円を組む目安世帯年収はいくらですか？`,
+      a: `金利上昇余力を見込んだ全期間固定${baseFixRate.toFixed(2)}%（35年）基準では、返済負担率25%以内で約${incomeAt25Man.toLocaleString('ja-JP')}万円、ゆとり水準の20%以内で約${incomeAt20Man.toLocaleString('ja-JP')}万円が一般的な試算目安です（初期変動${baseVarRate.toFixed(2)}%基準では25%水準で約${varIncomeAt25Man.toLocaleString('ja-JP')}万円）。※実際の融資審査基準は金融機関ごとに異なり、借入可否を保証するものではありません。`,
+    },
+    {
+      q: `住宅ローン${amountLabel}万円で変動金利が+1.0%〜+2.0%上がると月々いくら増えますか？`,
+      a: `初期変動${baseVarRate.toFixed(2)}%（月${formatYen(varFlat.initialMonthlyPaymentYen)}）から+1.0%（${stressPlus1.ratePct.toFixed(2)}%）上昇した場合は月+${formatYen(stressPlus1.monthlyDiffYen)}（年+${formatYen(stressPlus1.annualDiffYen)}）、+2.0%（${stressPlus2.ratePct.toFixed(2)}%）上昇した場合は月+${formatYen(stressPlus2.monthlyDiffYen)}（年+${formatYen(stressPlus2.annualDiffYen)}）の増加目安です（35年返済ベース）。`,
+    },
+    {
+      q: `住宅ローン${amountLabel}万円の令和8年改正 住宅ローン減税は最大いくら戻りますか？`,
+      a: `控除率0.7%・住民税控除上限97,500円/年・13年間の標準試算では、新築長期優良（子育て・若者夫婦世帯上限5,000万円）で累計最大目安${formatMan(maxTaxCredit.newLongChildYen)}、同・一般世帯（上限4,500万円）で${formatMan(maxTaxCredit.newLongGeneralYen)}、中古省エネ適合（一般上限2,000万円）で${formatMan(maxTaxCredit.usedEnergyGeneralYen)}です。実際の控除額は年末残高や所得税・住民税額により変動します。`,
+    },
+  ];
+
+  return {
+    loanMan: man,
+    amountLabel,
+    prevLoanMan,
+    nextLoanMan,
+    baseVarRate,
+    baseFixRate,
+    baseCompare,
+    varFlat,
+    maxTaxCredit,
+    incomeGuide,
+    termComparison,
+    rateStressComparison,
+    prepayVsNisaComparison,
+    bandAnalysis,
+    faqs,
   };
 }

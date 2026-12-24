@@ -13,6 +13,8 @@ import {
   comparePrepayVsNisa,
   evaluateRepaymentBurden,
   simulateMortgageCompare,
+  MORTGAGE_LOAN_PAGES_MAN,
+  buildMortgageLoanPageData,
   formatMan,
   formatYen,
 } from './calc-mortgage-core.mjs';
@@ -94,6 +96,8 @@ export {
   comparePrepayVsNisa,
   evaluateRepaymentBurden,
   simulateMortgageCompare,
+  MORTGAGE_LOAN_PAGES_MAN,
+  buildMortgageLoanPageData,
   formatMan,
   formatYen,
 };

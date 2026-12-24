@@ -10,9 +10,19 @@ import {
   formatYen,
 } from '../lib/calc-mortgage';
 
+interface Props {
+  initialLoanMan?: number;
+  showCrossLinks?: boolean;
+}
+
+const { initialLoanMan, showCrossLinks = true } = Astro.props;
 const def = MORTGAGE_DEFAULTS;
+const initialPrincipalMan =
+  typeof initialLoanMan === 'number' && Number.isFinite(initialLoanMan) && initialLoanMan >= 0
+    ? Math.round(initialLoanMan)
+    : def.principalMan;
 const initRes = simulateMortgageCompare({
-  principalYen: def.principalMan * 10000,
+  principalYen: initialPrincipalMan * 10000,
   years: def.years,
   variableRatePct: def.variableRatePct,
   fixedRatePct: def.fixedRatePct,
@@ -31,7 +41,7 @@ const advAbsYen = Math.abs(initRes.prepayVsNisa.netAdvantageYen);
 const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ?? STRESS_SCENARIOS[1];
 ---
 
-<section class="card" id="mc-simulator">
+<section class="card" id="mc-simulator" data-initial-principal={initialPrincipalMan}>
   <div class="card-title">
     <span>住宅ローン条件を入力（変動 vs 固定・繰上返済 vs 新NISA）</span>
     <span class="badge badge-live">{MORTGAGE_RULES.label}</span>
@@ -63,10 +73,10 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     <div class="th-input-card">
       <div class="th-input-head">
         <label for="mc-principal-man" class="th-input-title">1. 借入金額（万円）</label>
-        <span class="th-income-pill tabular" id="mc-principal-pill">{def.principalMan.toLocaleString('ja-JP')}万円</span>
+        <span class="th-income-pill tabular" id="mc-principal-pill">{initialPrincipalMan.toLocaleString('ja-JP')}万円</span>
       </div>
       <div class="th-income-row">
-        <input id="mc-principal-man" type="number" min="0" max="20000" step="100" value={def.principalMan} />
+        <input id="mc-principal-man" type="number" min="0" max="20000" step="100" value={initialPrincipalMan} />
         <span class="th-unit">万円</span>
       </div>
       <input
@@ -76,7 +86,7 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
         min="500"
         max="12000"
         step="100"
-        value={def.principalMan}
+        value={Math.max(500, Math.min(12000, initialPrincipalMan))}
         aria-label="借入金額スライダー（万円）"
       />
       <div class="th-slider-marks">
@@ -412,34 +422,36 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
 </section>
 
 <!-- 他ツールへの相互導線 -->
-<section class="grid-3 section-gap" id="mc-cross-links">
-  <article class="card" style="border-top:4px solid var(--rdl-primary);">
-    <span class="badge badge-tag">自治体・生活費比較</span>
-    <h3 style="margin:8px 0 6px;font-size:1rem;">住む街を変えると物件価格・可処分所得はどう変わる？</h3>
-    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
-      全国主要100自治体の取引単価・物価・空き家リスクを並べて比較できます。
-    </p>
-    <a href="/" class="cta-btn" style="margin-top:0;">100自治体比較へ →</a>
-  </article>
+{showCrossLinks && (
+  <section class="grid-3 section-gap" id="mc-cross-links">
+    <article class="card" style="border-top:4px solid var(--rdl-primary);">
+      <span class="badge badge-tag">自治体・生活費比較</span>
+      <h3 style="margin:8px 0 6px;font-size:1rem;">住む街を変えると物件価格・可処分所得はどう変わる？</h3>
+      <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+        全国主要100自治体の取引単価・物価・空き家リスクを並べて比較できます。
+      </p>
+      <a href="/" class="cta-btn" style="margin-top:0;">100自治体比較へ →</a>
+    </article>
 
-  <article class="card" style="border-top:4px solid var(--rdl-secondary);">
-    <span class="badge badge-live">NISA・iDeCo試算</span>
-    <h3 style="margin:8px 0 6px;font-size:1rem;">浮いた資金をNISA・iDeCoで長期運用したら？</h3>
-    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
-      積立・コスト確認・老後出口税制まで一気通貫で資産推移を確認できます。
-    </p>
-    <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">NISA・iDeCo試算へ →</a>
-  </article>
+    <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+      <span class="badge badge-live">NISA・iDeCo試算</span>
+      <h3 style="margin:8px 0 6px;font-size:1rem;">浮いた資金をNISA・iDeCoで長期運用したら？</h3>
+      <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+        積立・コスト確認・老後出口税制まで一気通貫で資産推移を確認できます。
+      </p>
+      <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">NISA・iDeCo試算へ →</a>
+    </article>
 
-  <article class="card" style="border-top:4px solid var(--rdl-primary-dark);">
-    <span class="badge badge-live">手取り・ふるさと納税</span>
-    <h3 style="margin:8px 0 6px;font-size:1rem;">住宅ローン控除を含めた手取り・ふるさと納税上限</h3>
-    <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
-      令和8年12月施行の最新税制で実際の手残りと控除影響を確認できます。
-    </p>
-    <a href="/tools/takehome-tax/" class="cta-btn" style="background:var(--rdl-primary-dark);margin-top:0;">手取り・税金試算へ →</a>
-  </article>
-</section>
+    <article class="card" style="border-top:4px solid var(--rdl-primary-dark);">
+      <span class="badge badge-live">手取り・ふるさと納税</span>
+      <h3 style="margin:8px 0 6px;font-size:1rem;">住宅ローン控除を含めた手取り・ふるさと納税上限</h3>
+      <p style="margin:0 0 10px;font-size:0.82rem;color:var(--rdl-ink-muted);">
+        令和8年12月施行の最新税制で実際の手残りと控除影響を確認できます。
+      </p>
+      <a href="/tools/takehome-tax/" class="cta-btn" style="background:var(--rdl-primary-dark);margin-top:0;">手取り・税金試算へ →</a>
+    </article>
+  </section>
+)}
 
 <script>
   import {
@@ -616,7 +628,8 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     }
 
     function update() {
-      const principalMan = Math.max(0, Math.min(20000, num('mc-principal-man', 4000)));
+      const initialFallback = Number(root.dataset.initialPrincipal) || MORTGAGE_DEFAULTS.principalMan;
+      const principalMan = Math.max(0, Math.min(20000, num('mc-principal-man', initialFallback)));
       const years = Math.round(Math.max(5, Math.min(50, num('mc-years', 35))));
       const varRate = Math.max(0, Math.min(10, num('mc-var-rate', 0.6)));
       const fixRate = Math.max(0, Math.min(10, num('mc-fix-rate', 1.9)));

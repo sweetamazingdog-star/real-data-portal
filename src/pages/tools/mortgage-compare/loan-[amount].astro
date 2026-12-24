@@ -1,0 +1,410 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MortgageCompareWidget from '../../../components/MortgageCompareWidget.astro';
+import ContextualCta from '../../../components/ContextualCta.astro';
+import { SITE_CONFIG } from '../../../config/site';
+import {
+  MORTGAGE_LOAN_PAGES_MAN,
+  MORTGAGE_RULES,
+  taxRules,
+  buildMortgageLoanPageData,
+  formatMan,
+  formatYen,
+} from '../../../lib/calc-mortgage';
+
+export function getStaticPaths() {
+  return MORTGAGE_LOAN_PAGES_MAN.map((man) => ({
+    params: { amount: String(man) },
+    props: { loanMan: man },
+  }));
+}
+
+interface Props {
+  loanMan: number;
+}
+
+const { loanMan } = Astro.props;
+const data = buildMortgageLoanPageData(loanMan);
+const {
+  amountLabel,
+  prevLoanMan,
+  nextLoanMan,
+  baseVarRate,
+  baseFixRate,
+  baseCompare,
+  varFlat,
+  maxTaxCredit,
+  incomeGuide,
+  termComparison,
+  rateStressComparison,
+  prepayVsNisaComparison,
+  bandAnalysis,
+  faqs,
+} = data;
+
+const pv = prepayVsNisaComparison.prepayVsNisa;
+const diffFixedMinusVarFlat = baseCompare.fixed.totalPaymentYen - varFlat.totalPaymentYen;
+const prevLabel = prevLoanMan !== null ? prevLoanMan.toLocaleString('ja-JP') : null;
+const nextLabel = nextLoanMan !== null ? nextLoanMan.toLocaleString('ja-JP') : null;
+const primaryIncomeLabel = incomeGuide.primaryIncomeMan.toLocaleString('ja-JP');
+
+const title = `住宅ローン${amountLabel}万円の月々返済額・目安年収・金利上昇シミュレーション【令和8年改正対応】｜${SITE_CONFIG.name}`;
+const description = `住宅ローン${amountLabel}万円（35年・元利均等）の月々返済額は変動${baseVarRate.toFixed(2)}%で${formatYen(varFlat.initialMonthlyPaymentYen)}・全期間固定${baseFixRate.toFixed(2)}%で${formatYen(baseCompare.fixed.initialMonthlyPaymentYen)}。総返済額差${formatMan(diffFixedMinusVarFlat)}、損益分岐金利${baseCompare.breakeven.ratePct?.toFixed(2) ?? '—'}%超、令和8年改正の13年最大控除目安${formatMan(maxTaxCredit.newLongChildYen)}、目安世帯年収${incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万〜${incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円。`;
+
+const canonicalPath = `/tools/mortgage-compare/loan-${loanMan}/`;
+const canonicalUrl = `${SITE_CONFIG.url}${canonicalPath}`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_CONFIG.url}/` },
+      { '@type': 'ListItem', position: 2, name: '住宅ローン', item: `${SITE_CONFIG.url}/tools/mortgage-compare/` },
+      { '@type': 'ListItem', position: 3, name: `借入額${amountLabel}万円`, item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} structuredData={structuredData}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a><span>/</span>
+    <a href="/tools/mortgage-compare/">住宅ローン</a><span>/</span>
+    <span>借入額{amountLabel}万円</span>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-kicker" style="background:#e0f2fe;color:#0369a1;">{MORTGAGE_RULES.label}・{bandAnalysis.zoneLabel}</span>
+    <h1>住宅ローン{amountLabel}万円の月々返済額・<br />目安世帯年収・金利上昇シミュレーション</h1>
+    <p>
+      借入額{amountLabel}万円（35年返済・元利均等）の変動・固定金利比較、5年後損益分岐金利、金利上昇ストレステスト、
+      令和8年改正の住宅ローン減税、返済負担率20〜25%の目安世帯年収をまとめました。下部のフォームで条件も自由に調整できます。
+    </p>
+  </section>
+
+  <!-- 1. 結論サマリー（静的HTML） -->
+  <section class="card" id="ml-summary" aria-label={`住宅ローン${amountLabel}万円の結論サマリー`}>
+    <h2 class="card-title">
+      <span>結論：借入額{amountLabel}万円（35年・元利均等）の返済・減税目安</span>
+      <span class="badge badge-tag tabular">目安世帯年収：{incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万〜{incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円</span>
+    </h2>
+
+    <div class="th-pillars-grid">
+      <article class="th-pillar is-takehome">
+        <div class="th-pillar-label">変動金利の月々返済額（初期 {baseVarRate.toFixed(2)}%）</div>
+        <div class="th-pillar-val tabular">{formatYen(varFlat.initialMonthlyPaymentYen)}</div>
+        <div class="th-pillar-sub tabular">上昇なし時の総返済額：{formatMan(varFlat.totalPaymentYen)}</div>
+        <div class="th-pillar-meta tabular">段階上昇（+0.5%→+1.0%）時の最大月額：{formatYen(baseCompare.variable.maxMonthlyPaymentYen)}</div>
+      </article>
+
+      <article class="th-pillar is-furusato">
+        <div class="th-pillar-label">全期間固定の月々返済額（{baseFixRate.toFixed(2)}%）</div>
+        <div class="th-pillar-val tabular">{formatYen(baseCompare.fixed.initialMonthlyPaymentYen)}</div>
+        <div class="th-pillar-sub tabular">総返済額：{formatMan(baseCompare.fixed.totalPaymentYen)}</div>
+        <div class="th-pillar-meta tabular">変動（上昇なし）比の月額差：+{formatYen(baseCompare.fixed.initialMonthlyPaymentYen - varFlat.initialMonthlyPaymentYen)}</div>
+      </article>
+
+      <article class="th-pillar is-ideco">
+        <div class="th-pillar-label">5年後 損益分岐金利（変動vs固定）</div>
+        <div class="th-pillar-val tabular">
+          {baseCompare.breakeven.status === 'found' && baseCompare.breakeven.ratePct !== null
+            ? `${baseCompare.breakeven.ratePct.toFixed(2)}% 超`
+            : '試算対象外'}
+        </div>
+        <div class="th-pillar-sub tabular">
+          {baseCompare.breakeven.deltaFromInitialPct !== null
+            ? `初期金利から +${baseCompare.breakeven.deltaFromInitialPct.toFixed(2)}% 上昇で固定が逆転`
+            : '—'}
+        </div>
+        <div class="th-pillar-meta tabular">変動（段階上昇）実質負担：{formatMan(baseCompare.variable.netTotalCostYen)}</div>
+      </article>
+    </div>
+
+    <div class="grid-4" style="margin-top:12px;">
+      <div class="kpi">
+        <div class="kpi-label">変動 vs 固定 総返済額差</div>
+        <div class="kpi-value tabular" style="font-size:1.12rem;">{formatMan(diffFixedMinusVarFlat)}</div>
+        <div class="kpi-sub">35年・変動上昇なし時</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">13年最大控除（子育て）</div>
+        <div class="kpi-value tabular" style="font-size:1.12rem;">{formatMan(maxTaxCredit.newLongChildYen)}</div>
+        <div class="kpi-sub tabular">一般上限：{formatMan(maxTaxCredit.newLongGeneralYen)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">目安世帯年収（負担率25%）</div>
+        <div class="kpi-value tabular" style="font-size:1.12rem;">{incomeGuide.incomeAt25Man.toLocaleString('ja-JP')}万円</div>
+        <div class="kpi-sub tabular">固定{baseFixRate.toFixed(2)}%基準（変動目安 {incomeGuide.varIncomeAt25Man.toLocaleString('ja-JP')}万）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">ゆとり世帯年収（負担率20%）</div>
+        <div class="kpi-value tabular" style="font-size:1.12rem;">{incomeGuide.incomeAt20Man.toLocaleString('ja-JP')}万円</div>
+        <div class="kpi-sub tabular">固定{baseFixRate.toFixed(2)}%基準（変動目安 {incomeGuide.varIncomeAt20Man.toLocaleString('ja-JP')}万）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 3パターン比較テーブル①：返済期間別（25 / 30 / 35年） -->
+  <section class="card section-gap" id="ml-compare-term">
+    <h2 class="card-title">
+      <span>返済期間別の比較（25年 ／ 30年 ／ 35年）</span>
+      <span class="badge badge-tag">元利均等・控除前ベース</span>
+    </h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>返済期間</th>
+            <th class="num">変動{baseVarRate.toFixed(2)}% 月額</th>
+            <th class="num">変動 総利息</th>
+            <th class="num">変動 総返済額</th>
+            <th class="num">固定{baseFixRate.toFixed(2)}% 月額</th>
+            <th class="num">固定 総利息</th>
+            <th class="num">固定 総返済額</th>
+          </tr>
+        </thead>
+        <tbody>
+          {termComparison.map((row) => (
+            <tr class={row.years === 35 ? 'is-current-tier' : ''}>
+              <td><strong>{row.years}年（{row.years * 12}回）</strong></td>
+              <td class="num"><strong>{formatYen(row.varMonthlyYen)}</strong></td>
+              <td class="num">{formatMan(row.varInterestYen)}</td>
+              <td class="num">{formatMan(row.varTotalYen)}</td>
+              <td class="num"><strong>{formatYen(row.fixMonthlyYen)}</strong></td>
+              <td class="num">{formatMan(row.fixInterestYen)}</td>
+              <td class="num">{formatMan(row.fixTotalYen)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 比較テーブル②・③：金利上昇ストレステスト ＆ 繰上返済 vs 新NISA -->
+  <section class="grid-2 section-gap" id="ml-compare-stress-prepay">
+    <article class="card">
+      <h2 class="card-title">
+        <span>金利上昇ストレステスト（35年返済）</span>
+        <span class="badge badge-tag">現行 {baseVarRate.toFixed(2)}% 起点</span>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>金利水準</th>
+              <th class="num">月々返済額</th>
+              <th class="num">現行比（月）</th>
+              <th class="num">総返済額</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rateStressComparison.map((row) => (
+              <tr class={row.deltaPct === 0 ? 'is-current-tier' : ''}>
+                <td>{row.label}</td>
+                <td class="num"><strong>{formatYen(row.monthlyPaymentYen)}</strong></td>
+                <td class="num">{row.monthlyDiffYen === 0 ? '基準' : `+${formatYen(row.monthlyDiffYen)}`}</td>
+                <td class="num">{formatMan(row.totalPaymentYen)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+        ※35年全期間が各金利水準で推移した場合の比較目安です。実際の変動金利は金融機関の「5年・125%ルール」等により月次変化が異なります。
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">
+        <span>繰上返済 vs 新NISA運用 比較</span>
+        <span class="badge badge-live">5年目開始・年利5.0%試算</span>
+      </h2>
+      <p style="margin:0 0 8px;font-size:0.8rem;color:var(--rdl-ink-muted);">
+        想定余剰資金：一括 <strong class="tabular">{prepayVsNisaComparison.prepayLumpMan}万円</strong> ＋ 毎月 <strong class="tabular">{prepayVsNisaComparison.prepayMonthlyMan}万円</strong>（投入総額 <strong class="tabular">{formatMan(pv.totalContributedYen)}</strong>）
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>活用パターン</th>
+              <th class="num">試算結果</th>
+              <th class="num">補足</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>繰上返済（期間短縮型）</td>
+              <td class="num"><strong>{formatMan(pv.prepayNetBenefitYen)}</strong></td>
+              <td class="num">短縮 {Math.floor(pv.monthsSaved / 12)}年{pv.monthsSaved % 12}ヶ月</td>
+            </tr>
+            <tr class="is-current-tier">
+              <td>新NISA運用（想定年率{pv.nisaReturnPct.toFixed(1)}%）</td>
+              <td class="num"><strong>{formatMan(pv.nisaNetBenefitYen)}</strong></td>
+              <td class="num">評価額 {formatMan(pv.nisaFinalValueAfterTaxYen)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+        ※繰上返済は利息軽減 {formatMan(pv.interestSavedYen)} − 控除減少 {formatMan(pv.taxCreditLostYen)}。新NISA運用は元本割れリスクがあり将来の利回りを保証するものではありません（団信保障・流動性の観点もご考慮ください）。
+      </p>
+    </article>
+  </section>
+
+  <!-- 4. 借入額帯別の固有解説 ＆ 目安年収の手取りページ相互リンク -->
+  <section class="card section-gap" id="ml-band-points">
+    <h2 class="card-title">
+      <span>{bandAnalysis.heading}</span>
+      <span class="badge badge-tag">{bandAnalysis.zoneLabel}</span>
+    </h2>
+    <div class="grid-2">
+      {bandAnalysis.points.map((pt) => (
+        <div class={`income-point-card ${pt.accent === 'secondary' ? 'is-secondary' : 'is-primary'}`}>
+          <h3 class="income-point-title">{pt.title}</h3>
+          <p class="income-point-detail">{pt.detail}</p>
+        </div>
+      ))}
+    </div>
+
+    <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--rdl-border);border-radius:var(--rdl-radius-sm);background:var(--rdl-surface-sub);">
+      <div style="font-size:0.84rem;font-weight:800;color:var(--rdl-ink);margin-bottom:8px;">
+        目安世帯年収に近い「手取り・ふるさと納税上限」詳細ページを見る
+      </div>
+      <div class="income-chip-list">
+        {incomeGuide.linkedIncomes.map((lk) => (
+          <a href={lk.href} class="income-chip-link tabular">
+            年収{lk.label}万円（{lk.roleLabel}） →
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <p style="margin:12px 0 0;font-size:0.78rem;color:var(--rdl-ink-muted);line-height:1.55;">
+      公式出典：
+      <a href={taxRules.source_urls.mlit_housing_loan} target="_blank" rel="noopener noreferrer">国土交通省 住宅ローン減税</a> ／
+      <a href={taxRules.source_urls.nta_housing_loan} target="_blank" rel="noopener noreferrer">国税庁 No.1211-1</a>
+    </p>
+  </section>
+
+  <!-- 5. 初期借入額プリセット済みインタラクティブ試算 -->
+  <div class="section-gap" id="ml-widget-wrap">
+    <MortgageCompareWidget initialLoanMan={loanMan} showCrossLinks={false} />
+  </div>
+
+  <!-- 6. 前後借入額リンク ＋ 全11借入額チップ一覧 -->
+  <section class="card section-gap" id="ml-internal-nav" aria-label="他の借入額ページへ移動">
+    <h2 class="card-title">
+      <span>他の借入額ページと比較する（2,000万〜8,000万円）</span>
+      <a href="/tools/mortgage-compare/" style="font-size:0.82rem;font-weight:700;">住宅ローントップへ →</a>
+    </h2>
+
+    <div class="income-prev-next">
+      {prevLoanMan !== null && prevLabel !== null ? (
+        <a href={`/tools/mortgage-compare/loan-${prevLoanMan}/`} class="income-nav-btn">
+          ← 借入額{prevLabel}万円を見る
+        </a>
+      ) : (
+        <a href="/tools/mortgage-compare/" class="income-nav-btn is-parent">
+          ← 住宅ローントップへ戻る
+        </a>
+      )}
+      {nextLoanMan !== null && nextLabel !== null ? (
+        <a href={`/tools/mortgage-compare/loan-${nextLoanMan}/`} class="income-nav-btn is-next">
+          借入額{nextLabel}万円を見る →
+        </a>
+      ) : (
+        <a href="/tools/mortgage-compare/" class="income-nav-btn is-parent is-next">
+          住宅ローントップへ戻る →
+        </a>
+      )}
+    </div>
+
+    <div class="income-chip-list" role="navigation" aria-label="借入額別ページ一覧">
+      {MORTGAGE_LOAN_PAGES_MAN.map((man) => {
+        const label = man.toLocaleString('ja-JP');
+        const isCurrent = man === loanMan;
+        return (
+          <a
+            href={`/tools/mortgage-compare/loan-${man}/`}
+            class={`income-chip-link tabular ${isCurrent ? 'active' : ''}`}
+            aria-current={isCurrent ? 'page' : undefined}
+          >
+            {label}万円
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 7. 関連ツール導線（3列等高カード） -->
+  <section class="grid-3 section-gap" id="ml-cross-links">
+    <article class="card" style="border-top:4px solid var(--rdl-primary);">
+      <span class="badge badge-live">手取り・ふるさと納税</span>
+      <h3 style="margin:8px 0 6px;font-size:1.0rem;">目安年収{primaryIncomeLabel}万円の手取り・税負担を確認</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        令和8年12月施行の最新税制で実際の手取り額・社会保険料・ふるさと納税上限を確認できます。
+      </p>
+      <a href={`/tools/takehome-tax/income-${incomeGuide.primaryIncomeMan}/`} class="cta-btn">
+        年収{primaryIncomeLabel}万円の手取りへ →
+      </a>
+    </article>
+
+    <article class="card" style="border-top:4px solid var(--rdl-secondary);">
+      <span class="badge badge-live">人生マネー総合診断</span>
+      <h3 style="margin:8px 0 6px;font-size:1.0rem;">住宅ローン込みで100歳までの純資産推移を診断</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        手取り・住宅ローン・NISA・年金を1つのキャッシュフローへ統合して総合点検できます。
+      </p>
+      <a href="/tools/life-plan/" class="cta-btn" style="background:var(--rdl-secondary);">
+        人生マネー総合診断へ →
+      </a>
+    </article>
+
+    <article class="card" style="border-top:4px solid var(--rdl-primary);">
+      <span class="badge badge-tag">自治体・生活費比較</span>
+      <h3 style="margin:8px 0 6px;font-size:1.0rem;">住む街で物件単価・実質可処分所得はどれくらい違う？</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--rdl-ink-muted);">
+        全国主要100自治体の取引単価・物価・空き家リスクを並べて比較できます。
+      </p>
+      <a href="/" class="cta-btn">
+        100自治体比較へ →
+      </a>
+    </article>
+  </section>
+
+  <!-- 8. 外部サービス導線（親ページ同一カテゴリ・auひかり表示／松井証券iDeCo非混入） -->
+  <ContextualCta
+    categories={['mortgage', 'fp_consultation', 'internet']}
+    heading={`住宅ローン${amountLabel}万円の見直し・入居時の固定費（光回線）チェック`}
+  />
+
+  <!-- 9. よくある質問（FAQ） -->
+  <section class="card section-gap" id="ml-faq">
+    <h2 class="card-title">住宅ローン{amountLabel}万円に関するよくある質問（FAQ）</h2>
+    <div class="faq-list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div class="disclaimer-box">
+    <strong>重要免責事項：</strong>
+    本ページの数値は令和8年度（2026〜2030年入居）公表の住宅ローン減税基準および元利均等返済の概算モデルに基づくシミュレーションです。
+    融資審査の可否・実際の借入金利・事務手数料・保証料・団信上乗せ金利・将来の変動金利・NISA運用成果・確定税額を保証するものではありません。
+    最終的な借入・借換え・繰上返済・税務判断は金融機関・税理士等の専門家へご確認ください。
+  </div>
+</BaseLayout>

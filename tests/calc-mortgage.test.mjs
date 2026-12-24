@@ -5,6 +5,8 @@ import {
   simulateLoanSchedule,
   findBreakevenRateAfter5Years,
   simulateMortgageCompare,
+  MORTGAGE_LOAN_PAGES_MAN,
+  buildMortgageLoanPageData,
 } from '../src/lib/calc-mortgage-core.mjs';
 
 test('4,000万円・35年 元利均等（変動0.60% vs 固定1.90%）の月額・総利息精度', () => {
@@ -256,4 +258,82 @@ test('エッジケース：借入0円・金利0%・5年〜50年・繰上額が�
   assert.equal(term50.variable.yearly[50].remainingBalanceYen, 0);
   assert.ok(Number.isFinite(term50.prepayVsNisa.nisaFinalValueAfterTaxYen));
   assert.equal(term50.prepayVsNisa.nisaOverflowUsed, true);
+});
+
+test('buildMortgageLoanPageData generates valid monotonic data, income links, FAQs, and prev/next for all 11 loan amounts', () => {
+  const forbidden = [
+    '審査に通る',
+    '必ず借りられる',
+    '必ず儲かる',
+    '絶対に得',
+    '必ず得する',
+    'おすすめ',
+    '買うべき',
+    '業界最高',
+    '業界最安',
+    'No.1',
+    '一番お得',
+    'Tool #',
+    'ツール#',
+  ];
+
+  assert.equal(MORTGAGE_LOAN_PAGES_MAN.length, 11);
+
+  MORTGAGE_LOAN_PAGES_MAN.forEach((man, idx) => {
+    const data = buildMortgageLoanPageData(man);
+    assert.equal(data.loanMan, man);
+    assert.equal(data.baseCompare.principalYen, man * 10000);
+
+    // Term comparison monotonicity: 25 > 30 > 35 monthly; 25 < 30 < 35 interest & total
+    assert.equal(data.termComparison.length, 3);
+    const [t25, t30, t35] = data.termComparison;
+    assert.ok(t25.varMonthlyYen > t30.varMonthlyYen && t30.varMonthlyYen > t35.varMonthlyYen);
+    assert.ok(t25.fixMonthlyYen > t30.fixMonthlyYen && t30.fixMonthlyYen > t35.fixMonthlyYen);
+    assert.ok(t25.varInterestYen < t30.varInterestYen && t30.varInterestYen < t35.varInterestYen);
+    assert.ok(t25.fixTotalYen < t30.fixTotalYen && t30.fixTotalYen < t35.fixTotalYen);
+
+    // Rate stress monotonicity: 0 < +0.5 < +1.0 < +1.5 < +2.0%
+    assert.equal(data.rateStressComparison.length, 5);
+    assert.equal(data.rateStressComparison[0].monthlyDiffYen, 0);
+    for (let i = 1; i < data.rateStressComparison.length; i++) {
+      const prev = data.rateStressComparison[i - 1];
+      const cur = data.rateStressComparison[i];
+      assert.ok(cur.monthlyPaymentYen > prev.monthlyPaymentYen);
+      assert.ok(cur.totalInterestYen > prev.totalInterestYen);
+      assert.ok(cur.totalPaymentYen > prev.totalPaymentYen);
+    }
+
+    // Household income guide & links
+    assert.ok(data.incomeGuide.incomeAt25Man > 0);
+    assert.ok(data.incomeGuide.incomeAt20Man > data.incomeGuide.incomeAt25Man);
+    assert.ok(data.incomeGuide.linkedIncomes.length >= 2);
+    const seen = new Set();
+    for (const lk of data.incomeGuide.linkedIncomes) {
+      assert.ok(lk.incomeMan >= 300 && lk.incomeMan <= 1500);
+      assert.equal(seen.has(lk.incomeMan), false);
+      seen.add(lk.incomeMan);
+    }
+
+    // Tax credit sanity
+    assert.ok(data.maxTaxCredit.newLongChildYen >= data.maxTaxCredit.newLongGeneralYen);
+    assert.ok(data.maxTaxCredit.newLongGeneralYen >= data.maxTaxCredit.usedEnergyGeneralYen);
+
+    // Band analysis & FAQs
+    assert.ok(data.bandAnalysis.points.length >= 4);
+    assert.equal(data.faqs.length, 4);
+    assert.equal(new Set(data.faqs.map((f) => f.q)).size, 4);
+    for (const f of data.faqs) {
+      assert.ok(f.q.includes(data.amountLabel));
+      assert.ok(f.a.trim().length > 0);
+    }
+
+    const blob = JSON.stringify({ bandAnalysis: data.bandAnalysis, faqs: data.faqs });
+    for (const bad of forbidden) {
+      assert.equal(blob.includes(bad), false, `forbidden phrase "${bad}" found for loan ${man}万`);
+    }
+
+    // Prev / Next links
+    assert.equal(data.prevLoanMan, idx === 0 ? null : MORTGAGE_LOAN_PAGES_MAN[idx - 1]);
+    assert.equal(data.nextLoanMan, idx === MORTGAGE_LOAN_PAGES_MAN.length - 1 ? null : MORTGAGE_LOAN_PAGES_MAN[idx + 1]);
+  });
 });
