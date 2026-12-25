@@ -7,7 +7,13 @@ interface Props {
 }
 
 const { categories, heading = '次の意思決定に役立つ外部サービス' } = Astro.props;
-const offers = getActiveOffers(categories).slice(0, 2);
+const offers = getActiveOffers(categories).slice(0, 3);
+const gridClass =
+  offers.length >= 3
+    ? 'grid-3 cta-offers-grid'
+    : offers.length === 2
+      ? 'grid-2 cta-offers-grid'
+      : 'cta-offers-single';
 ---
 
 {offers.length > 0 && (
@@ -16,7 +22,7 @@ const offers = getActiveOffers(categories).slice(0, 2);
       <strong style="font-size:0.9rem;">{heading}</strong>
       <span class="badge badge-pr">PR</span>
     </div>
-    <div class={offers.length > 1 ? 'grid-2 cta-offers-grid' : 'cta-offers-single'}>
+    <div class={gridClass}>
       {offers.map((offer) => (
         <div class="cta-offer-item">
           <div style="font-size:0.74rem;color:var(--rdl-ink-subtle);font-weight:700;">{offer.label}</div>

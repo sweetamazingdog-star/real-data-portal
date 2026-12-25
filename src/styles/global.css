@@ -590,6 +590,12 @@ tr:hover td {
   margin-top: 0;
 }
 
+.cta-offers-grid.grid-3 .cta-btn {
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
 .cta-btn {
   display: inline-flex;
   align-items: center;
