@@ -22,6 +22,16 @@ MIN_PROBE_SAMPLES = 10
 MIN_VALID_CITIES = 80
 
 
+def _redact_api_key(text: str, api_key: str) -> str:
+    out = str(text)
+    if api_key:
+        out = out.replace(api_key, "[REDACTED]")
+        quoted = urllib.parse.quote(api_key, safe="")
+        if quoted and quoted != api_key:
+            out = out.replace(quoted, "[REDACTED]")
+    return out
+
+
 def fetch_city_year(api_key: str, city_code: str, year: int, retries: int = 3) -> list[dict]:
     params = urllib.parse.urlencode({"year": str(year), "city": city_code})
     url = f"{MLIT_XIT001_URL}?{params}"
@@ -42,14 +52,16 @@ def fetch_city_year(api_key: str, city_code: str, year: int, retries: int = 3) -
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
                 return []
+            safe_msg = _redact_api_key(str(exc), api_key)
             if attempt == retries - 1:
-                raise
+                raise RuntimeError(f"[MLIT] HTTP {exc.code} failed ({city_code}/{year}): {safe_msg}") from None
             print(f"[MLIT] HTTP {exc.code} retry {attempt + 1}/{retries} ({city_code}/{year})", file=sys.stderr)
             time.sleep(2.5 * (attempt + 1))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, gzip.BadGzipFile, EOFError, OSError) as exc:
+            safe_msg = _redact_api_key(str(exc), api_key)
             if attempt == retries - 1:
-                raise
-            print(f"[MLIT] retry {attempt + 1}/{retries} ({city_code}/{year}): {exc}", file=sys.stderr)
+                raise RuntimeError(f"[MLIT] request failed ({city_code}/{year}): {safe_msg}") from None
+            print(f"[MLIT] retry {attempt + 1}/{retries} ({city_code}/{year}): {safe_msg}", file=sys.stderr)
             time.sleep(2.5 * (attempt + 1))
     return []
 

@@ -175,12 +175,21 @@ const basePopYear = DATASET_META.population_years[0];
   import { DEFAULT_ANNUAL_INCOME_MAN, MAX_INCOME_MAN, MIN_INCOME_MAN } from '../config/simulator';
 
   const payloadEl = document.getElementById('compare-payload');
+  type ComparePayload = {
+    cities: CityData[];
+    popYears: number[];
+    priceYears: number[];
+  };
+  let parsedPayload: ComparePayload | null = null;
   if (payloadEl && payloadEl.textContent) {
-    const payload = JSON.parse(payloadEl.textContent) as {
-      cities: CityData[];
-      popYears: number[];
-      priceYears: number[];
-    };
+    try {
+      parsedPayload = JSON.parse(payloadEl.textContent) as ComparePayload;
+    } catch {
+      parsedPayload = null;
+    }
+  }
+  if (parsedPayload) {
+    const payload = parsedPayload;
     const bySlug = new Map<string, CityData>(payload.cities.map((c) => [c.slug, c]));
 
     const selA = document.getElementById('city-a') as HTMLSelectElement;

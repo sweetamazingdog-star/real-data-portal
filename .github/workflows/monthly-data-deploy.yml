@@ -116,17 +116,34 @@ jobs:
         uses: actions/github-script@v7
         env:
           ERROR_REASON: ${{ steps.data_refresh.outputs.error_reason }}
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+          MLIT_API_KEY: ${{ secrets.MLIT_API_KEY }}
         with:
           script: |
             const fs = require('fs');
+            const sanitize = (input) => {
+              let out = String(input || '');
+              for (const raw of [process.env.ESTAT_APP_ID, process.env.MLIT_API_KEY]) {
+                if (!raw) continue;
+                out = out.split(raw).join('[REDACTED]');
+                const enc = encodeURIComponent(raw);
+                if (enc && enc !== raw) {
+                  out = out.split(enc).join('[REDACTED]');
+                }
+              }
+              out = out.replace(/([?&](?:appId|api_?key|token|key)=)[^&\s'"\]]+/gi, '$1[REDACTED]');
+              out = out.replace(/(Ocp-Apim-Subscription-Key\s*[:=]\s*)\S+/gi, '$1[REDACTED]');
+              return out;
+            };
             const title = '[自動監視] 月次公的データ更新に失敗・ロールバックしました';
             const tail = fs.existsSync('/tmp/refresh_error.log')
-              ? fs.readFileSync('/tmp/refresh_error.log', 'utf8').slice(-2500)
+              ? sanitize(fs.readFileSync('/tmp/refresh_error.log', 'utf8').slice(-2500))
               : '(ログなし)';
+            const reason = sanitize(process.env.ERROR_REASON || '不明');
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
               `月次データ更新ワークフローで異常を検知したため、**前回正常データ（cities_100.json）を保護・復元**しました。`,
-              `- 原因: ${process.env.ERROR_REASON || '不明'}`,
+              `- 原因: ${reason}`,
               `- 実行ログ: ${runUrl}`,
               '',
               '```text',

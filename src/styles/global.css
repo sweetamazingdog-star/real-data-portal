@@ -77,6 +77,35 @@ svg text {
   padding: 0 20px;
 }
 
+/* Skip link (WCAG 2.4.1) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--rdl-primary);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: var(--rdl-radius-sm);
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.2);
+  text-decoration: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.site-main:focus {
+  outline: none;
+}
+
 /* Header */
 .site-header {
   position: sticky;
@@ -2925,6 +2954,13 @@ tr:hover td {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.lp-sync-chips .badge {
+  white-space: normal;
+  line-height: 1.4;
+  max-width: 100%;
 }
 
 .lp-sync-ok-text {

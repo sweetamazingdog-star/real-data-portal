@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -17,19 +18,57 @@ CONFIG_PATH = ROOT / "scripts" / "estat_config.json"
 OUT_PATH = ROOT / "data" / "raw" / "estat_latest.json"
 ESTAT_BASE = "https://api.e-stat.go.jp/rest/3.0/app/json"
 
+_QUERY_SECRET_RE = re.compile(r"(?i)([?&](?:appId|api_?key|token|key)=)[^&\s'\"\]]+")
+
+
+def redact_secrets(text: str, secrets: list[str] | None = None) -> str:
+    """Mask API keys and query-parameter credentials from logs and error messages."""
+    sanitized = str(text)
+    if secrets:
+        for secret in secrets:
+            if not secret:
+                continue
+            sanitized = sanitized.replace(secret, "[REDACTED]")
+            quoted = urllib.parse.quote(secret, safe="")
+            if quoted and quoted != secret:
+                sanitized = sanitized.replace(quoted, "[REDACTED]")
+    sanitized = _QUERY_SECRET_RE.sub(r"\1[REDACTED]", sanitized)
+    return sanitized
+
+
+def _check_result_status(data: dict, endpoint: str, secret_vals: list[str]) -> None:
+    if not isinstance(data, dict):
+        raise RuntimeError(f"[e-Stat] {endpoint} returned non-object JSON payload")
+    for root_key in ("GET_STATS_LIST", "GET_STATS_DATA"):
+        section = data.get(root_key)
+        if not isinstance(section, dict):
+            continue
+        result = section.get("RESULT")
+        if not isinstance(result, dict) or "STATUS" not in result:
+            continue
+        status = str(result.get("STATUS", "")).strip()
+        if status and status not in {"0", "1"}:
+            err_msg = redact_secrets(str(result.get("ERROR_MSG", "unknown error")), secret_vals)
+            raise RuntimeError(f"[e-Stat] {endpoint} API status={status}: {err_msg}")
+
 
 def api_get(endpoint: str, params: dict[str, str], retries: int = 3) -> dict:
+    secret_vals = [v for k, v in params.items() if k.lower() in {"appid", "apikey", "api_key"} and v]
     url = f"{ESTAT_BASE}/{endpoint}?{urllib.parse.urlencode(params)}"
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "RealDataLabBot/1.0"})
             with urllib.request.urlopen(req, timeout=45) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
+                data = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            safe_msg = redact_secrets(str(exc), secret_vals)
             if attempt == retries - 1:
-                raise
-            print(f"[e-Stat] retry {attempt + 1}/{retries} after error: {exc}", file=sys.stderr)
+                raise RuntimeError(f"[e-Stat] {endpoint} request failed: {safe_msg}") from None
+            print(f"[e-Stat] retry {attempt + 1}/{retries} after error: {safe_msg}", file=sys.stderr)
             time.sleep(2 * (attempt + 1))
+            continue
+        _check_result_status(data, endpoint, secret_vals)
+        return data
     raise RuntimeError("unreachable")
 
 

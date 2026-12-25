@@ -288,12 +288,21 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
     import { DEFAULT_ANNUAL_INCOME_MAN, MAX_INCOME_MAN, MIN_INCOME_MAN } from '../../config/simulator';
 
     const el = document.getElementById('single-city-payload');
+    type SingleCityPayload = {
+      city: CityData;
+      popYears: number[];
+      priceYears: number[];
+    };
+    let parsedSingle: SingleCityPayload | null = null;
     if (el && el.textContent) {
-      const { city, popYears, priceYears } = JSON.parse(el.textContent) as {
-        city: CityData;
-        popYears: number[];
-        priceYears: number[];
-      };
+      try {
+        parsedSingle = JSON.parse(el.textContent) as SingleCityPayload;
+      } catch {
+        parsedSingle = null;
+      }
+    }
+    if (parsedSingle) {
+      const { city, popYears, priceYears } = parsedSingle;
 
       const inp = document.getElementById('sc-income') as HTMLInputElement;
       const hh = document.getElementById('sc-hh') as HTMLSelectElement;
