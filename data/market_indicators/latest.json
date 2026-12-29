@@ -1,6 +1,6 @@
 {
-  "as_of_date": "2026-12-24",
-  "updated_at": "2026-12-28T22:27:55Z",
+  "as_of_date": "2026-12-28",
+  "updated_at": "2026-12-29T22:24:01Z",
   "source": "FRED（米セントルイス連銀）",
   "vix_status": "normal",
   "vix_status_label": "平常水準",
@@ -9,17 +9,17 @@
     "vix": {
       "label": "VIX指数（恐怖指数）",
       "unit": "",
-      "value": 14.82,
-      "delta": -0.86,
-      "date": "2026-12-24",
+      "value": 15.43,
+      "delta": 0.61,
+      "date": "2026-12-28",
       "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
     },
     "us10y": {
       "label": "米10年債利回り",
       "unit": "%",
       "value": 5.04,
-      "delta": 0.01,
-      "date": "2026-12-24",
+      "delta": 0.0,
+      "date": "2026-12-28",
       "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
     },
     "wti": {
