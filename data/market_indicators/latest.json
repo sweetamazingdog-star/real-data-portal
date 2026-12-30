@@ -1,6 +1,6 @@
 {
-  "as_of_date": "2026-12-28",
-  "updated_at": "2026-12-29T22:24:01Z",
+  "as_of_date": "2026-12-29",
+  "updated_at": "2026-12-30T22:29:09Z",
   "source": "FRED（米セントルイス連銀）",
   "vix_status": "normal",
   "vix_status_label": "平常水準",
@@ -9,25 +9,25 @@
     "vix": {
       "label": "VIX指数（恐怖指数）",
       "unit": "",
-      "value": 15.43,
-      "delta": 0.61,
-      "date": "2026-12-28",
+      "value": 15.55,
+      "delta": 0.12,
+      "date": "2026-12-29",
       "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
     },
     "us10y": {
       "label": "米10年債利回り",
       "unit": "%",
-      "value": 5.04,
-      "delta": 0.0,
-      "date": "2026-12-28",
+      "value": 5.07,
+      "delta": 0.03,
+      "date": "2026-12-29",
       "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
     },
     "wti": {
       "label": "WTI原油価格",
       "unit": "ドル",
-      "value": 86.64,
-      "delta": 2.17,
-      "date": "2026-12-22",
+      "value": 80.9,
+      "delta": -1.52,
+      "date": "2026-12-29",
       "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO"
     },
     "usdjpy": {
