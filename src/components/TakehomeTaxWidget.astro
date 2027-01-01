@@ -1,4 +1,6 @@
 ---
+import DataSculpture from './DataSculpture.astro';
+import ActionDeck from './ActionDeck.astro';
 import {
   TAKEHOME_DEFAULTS,
   TAKEHOME_RULES,
@@ -225,6 +227,13 @@ const familyList = Object.values(FAMILY_PRESETS);
     <span class="badge badge-tag" id="th-basic-ded-badge">基礎控除：所得税 {Math.round(initRes.basicDeductionItYen / 10000)}万 ／ 住民税 {Math.round(initRes.basicDeductionRtYen / 10000)}万</span>
   </h2>
 
+  <DataSculpture
+    tag="TAX OPTIMIZATION STATUS"
+    initialLabel={initRes.idecoComparison.isGuidePreview ? '節税枠 未活用' : '節税最適化モード'}
+    initialSub="条件変更に応じて試算ステータスをリアルタイム判定"
+    ariaLabel="節税ステータス表示"
+  />
+
   <div class="th-pillars-grid">
     <article class="th-pillar is-takehome">
       <div class="th-pillar-label">1. 年間手取り額</div>
@@ -257,6 +266,19 @@ const familyList = Object.values(FAMILY_PRESETS);
       </div>
     </article>
   </div>
+
+  <ActionDeck
+    toolId="takehome"
+    eyebrow="試算結果に基づく次の一手（ブラウザ内自動判定・リアルタイム連動）"
+    initialTitle="iDeCo 未活用：所得控除枠の活用で毎年の税負担軽減を確認する"
+    initialAnchorOld={`年間手取り：${formatYen(initRes.takeHomeAnnualYen)}`}
+    initialAnchorNew={`iDeCo節税：${initRes.idecoComparison.isGuidePreview ? '0円（現在）' : formatYen(initRes.idecoComparison.idecoTaxSavingAnnualYen)}`}
+    primaryCategory="securities_account"
+    subCategories={['fp_consultation', 'internet']}
+    altHref="/tools/nisa-ideco-exit/"
+    altLabel="iDeCo の出口・受取税差も試算する ›"
+    trustBasis="公的データ基準（国税庁・協会けんぽ）"
+  />
 </section>
 
 <!-- 内訳ビジュアル（ドーナツSVG＋テーブル） -->

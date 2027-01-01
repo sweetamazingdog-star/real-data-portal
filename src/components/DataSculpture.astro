@@ -1,0 +1,24 @@
+---
+interface Props {
+  tag: string;
+  initialLabel: string;
+  initialSub: string;
+  ariaLabel?: string;
+}
+
+const {
+  tag,
+  initialLabel,
+  initialSub,
+  ariaLabel = '試算結果ステータス表示',
+} = Astro.props;
+---
+
+<div class="sculpture-stage is-tool-full-stage" id="dataSculptureStage" aria-label={ariaLabel}>
+  <canvas id="dataSculptureCanvas"></canvas>
+  <div class="sculpture-hud">
+    <div class="sculpture-hud-tag">{tag}</div>
+    <div class="sculpture-hud-label" id="sculptureHudLabel">{initialLabel}</div>
+    <div class="sculpture-hud-sub" id="sculptureHudSub">{initialSub}</div>
+  </div>
+</div>

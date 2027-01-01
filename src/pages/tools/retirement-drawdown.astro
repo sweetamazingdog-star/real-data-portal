@@ -75,8 +75,8 @@ const structuredData = [
   </nav>
 
   <section class="hero">
-    <span class="hero-kicker" style="background:var(--rdl-secondary-soft);color:#115e59;">完全無料・登録不要・{RETIREMENT_RULES.label}</span>
-    <h1>老後資金・公的年金手取り・<br />資産取り崩し（4%ルール）シミュレーター</h1>
+    <span class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>完全無料・登録不要・{RETIREMENT_RULES.label}</span>
+    <h1 data-split-text>老後資金・<span class="hero-gradient-text">公的年金手取り</span>・<br />資産取り崩し（4%ルール）シミュレーター</h1>
     <p>
       65歳時点の金融資産・希望生活費・年金額面から、「税・社会保険料を引いた年金の実質手取り」「資産寿命（枯渇年齢）」
       「95歳・100歳まで安心して使える上限予算」「60/65/70/75歳の手取り損益分岐点」を一発で可視化します。
@@ -86,8 +86,8 @@ const structuredData = [
   <RetirementDrawdownWidget />
 
   <ContextualCta
-    categories={['fp_consultation', 'securities_account']}
-    heading="老後資金づくり・取り崩し計画の見直しに役立つ外部サービス"
+    categories={['fp_consultation', 'internet']}
+    heading="老後資金づくり・取り崩し計画・固定費見直しに役立つ外部サービス"
   />
 
   <section class="card section-gap">

@@ -1,4 +1,6 @@
 ---
+import DataSculpture from './DataSculpture.astro';
+import ActionDeck from './ActionDeck.astro';
 import {
   NISA_IDECO_DEFAULTS,
   simulateAccumulation,
@@ -709,6 +711,13 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
     <span class="badge badge-tag">3つの核心</span>
   </h2>
 
+  <DataSculpture
+    tag="EXIT DIAGNOSIS STATUS"
+    initialLabel="積立・出口モデルを解析中…"
+    initialSub="条件変更に応じて試算ステータスをリアルタイム判定"
+    ariaLabel="出口試算ステータス表示"
+  />
+
   <div class="grid-4" style="margin-bottom:14px;">
     <div class="kpi">
       <div class="kpi-label" id="ni-kpi-nom-label">受取開始時 名目残高（{initAcc.receiveAge}歳）</div>
@@ -725,9 +734,9 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       <div class="kpi-value" id="ni-kpi-saving">{formatMan(initAcc.totalIdecoTaxSavingYen)}</div>
       <div class="kpi-sub" id="ni-kpi-saving-sub">年間 {formatMan(initAcc.annualIdecoTaxSavingYen)}（目安率 {initAcc.effectiveTaxSavingRatePct}%）</div>
     </div>
-    <div class="kpi" style="background:var(--rdl-secondary-soft);border-color:#99f6e4;">
-      <div class="kpi-label" id="ni-kpi-best-label" style="color:var(--rdl-secondary);">iDeCo最適受取 手取り額</div>
-      <div class="kpi-value" id="ni-kpi-best-net" style="color:#115e59;">{formatMan(initBest.idecoNetYen)}</div>
+    <div class="kpi is-best-kpi">
+      <div class="kpi-label" id="ni-kpi-best-label">iDeCo最適受取 手取り額</div>
+      <div class="kpi-value" id="ni-kpi-best-net">{formatMan(initBest.idecoNetYen)}</div>
       <div class="kpi-sub" id="ni-kpi-best-sub">最不利比 +{formatMan(initExit.maxSavingsVsWorstYen)} 有利</div>
     </div>
   </div>
@@ -805,6 +814,19 @@ const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(yMax * r));
       </ul>
     </article>
   </div>
+
+  <ActionDeck
+    toolId="nisa"
+    eyebrow="試算結果に基づく次の一手（ブラウザ内自動判定・文脈連動）"
+    initialTitle="出口戦略と長期運用コストの見直しポイントを確認する"
+    initialAnchorOld={`想定残高：${formatMan(initAcc.totalNominalYen)}`}
+    initialAnchorNew={`最適受取手取り：${formatMan(initBest.idecoNetYen)}`}
+    primaryCategory="fp_consultation"
+    subCategories={['securities_account']}
+    altHref="/tools/takehome-tax/"
+    altLabel="毎年の手取り・iDeCo 節税額も確認する ›"
+    trustBasis="公的データ基準（国税庁・金融庁・厚労省）"
+  />
 
   <div class="rd-next-bar">
     <span class="rd-next-text">この想定残高で「老後何歳まで持つか・年金手取り・4%ルール」を続けて試算できます。</span>

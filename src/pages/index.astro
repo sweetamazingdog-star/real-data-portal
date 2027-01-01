@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CityCompareWidget from '../components/CityCompareWidget.astro';
+import PinGapStory from '../components/PinGapStory.astro';
 import ContextualCta from '../components/ContextualCta.astro';
 import { SITE_CONFIG } from '../config/site';
 import { ALL_CITIES, DATASET_SUMMARY, riskBadgeClass } from '../lib/dataset';
@@ -44,18 +45,20 @@ const structuredData = {
 
 <BaseLayout title={title} description={SITE_CONFIG.defaultDescription} canonicalPath="/" structuredData={structuredData}>
   <section class="hero">
-    <span class="hero-kicker">完全無料・公的データ基準・登録不要</span>
-    <h1>表面の年収に騙されない。<br />2つの自治体を「実質手取り × 将来リスク」で比較診断</h1>
+    <span class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>完全無料・公的データ基準・登録不要</span>
+    <h1 data-split-text>表面の年収に騙されない。<br />2つの自治体を「<span class="hero-gradient-text">実質手取り × 将来リスク</span>」で比較診断</h1>
     <p>
       東京23区・政令指定都市・人気移住先など全国主要100自治体を収録。総務省e-Statと国土交通省 不動産情報ライブラリの指標構造を用い、
       税・社会保険・住居費・物価を差し引いた実質可処分余力と人口推移・空き家率を瞬時に可視化します。
     </p>
   </section>
 
+  <PinGapStory />
+
   <section class="lp-flagship-banner section-gap" aria-label="人生マネー総合診断ダッシュボードへの導線">
     <div class="lp-flagship-body">
-      <span class="badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">人生マネー総合診断</span>
-      <h2 style="margin:6px 0 4px;font-size:1.15rem;color:#064e3b;">全5ツール統合：人生マネー総合診断ダッシュボード</h2>
+      <span class="badge rdl-flagship-badge">人生マネー総合診断</span>
+      <h2 class="rdl-flagship-heading">全5ツール統合：人生マネー総合診断ダッシュボード</h2>
       <p style="margin:0;font-size:0.86rem;color:var(--rdl-ink-muted);">
         手取り・自治体・住宅ローン・NISA/iDeCo・老後取り崩しをブラウザ内自動連携し、現在年齢〜100歳の純資産推移と確認ポイントを一画面で診断できます。
       </p>
@@ -199,7 +202,7 @@ const structuredData = {
       </div>
       <div class="teaser-actions">
         <a href="/tools/nisa-ideco-exit/" class="cta-btn" style="background:var(--rdl-secondary);margin-top:0;">NISA・iDeCo試算へ →</a>
-        <a href="/tools/" class="btn-preset" style="background:#fff;text-decoration:none;padding:8px 14px;">ツール一覧</a>
+        <a href="/tools/" class="btn-preset rdl-tools-btn">ツール一覧</a>
       </div>
     </article>
   </section>

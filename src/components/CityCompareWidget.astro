@@ -1,5 +1,6 @@
 ---
 import { ALL_CITIES, DATASET_META } from '../lib/dataset';
+import ActionDeck from './ActionDeck.astro';
 import { SITE_CONFIG } from '../config/site';
 import { marketAssumptions } from '../lib/calc-disposable';
 import { safeJsonForScript } from '../lib/url-params';
@@ -106,8 +107,8 @@ const basePopYear = DATASET_META.population_years[0];
       <div class="compare-banner-sub" id="banner-sub"></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a id="link-city-a" href={`/cities/${defaultA}/`} class="btn-preset" style="background:#fff;text-decoration:none;">Aの詳細診断 →</a>
-      <a id="link-city-b" href={`/cities/${defaultB}/`} class="btn-preset" style="background:#fff;text-decoration:none;">Bの詳細診断 →</a>
+      <a id="link-city-a" href={`/cities/${defaultA}/`} class="btn-preset rdl-city-link-btn">Aの詳細診断 →</a>
+      <a id="link-city-b" href={`/cities/${defaultB}/`} class="btn-preset rdl-city-link-btn">Bの詳細診断 →</a>
     </div>
   </div>
 
@@ -133,6 +134,17 @@ const basePopYear = DATASET_META.population_years[0];
       <div class="kpi-sub" id="kpi-risk-sub"></div>
     </div>
   </div>
+
+  <ActionDeck
+    toolId="home"
+    eyebrow="試算結果に基づく次の一手（ブラウザ内自動判定）"
+    initialTitle="住み替えや固定費見直しの差額を、家計全体で確認する"
+    primaryCategory="fp_consultation"
+    subCategories={['internet']}
+    altHref="/tools/takehome-tax/"
+    altLabel="手取り・ふるさと納税上限も試算する ›"
+    trustBasis="公的データ基準（e-Stat・国交省）"
+  />
 </section>
 
 <section class="grid-3 section-gap">

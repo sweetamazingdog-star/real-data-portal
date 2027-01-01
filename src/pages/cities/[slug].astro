@@ -199,7 +199,7 @@ const pctOf = (v: number) => Math.max(6, Math.min(100, Math.round((Math.max(0, v
         <div class="kpi-value" id="sc-living">{formatMan(baseRent.annualLivingCostYen)}</div>
         <div class="kpi-sub">物価指数 {city.cpi_regional_index}</div>
       </div>
-      <div class="kpi" style="background:var(--rdl-primary-soft);border-color:#bfdbfe;">
+      <div class="kpi rdl-city-highlight-kpi">
         <div class="kpi-label" style="color:var(--rdl-primary-dark);">実質可処分余力（年額）</div>
         <div class="kpi-value" id="sc-disp" style="color:var(--rdl-primary-dark);">{formatMan(baseRent.realDisposableAnnualYen)}</div>
         <div class="kpi-sub" id="sc-disp-sub">月平均 {formatMan(baseRent.realDisposableMonthlyYen)} / 負担率 {baseRent.effectiveBurdenPct}%</div>

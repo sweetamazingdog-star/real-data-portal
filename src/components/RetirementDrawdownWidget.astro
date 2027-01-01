@@ -1,4 +1,6 @@
 ---
+import DataSculpture from './DataSculpture.astro';
+import ActionDeck from './ActionDeck.astro';
 import {
   RETIREMENT_DEFAULTS,
   RETIREMENT_PRESETS,
@@ -204,6 +206,13 @@ const claimLabel = (age: number) => {
     <span class="badge badge-tag" id="rd-claim-badge">年金受給開始：{def.pensionStartAge}歳</span>
   </h2>
 
+  <DataSculpture
+    tag="RETIREMENT STATUS"
+    initialLabel="試算結果を解析中…"
+    initialSub="条件変更に応じて試算ステータスをリアルタイム判定"
+    ariaLabel="老後資産ステータス表示"
+  />
+
   <div class="th-pillars-grid">
     <article class={`th-pillar ${initRes.patternA.depletionAge !== null ? 'is-danger' : 'is-takehome'}`} id="rd-pillar-lifespan">
       <div class="th-pillar-label">1. 資産寿命（何歳まで持つか）</div>
@@ -244,6 +253,19 @@ const claimLabel = (age: number) => {
       </div>
     </article>
   </div>
+
+  <ActionDeck
+    toolId="retirement"
+    eyebrow="老後資金・年金試算に基づく次の一手（65歳以降向け・ブラウザ内自動判定）"
+    initialTitle="資産寿命と年金受給タイミングを、中立的な専門家に無料確認する"
+    initialAnchorOld={`資産寿命：${initRes.patternA.depletionAge !== null ? `${initRes.patternA.depletionAge}歳で枯渇目安` : '100歳維持'}`}
+    initialAnchorNew={`年金手取り：${formatYen(initRes.activePension.netMonthlyYen)}/月`}
+    primaryCategory="fp_consultation"
+    subCategories={['internet']}
+    altHref="/tools/life-plan/"
+    altLabel="現役期からの人生マネー総合診断で再確認する ›"
+    trustBasis="公的データ基準（厚労省・国税庁・令和8年度年金基準）"
+  />
 </section>
 
 <!-- 65〜100歳 資産残高推移 SVG チャート -->

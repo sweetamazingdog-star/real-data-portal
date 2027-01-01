@@ -1,0 +1,143 @@
+---
+import { getActiveOffers, type AffiliateCategory } from '../config/affiliates';
+
+interface Props {
+  toolId: 'home' | 'takehome' | 'nisa' | 'lifeplan' | 'mortgage' | 'retirement';
+  eyebrow: string;
+  initialTitle: string;
+  initialAnchorOld?: string;
+  initialAnchorNew?: string;
+  primaryCategory: AffiliateCategory;
+  subCategories?: AffiliateCategory[];
+  altHref: string;
+  altLabel: string;
+  trustBasis?: string;
+}
+
+const {
+  toolId,
+  eyebrow,
+  initialTitle,
+  initialAnchorOld = '',
+  initialAnchorNew = '',
+  primaryCategory,
+  subCategories = [],
+  altHref,
+  altLabel,
+  trustBasis = '公的データ基準（e-Stat・国税庁・金融庁・厚労省）',
+} = Astro.props;
+
+const uniqueCats: AffiliateCategory[] = [
+  primaryCategory,
+  ...subCategories.filter((c) => c !== primaryCategory),
+];
+const offers = getActiveOffers(uniqueCats);
+const bestOffer = offers[0];
+const sideOffers = offers.slice(1);
+---
+
+{offers.length > 0 && bestOffer && (
+  <div
+    class="rdl-action-stage"
+    id="rdl-action-deck"
+    data-tool-id={toolId}
+    aria-label="診断結果に基づく次の一手"
+  >
+    <div class="stage-head">
+      <div>
+        <div class="stage-eyebrow">{eyebrow}</div>
+        <h3 class="stage-title" id="rdlDeckTitle">{initialTitle}</h3>
+      </div>
+      <span class="stage-pr-pill">PR</span>
+    </div>
+
+    <div class="rdl-trust-bar">
+      <span class="trust-item">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.415l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414l2.543 2.542 6.543-6.542a1 1 0 011.414 0z" clip-rule="evenodd" />
+        </svg>
+        登録不要・すぐ確認
+      </span>
+      <span class="trust-item">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM13.707 8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        試算データの外部送信ゼロ
+      </span>
+      <span class="trust-item">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
+        </svg>
+        {trustBasis}
+      </span>
+    </div>
+
+    {(initialAnchorOld || initialAnchorNew) && (
+      <div class="rdl-deck-anchor" aria-live="polite">
+        <span class="offer-anchor-old" id="rdlDeckAnchorOld">{initialAnchorOld}</span>
+        <span class="offer-anchor-new" id="rdlDeckAnchorNew">{initialAnchorNew}</span>
+      </div>
+    )}
+
+    <div class="offer-grid">
+      <div class="offer-col-main">
+        <div class="rdl-offer-best-wrap">
+          <div class="rdl-offer-best-label">
+            <span id="rdlDeckBestLeft">この結果に最も合う見直し</span>
+            <span id="rdlDeckBestRight">PR・おすすめ</span>
+          </div>
+          <div class="rdl-offer-best-inner" data-best-slot>
+            <div class="rdl-offer-card is-best-card" data-offer-card={bestOffer.id}>
+              <div>
+                <div class="offer-cat">{bestOffer.label}</div>
+                <h4 class="offer-title">{bestOffer.title}</h4>
+                <p class="offer-desc">{bestOffer.description}</p>
+              </div>
+              <div class="rdl-offer-cta-wrap">
+                <a
+                  href={bestOffer.url}
+                  target="_blank"
+                  rel="nofollow sponsored noopener"
+                  class="rdl-offer-cta"
+                >{bestOffer.exactAnchorText ? bestOffer.ctaText : `${bestOffer.ctaText} →`}</a>
+                {bestOffer.pixelUrl && (
+                  <img border="0" width="1" height="1" src={bestOffer.pixelUrl} alt="" loading="lazy" />
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {sideOffers.length > 0 && (
+        <div class="offer-col-side" data-side-slot>
+          {sideOffers.map((offer) => (
+            <div class="rdl-offer-card rdl-offer-sub" data-offer-card={offer.id}>
+              <div>
+                <div class="offer-cat">{offer.label}</div>
+                <h4 class="offer-title">{offer.title}</h4>
+                <p class="offer-desc">{offer.description}</p>
+              </div>
+              <div class="rdl-offer-cta-wrap">
+                <a
+                  href={offer.url}
+                  target="_blank"
+                  rel="nofollow sponsored noopener"
+                  class="rdl-offer-cta"
+                >{offer.exactAnchorText ? offer.ctaText : `${offer.ctaText} →`}</a>
+                {offer.pixelUrl && (
+                  <img border="0" width="1" height="1" src={offer.pixelUrl} alt="" loading="lazy" />
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="stage-foot">
+      <span>※PR・外部公式サイトへ遷移。試算は一般参考値であり運用成果や税額を保証しません。最新条件は各公式サイトでご確認ください。</span>
+      <a class="stage-alt-link" href={altHref}>{altLabel}</a>
+    </div>
+  </div>
+)}

@@ -1,4 +1,6 @@
 ---
+import DataSculpture from './DataSculpture.astro';
+import ActionDeck from './ActionDeck.astro';
 import {
   MORTGAGE_DEFAULTS,
   MORTGAGE_PRESETS,
@@ -228,6 +230,13 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
     </span>
   </h2>
 
+  <DataSculpture
+    tag="MORTGAGE RISK STATUS"
+    initialLabel="試算結果を解析中…"
+    initialSub="条件変更に応じて試算ステータスをリアルタイム判定"
+    ariaLabel="住宅ローン診断ステータス表示"
+  />
+
   <div class="th-pillars-grid">
     <article class="th-pillar is-takehome">
       <div class="th-pillar-label">1. 変動 vs 固定の実質総額差</div>
@@ -291,6 +300,19 @@ const scenarioObj = STRESS_SCENARIOS.find((s) => s.id === def.stressScenario) ??
       </div>
     </article>
   </div>
+
+  <ActionDeck
+    toolId="mortgage"
+    eyebrow="住宅ローン試算結果に基づく次の一手（ブラウザ内自動判定・文脈連動）"
+    initialTitle="変動 vs 固定と返済負担率のバランスを中立的に確認する"
+    initialAnchorOld={`実質総額差：${initRes.cheaperType === 'variable' ? `変動が ${formatMan(diffAbsYen)} お得` : initRes.cheaperType === 'fixed' ? `固定が ${formatMan(diffAbsYen)} お得` : 'ほぼ同額'}`}
+    initialAnchorNew={initRes.breakeven.status === 'found' && initRes.breakeven.ratePct !== null ? `損益分岐：${initRes.breakeven.ratePct.toFixed(2)}% 超` : '金利上昇リスクを確認'}
+    primaryCategory="fp_consultation"
+    subCategories={['internet']}
+    altHref="/tools/life-plan/"
+    altLabel="住宅ローンを含む人生マネー全体で試算する ›"
+    trustBasis="公的データ基準（国税庁・住宅ローン減税改正）"
+  />
 </section>
 
 <!-- 残債＆累計支払額 SVG チャート -->

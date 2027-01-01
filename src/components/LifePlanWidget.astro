@@ -1,4 +1,6 @@
 ---
+import DataSculpture from './DataSculpture.astro';
+import ActionDeck from './ActionDeck.astro';
 import {
   LIFEPLAN_DEFAULTS,
   LIFEPLAN_PRESETS,
@@ -337,6 +339,13 @@ const crashText =
     </span>
   </h2>
 
+  <DataSculpture
+    tag="LIFE-PLAN STATUS"
+    initialLabel="試算結果を解析中…"
+    initialSub="条件変更に応じて試算ステータスをリアルタイム判定"
+    ariaLabel="ライフプラン診断ステータス表示"
+  />
+
   <div class="th-pillars-grid">
     <article class="th-pillar is-takehome">
       <div class="th-pillar-label">1. 現在の手取り ＆ 毎月余力</div>
@@ -380,6 +389,19 @@ const crashText =
       <span class={`lp-crash-badge ${crashClass}`} id="lp-crash-badge">{crashText}</span>
     </article>
   </div>
+
+  <ActionDeck
+    toolId="lifeplan"
+    eyebrow="総合診断結果に基づく次の一手（ブラウザ内自動判定・文脈連動）"
+    initialTitle="一生のお金のバランスを、専門家の視点で無料点検する"
+    initialAnchorOld={`65歳到達資産：${formatMan(initRes.assetsAt65NetYen)}`}
+    initialAnchorNew={`資産寿命：${initRes.retirement.patternA.depletionAge !== null ? `${initRes.retirement.patternA.depletionAge}歳枯渇目安` : '100歳維持'}`}
+    primaryCategory="fp_consultation"
+    subCategories={['internet', 'securities_account']}
+    altHref="/tools/takehome-tax/"
+    altLabel="手取り・iDeCo 節税の詳細を試算する ›"
+    trustBasis="公的データ基準（e-Stat・国税庁・金融庁・厚労省）"
+  />
 </section>
 
 <!-- What-If 最適化比較 ＋ 一生の資産推移 SVG チャート（現在年齢〜100歳） -->

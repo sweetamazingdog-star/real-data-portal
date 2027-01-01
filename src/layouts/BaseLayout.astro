@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/cro-theme.css';
 import { SITE_CONFIG } from '../config/site';
 import { PORTAL_TOOLS } from '../config/tools';
 import { DATASET_META } from '../lib/dataset';
@@ -37,11 +38,21 @@ const modeLabel =
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="z8pYnlRldnany0VqcETPo0hI6s_f85lZxEhlPJZ6mmI" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('rdl_theme_v1');
+          document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -90,6 +101,7 @@ const modeLabel =
           <span class="nav-divider" aria-hidden="true"></span>
           <a href="/cities/" class={`nav-link nav-meta ${currentPath.startsWith('/cities') ? 'active' : ''}`}>100自治体一覧</a>
           <a href="/methodology/" class={`nav-link nav-meta ${currentPath.startsWith('/methodology') ? 'active' : ''}`}>算出ロジック</a>
+          <button type="button" id="rdl-theme-toggle" class="rdl-theme-toggle" aria-label="ライトテーマに切り替え" aria-pressed="false">ライト</button>
         </nav>
       </div>
     </header>
@@ -138,5 +150,9 @@ const modeLabel =
         </div>
       </div>
     </footer>
+    <script>
+      import '../scripts/motion-runtime';
+      import '../scripts/cro-sync';
+    </script>
   </body>
 </html>
